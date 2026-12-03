@@ -759,13 +759,13 @@ export class PsicotecnicoService {
     // Mismo bloque de validación "vinculado a la oposición + misma convocatoria
     // activa" que crearDueloFC (flashcard.service.ts).
     const retadorOposicion = await this.usuarioOposicionRepo.findOne({
-      where: { usuario: { id: retadorId } as any, oposicion: { id: oposicionId } as any },
+      where: { usuario: { id: retadorId } as any, oposicion: { id: oposicionId } as any, activa: true }, // ⭐ solo la oposición activa
       relations: ['convocatoriaActiva'],
     });
     if (!retadorOposicion) throw new BadRequestException('No estás vinculado a esta oposición');
 
     const retadoOposicion = await this.usuarioOposicionRepo.findOne({
-      where: { usuario: { id: retado.id } as any, oposicion: { id: oposicionId } as any },
+      where: { usuario: { id: retado.id } as any, oposicion: { id: oposicionId } as any, activa: true },
       relations: ['convocatoriaActiva'],
     });
     if (!retadoOposicion) {

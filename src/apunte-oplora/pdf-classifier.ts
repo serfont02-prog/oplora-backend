@@ -15,6 +15,8 @@
  * - [TR texto] -> TRAMPA DE EXAMEN
  * - [RE texto] -> REGLA DE EXAMEN
  * - [PR texto] -> PREGUNTA FRECUENTE
+ *   (con origen 'oficial' / 'oplora' cuando el enunciado empieza por un prefijo
+ *   reconocido; ver origen-pregunta.ts)
  *
  * El contenido va DENTRO del corchete (puede cerrarse en la misma línea
  * o continuar en líneas siguientes hasta encontrar el "]").
@@ -25,6 +27,7 @@ import {
   PaginaExtraida,
   calcularFontSizeBase
 } from './pdf-extractor';
+import { OrigenPregunta, detectarOrigenPregunta, primerParrafoDeCaja } from './origen-pregunta';
 
 // =====================================================
 // CONFIG / DEBUG
@@ -77,6 +80,11 @@ export interface BloqueDestacado {
   tipo: 'destacado';
   titulo: string;
   contenido: Bloque[];
+  // ⭐ Solo en las cajas de pregunta [PR] y solo si el enunciado empieza por un prefijo reconocido
+  // ("(Examen AAAA)", "(Exámenes AAAA y AAAA)", "(Pregunta tipo test)"). Si falta, el origen es
+  // desconocido. Opcionales: los apuntes guardados antes de este cambio no los tienen.
+  origenPregunta?: OrigenPregunta;
+  aniosExamen?: number[]; // años de examen de las preguntas oficiales
 }
 
 export interface BloqueReferenciaArticulo {
@@ -796,12 +804,19 @@ export function clasificarDocumento(
           .filter(Boolean)
           .map((linea) => ({ id: idCounter++, tipo: 'parrafo' as const, texto: normalizarEspacios(linea) }));
 
-        bloques.push({
+        const cajaMarcador: BloqueDestacado = {
           id: idCounter++,
           tipo: 'destacado',
           titulo,
           contenido: contenidoBloques,
-        });
+        };
+        // ⭐ Origen de la pregunta (oficial / Oplora), solo con un prefijo explícito al principio
+        // del enunciado. Sin prefijo reconocido no se añade nada (origen desconocido).
+        if (key === 'PR') {
+          const origen = detectarOrigenPregunta(primerParrafoDeCaja(contenidoBloques));
+          if (origen) Object.assign(cajaMarcador, origen);
+        }
+        bloques.push(cajaMarcador);
 
         ultimoTipo = 'parrafo';
         i = j; // saltar las líneas ya consumidas por el marcador

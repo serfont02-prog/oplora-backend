@@ -187,7 +187,8 @@ export class NoticiaService {
 
     if (noticia.convocatoria) {
       const usuOpos = await this.usuarioOposicionRepo.find({
-        where: { convocatoriaActiva: { id: noticia.convocatoria.id } as any },
+        // ⭐ Solo quien prepara ahora esa oposición (las inscripciones dormidas no reciben avisos)
+        where: { convocatoriaActiva: { id: noticia.convocatoria.id } as any, activa: true },
         relations: ['usuario'],
       });
       usuarioIds = usuOpos.map((uo) => uo.usuario?.id).filter((id): id is string => !!id);

@@ -1,0 +1,101 @@
+{
+  "descripcion": "Preguntas propias de Oplora del temario AGE C1 (Cuerpo General Administrativo de la Administración del Estado) que en los apuntes subidos antes del 1/12/2026 no llevan el prefijo «(Pregunta tipo test)». Identificadas en la auditoría «Auditoria pdf-classifier - preguntas oficiales y Oplora (30 nov 2026)»: no coinciden con ninguna pregunta del banco de exámenes oficiales y en los textos fuente se marcan desde el 1/12/2026 con «(Pregunta tipo test)». La migración solo las marca como Oplora si el enunciado guardado coincide exactamente (con los espacios normalizados) y el apunte es del mismo número de tema.",
+  "fuente": "Herramientas\\textos\\temaN.txt (AGE C1) y PDF app del 29-30/11/2026",
+  "preguntas": [
+    {
+      "tema": 1,
+      "enunciado": "¿Cuál de los siguientes derechos puede suspenderse de forma individual para personas determinadas, en investigaciones sobre bandas armadas o elementos terroristas, según el artículo 55.2 de la Constitución?",
+      "respuesta": "Respuesta correcta (b): el secreto de las comunicaciones (art. 18.3); también pueden suspenderse así el plazo de la detención (17.2) y la inviolabilidad del domicilio (18.2)."
+    },
+    {
+      "tema": 1,
+      "enunciado": "Según la Ley Orgánica del Tribunal Constitucional, el recurso de inconstitucionalidad, con carácter general, se formulará dentro del plazo de:",
+      "respuesta": "Respuesta correcta (b): tres meses desde la publicación (art. 33.1 LOTC)."
+    },
+    {
+      "tema": 1,
+      "enunciado": "Según la Ley Orgánica del Tribunal Constitucional, el plazo para interponer el recurso de amparo contra actos de la Administración, una vez agotada la vía judicial, es de:",
+      "respuesta": "Respuesta correcta (b): veinte días desde la notificación de la resolución del previo proceso judicial (art. 43.2 LOTC)."
+    },
+    {
+      "tema": 1,
+      "enunciado": "Según la Ley Orgánica 3/1981, del Defensor del Pueblo, las quejas deberán presentarse en el plazo máximo de:",
+      "respuesta": "Respuesta correcta (c): un año desde que el interesado tuvo conocimiento de los hechos (art. 15.1 LODP)."
+    },
+    {
+      "tema": 1,
+      "enunciado": "¿Qué mayoría exige el artículo 167 de la Constitución para que el Congreso apruebe la reforma constitucional cuando no hay acuerdo y el texto ha obtenido la mayoría absoluta del Senado?",
+      "respuesta": "Respuesta correcta (c): dos tercios del Congreso (art. 167.2 CE)."
+    },
+    {
+      "tema": 2,
+      "enunciado": "¿Cuántas personas pueden componer la Regencia nombrada por las Cortes Generales cuando no hay ninguna persona a quien corresponda por la Constitución?",
+      "respuesta": "Respuesta correcta (b): una, tres o cinco personas (art. 59.3 CE)."
+    },
+    {
+      "tema": 2,
+      "enunciado": "¿Quién refrenda el nombramiento del Presidente del Gobierno por el Rey, según el artículo 64 de la Constitución?",
+      "respuesta": "Respuesta correcta (c): el Presidente del Congreso, que refrenda también la propuesta de candidato y la disolución prevista en el artículo 99 (art. 64.1 CE)."
+    },
+    {
+      "tema": 2,
+      "enunciado": "Según la Constitución, ¿cuál de los siguientes actos del Rey no necesita refrendo?",
+      "respuesta": "Respuesta correcta (c): el nombramiento y relevo de los miembros de su Casa (arts. 56.3 y 65.2 CE)."
+    },
+    {
+      "tema": 4,
+      "enunciado": "Según la Ley Orgánica del Poder Judicial, ¿qué Sala del Tribunal Supremo conoce, en única instancia, de los recursos contencioso-administrativos contra los actos y disposiciones del Consejo de Ministros?",
+      "respuesta": "Respuesta correcta (c): la Sala Tercera, de lo Contencioso-Administrativo (art. 58 LOPJ)."
+    },
+    {
+      "tema": 4,
+      "enunciado": "Según la Ley Orgánica del Poder Judicial, tras la reforma de la Ley Orgánica 1/2025, en cada partido judicial habrá:",
+      "respuesta": "Respuesta correcta (b): un Tribunal de Instancia en cada partido judicial, con sede en su capital (art. 84.1 LOPJ)."
+    },
+    {
+      "tema": 5,
+      "enunciado": "Según la Ley 50/1997, del Gobierno, ¿cuál de las siguientes facultades puede ejercer el Gobierno en funciones?",
+      "respuesta": "Respuesta correcta (c): el despacho ordinario de los asuntos públicos (art. 21.3 de la Ley 50/1997)."
+    },
+    {
+      "tema": 17,
+      "enunciado": "Según el artículo 35 de la Ley 39/2015, ¿cuál de los siguientes actos no figura entre los que deben motivarse en todo caso?",
+      "respuesta": "Respuesta correcta (d): un acto favorable que concede exactamente lo pedido no limita derechos ni está en la lista del artículo 35.1."
+    },
+    {
+      "tema": 17,
+      "enunciado": "Según la Ley 39/2015, cuando el vicio de un acto anulable consista en incompetencia no determinante de nulidad, la convalidación podrá realizarla:",
+      "respuesta": "Respuesta correcta (b): el órgano competente cuando sea superior jerárquico del que dictó el acto viciado (art. 52.3)."
+    },
+    {
+      "tema": 20,
+      "enunciado": "Según el artículo 4 de la Ley 40/2015, las Administraciones Públicas que establezcan medidas que limiten el ejercicio de derechos deberán:",
+      "respuesta": "Respuesta correcta (b): proporcionalidad y medida menos restrictiva, motivando su necesidad y justificando su adecuación (art. 4.1 de la Ley 40/2015)."
+    },
+    {
+      "tema": 20,
+      "enunciado": "Según el artículo 29.6 de la Ley 9/2017, de Contratos del Sector Público, la duración máxima de una concesión de servicios que no comprenda la ejecución de obras ni la prestación de servicios sanitarios, incluidas las prórrogas, es de:",
+      "respuesta": "Respuesta correcta (c): 25 años (art. 29.6.b LCSP)."
+    },
+    {
+      "tema": 20,
+      "enunciado": "Según la Ley 38/2003, General de Subvenciones, ¿cuál de los siguientes es un requisito para que una entrega dineraria sea subvención?",
+      "respuesta": "Respuesta correcta (b): art. 2.1.a de la Ley 38/2003."
+    },
+    {
+      "tema": 21,
+      "enunciado": "Según el artículo 34 de la Ley 40/2015, la cuantía de la indemnización se actualizará a la fecha en que se ponga fin al procedimiento con arreglo al:",
+      "respuesta": "Respuesta correcta (b): el Índice de Garantía de la Competitividad, fijado por el Instituto Nacional de Estadística (art. 34.3)."
+    },
+    {
+      "tema": 22,
+      "enunciado": "Según la Ley Orgánica 3/2007, ¿durante cuánto tiempo se otorga preferencia en la adjudicación de plazas de los cursos de formación a quienes se reincorporan del permiso de maternidad o paternidad?",
+      "respuesta": "Respuesta correcta (b): un año (art. 60.1 de la LO 3/2007)."
+    },
+    {
+      "tema": 22,
+      "enunciado": "Según la Ley 39/2006, de dependencia, ¿quién expide la resolución de reconocimiento de la situación de dependencia?",
+      "respuesta": "Respuesta correcta (b): la Administración autonómica de la residencia del solicitante, con validez en todo el Estado (art. 28.2)."
+    }
+  ]
+}

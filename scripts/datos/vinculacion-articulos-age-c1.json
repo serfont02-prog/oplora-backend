@@ -1,0 +1,2876 @@
+{
+ "descripcion": "Artículos que cita cada tema de AGE C1, para vincularlos con scripts/vincular-articulos-temas.ts. Sacado de la hoja «Artículos por tema» del Excel de vinculación.",
+ "origen": "AGE C1\\Vinculacion articulos por tema - AGE C1.xlsx (versión del 03/12/2026)",
+ "sha256Excel": "2218612fe656569eeb77065a79b6de4c2d33256e3152d72dad6dee43cb91f230",
+ "generado": "2026-12-03",
+ "filas": [
+  {
+   "tema": 1,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "81",
+    "87",
+    "103",
+    "116",
+    "124",
+    "135",
+    "159",
+    "160",
+    "161",
+    "162",
+    "163",
+    "164",
+    "165",
+    "166",
+    "167",
+    "168",
+    "169"
+   ]
+  },
+  {
+   "tema": 1,
+   "siglas": "LOTC",
+   "ley": "Ley Orgánica 2/1979, de 3 de octubre, del Tribunal Constitucional",
+   "articulos": [
+    "1",
+    "2",
+    "9",
+    "16",
+    "17",
+    "27",
+    "30",
+    "32",
+    "33",
+    "35",
+    "41",
+    "42",
+    "43",
+    "44",
+    "79"
+   ]
+  },
+  {
+   "tema": 1,
+   "siglas": "LODP",
+   "ley": "Ley Orgánica 3/1981, de 6 de abril, del Defensor del Pueblo",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "15",
+    "17",
+    "18",
+    "19",
+    "22",
+    "25",
+    "28",
+    "29",
+    "30",
+    "32",
+    "33"
+   ]
+  },
+  {
+   "tema": 2,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "1",
+    "2",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "74",
+    "86",
+    "91",
+    "92",
+    "94",
+    "97",
+    "99",
+    "115",
+    "117",
+    "122",
+    "123",
+    "124",
+    "159",
+    "160",
+    "168"
+   ]
+  },
+  {
+   "tema": 3,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "57",
+    "58",
+    "59",
+    "66",
+    "67",
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "134"
+   ]
+  },
+  {
+   "tema": 3,
+   "siglas": "RCD",
+   "ley": "Reglamento del Congreso de los Diputados, de 10 de febrero de 1982",
+   "articulos": [
+    "20",
+    "23",
+    "24",
+    "25",
+    "26",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "46",
+    "49",
+    "56",
+    "57",
+    "78",
+    "79",
+    "108",
+    "110",
+    "126",
+    "148"
+   ]
+  },
+  {
+   "tema": 3,
+   "siglas": "RS",
+   "ley": "Reglamento del Senado, texto refundido de 3 de mayo de 1994",
+   "articulos": [
+    "5",
+    "12",
+    "27",
+    "28",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "44 bis",
+    "45",
+    "49",
+    "56",
+    "93",
+    "106",
+    "107",
+    "108",
+    "122",
+    "133",
+    "135"
+   ]
+  },
+  {
+   "tema": 4,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "117",
+    "118",
+    "119",
+    "120",
+    "121",
+    "122",
+    "123",
+    "124",
+    "125",
+    "126",
+    "127",
+    "152"
+   ]
+  },
+  {
+   "tema": 4,
+   "siglas": "LOPJ",
+   "ley": "Ley Orgánica 6/1985, de 1 de julio, del Poder Judicial",
+   "articulos": [
+    "12",
+    "26",
+    "30",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "61",
+    "62",
+    "63",
+    "64",
+    "70",
+    "71",
+    "72",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "95",
+    "99",
+    "100",
+    "101",
+    "558",
+    "559",
+    "560",
+    "566",
+    "567",
+    "568",
+    "579",
+    "585",
+    "586",
+    "587",
+    "588",
+    "589",
+    "590",
+    "595",
+    "600",
+    "601",
+    "603",
+    "610",
+    "629",
+    "630",
+    "638"
+   ]
+  },
+  {
+   "tema": 5,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "31",
+    "64",
+    "82",
+    "86",
+    "87",
+    "92",
+    "97",
+    "98",
+    "99",
+    "100",
+    "101",
+    "102",
+    "103",
+    "104",
+    "105",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "134",
+    "161",
+    "162"
+   ]
+  },
+  {
+   "tema": 5,
+   "siglas": "LG",
+   "ley": "Ley 50/1997, de 27 de noviembre, del Gobierno",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "16",
+    "18",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29"
+   ]
+  },
+  {
+   "tema": 6,
+   "siglas": "LG",
+   "ley": "Ley 50/1997, de 27 de noviembre, del Gobierno",
+   "articulos": [
+    "26"
+   ]
+  },
+  {
+   "tema": 6,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "133"
+   ]
+  },
+  {
+   "tema": 7,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "105"
+   ]
+  },
+  {
+   "tema": 7,
+   "siglas": "LTAIBG",
+   "ley": "Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "6 bis",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ]
+  },
+  {
+   "tema": 7,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "109",
+    "110"
+   ]
+  },
+  {
+   "tema": 7,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "53"
+   ]
+  },
+  {
+   "tema": 8,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "103",
+    "152",
+    "154"
+   ]
+  },
+  {
+   "tema": 8,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "3",
+    "12",
+    "13",
+    "54",
+    "55",
+    "55 bis",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "67",
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80"
+   ]
+  },
+  {
+   "tema": 8,
+   "siglas": "LASE",
+   "ley": "Ley 2/2014, de 25 de marzo, de la Acción y del Servicio Exterior del Estado",
+   "articulos": [
+    "1",
+    "3",
+    "5",
+    "41",
+    "42",
+    "44",
+    "45",
+    "47",
+    "48"
+   ]
+  },
+  {
+   "tema": 9,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "2",
+    "81",
+    "137",
+    "138",
+    "139",
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154",
+    "155",
+    "156",
+    "157",
+    "158",
+    "161"
+   ]
+  },
+  {
+   "tema": 9,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154"
+   ]
+  },
+  {
+   "tema": 10,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "137",
+    "140",
+    "141",
+    "142",
+    "149"
+   ]
+  },
+  {
+   "tema": 10,
+   "siglas": "LOREG",
+   "ley": "Ley Orgánica 5/1985, de 19 de junio, del Régimen Electoral General",
+   "articulos": [
+    "26",
+    "27",
+    "196",
+    "201",
+    "204",
+    "205",
+    "206"
+   ]
+  },
+  {
+   "tema": 10,
+   "siglas": "LRBRL",
+   "ley": "Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local",
+   "articulos": [
+    "3",
+    "4",
+    "6",
+    "11",
+    "12",
+    "13",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24 bis",
+    "25",
+    "26",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "35",
+    "36",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "121",
+    "126"
+   ]
+  },
+  {
+   "tema": 11,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "93"
+   ]
+  },
+  {
+   "tema": 11,
+   "siglas": "LASE",
+   "ley": "Ley 2/2014, de 25 de marzo, de la Acción y del Servicio Exterior del Estado",
+   "articulos": [
+    "42",
+    "44"
+   ]
+  },
+  {
+   "tema": 11,
+   "siglas": "TUE",
+   "ley": "Tratado de la Unión Europea (versión consolidada)",
+   "articulos": [
+    "1",
+    "2",
+    "5",
+    "7",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "19",
+    "47",
+    "48",
+    "49",
+    "50"
+   ]
+  },
+  {
+   "tema": 11,
+   "siglas": "TFUE",
+   "ley": "Tratado de Funcionamiento de la Unión Europea (versión consolidada)",
+   "articulos": [
+    "3",
+    "4",
+    "6",
+    "231",
+    "234",
+    "235",
+    "236",
+    "237",
+    "238",
+    "252",
+    "253",
+    "254",
+    "258",
+    "267",
+    "288",
+    "289",
+    "294"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "29",
+    "77",
+    "103"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "3"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "3",
+    "12",
+    "13"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "RDCAL",
+   "ley": "Real Decreto 951/2005, de 29 de julio, marco general para la mejora de la calidad en la Administración General del Estado",
+   "articulos": [
+    "3",
+    "8",
+    "9",
+    "10",
+    "11",
+    "14",
+    "15",
+    "16",
+    "17",
+    "19"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "RDSIA",
+   "ley": "Real Decreto 208/1996, de 9 de febrero, servicios de información administrativa y atención al ciudadano",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "LORDP",
+   "ley": "Ley Orgánica 4/2001, de 12 de noviembre, reguladora del Derecho de Petición",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "LJCA",
+   "ley": "Ley 29/1998, de 13 de julio, reguladora de la Jurisdicción Contencioso-administrativa",
+   "articulos": [
+    "114"
+   ]
+  },
+  {
+   "tema": 12,
+   "siglas": "RDACCPD",
+   "ley": "Real Decreto 366/2007, de 16 de marzo, condiciones de accesibilidad y no discriminación de las personas con discapacidad en sus relaciones con la Administración General del Estado",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+   ]
+  },
+  {
+   "tema": 13,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "46"
+   ]
+  },
+  {
+   "tema": 13,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "16",
+    "17",
+    "26",
+    "27",
+    "28",
+    "31",
+    "70"
+   ]
+  },
+  {
+   "tema": 13,
+   "siglas": "RDARCH",
+   "ley": "Real Decreto 1708/2011, de 18 de noviembre, Sistema Español de Archivos y Sistema de Archivos de la Administración General del Estado",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "14",
+    "15"
+   ]
+  },
+  {
+   "tema": 13,
+   "siglas": "RAFME",
+   "ley": "Real Decreto 203/2021, de 30 de marzo, Reglamento de actuación y funcionamiento del sector público por medios electrónicos",
+   "articulos": [
+    "37",
+    "38",
+    "39",
+    "40",
+    "46",
+    "55"
+   ]
+  },
+  {
+   "tema": 14,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43"
+   ]
+  },
+  {
+   "tema": 14,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "9",
+    "10",
+    "11",
+    "12",
+    "14",
+    "16",
+    "26",
+    "28",
+    "31",
+    "43",
+    "68"
+   ]
+  },
+  {
+   "tema": 14,
+   "siglas": "RAFME",
+   "ley": "Real Decreto 203/2021, de 30 de marzo, Reglamento de actuación y funcionamiento del sector público por medios electrónicos",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "31",
+    "32",
+    "33",
+    "37",
+    "38",
+    "40",
+    "42",
+    "43",
+    "44",
+    "45",
+    "47",
+    "48",
+    "49",
+    "55",
+    "60",
+    "62"
+   ]
+  },
+  {
+   "tema": 15,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "18"
+   ]
+  },
+  {
+   "tema": 15,
+   "siglas": "LTAIBG",
+   "ley": "Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno",
+   "articulos": [
+    "6 bis"
+   ]
+  },
+  {
+   "tema": 15,
+   "siglas": "TFUE",
+   "ley": "Tratado de Funcionamiento de la Unión Europea (versión consolidada)",
+   "articulos": [
+    "16"
+   ]
+  },
+  {
+   "tema": 15,
+   "siglas": "LOPDGDD",
+   "ley": "Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "11",
+    "12",
+    "13",
+    "34",
+    "37",
+    "44",
+    "48",
+    "72",
+    "73",
+    "74",
+    "77",
+    "79",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95",
+    "96",
+    "97"
+   ]
+  },
+  {
+   "tema": 15,
+   "siglas": "RGPD",
+   "ley": "Reglamento (UE) 2016/679, Reglamento General de Protección de Datos",
+   "articulos": [
+    "4",
+    "5",
+    "6",
+    "9",
+    "10",
+    "12",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "24",
+    "25",
+    "28",
+    "30",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "55",
+    "57",
+    "58",
+    "83"
+   ]
+  },
+  {
+   "tema": 16,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "9",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86",
+    "93",
+    "96",
+    "97",
+    "103",
+    "106",
+    "134",
+    "150",
+    "161",
+    "164"
+   ]
+  },
+  {
+   "tema": 16,
+   "siglas": "LG",
+   "ley": "Ley 50/1997, de 27 de noviembre, del Gobierno",
+   "articulos": [
+    "23",
+    "24",
+    "25",
+    "26"
+   ]
+  },
+  {
+   "tema": 16,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "6"
+   ]
+  },
+  {
+   "tema": 16,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "30",
+    "37",
+    "47",
+    "127",
+    "128",
+    "129",
+    "130",
+    "131",
+    "132",
+    "133"
+   ]
+  },
+  {
+   "tema": 16,
+   "siglas": "CC",
+   "ley": "Real Decreto de 24 de julio de 1889, Código Civil",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ]
+  },
+  {
+   "tema": 17,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30"
+   ]
+  },
+  {
+   "tema": 17,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "30",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "56",
+    "106",
+    "107",
+    "112"
+   ]
+  },
+  {
+   "tema": 18,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "24",
+    "29",
+    "105",
+    "106",
+    "149"
+   ]
+  },
+  {
+   "tema": 18,
+   "siglas": "LOPJ",
+   "ley": "Ley Orgánica 6/1985, de 1 de julio, del Poder Judicial",
+   "articulos": [
+    "84",
+    "95"
+   ]
+  },
+  {
+   "tema": 18,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "3",
+    "4",
+    "5",
+    "19",
+    "21",
+    "24",
+    "25",
+    "29",
+    "30",
+    "31",
+    "32",
+    "47",
+    "48",
+    "54",
+    "55",
+    "56",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "66",
+    "67",
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "86",
+    "87",
+    "88",
+    "94",
+    "95",
+    "96",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "121",
+    "122",
+    "123",
+    "124",
+    "125",
+    "126"
+   ]
+  },
+  {
+   "tema": 18,
+   "siglas": "LJCA",
+   "ley": "Ley 29/1998, de 13 de julio, reguladora de la Jurisdicción Contencioso-administrativa",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "6",
+    "18",
+    "19",
+    "20",
+    "21",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "46"
+   ]
+  },
+  {
+   "tema": 19,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "39",
+    "40",
+    "47"
+   ]
+  },
+  {
+   "tema": 19,
+   "siglas": "LCSP",
+   "ley": "Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "20",
+    "21",
+    "22",
+    "25",
+    "26",
+    "29",
+    "32",
+    "33",
+    "36",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "50",
+    "53",
+    "65",
+    "77",
+    "99",
+    "101",
+    "102",
+    "103",
+    "106",
+    "107",
+    "108",
+    "116",
+    "118",
+    "119",
+    "120",
+    "131",
+    "145",
+    "149",
+    "150",
+    "153",
+    "168",
+    "190",
+    "193",
+    "197",
+    "198",
+    "203",
+    "204",
+    "205",
+    "206",
+    "208",
+    "209",
+    "210",
+    "211",
+    "214",
+    "215",
+    "218",
+    "219",
+    "220",
+    "221",
+    "222",
+    "223",
+    "224",
+    "225",
+    "226",
+    "227",
+    "228",
+    "229",
+    "230",
+    "237",
+    "243",
+    "244",
+    "323"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "53",
+    "103",
+    "128"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "4",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "69",
+    "112"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "LRBRL",
+   "ley": "Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local",
+   "articulos": [
+    "26",
+    "85",
+    "86"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "TFUE",
+   "ley": "Tratado de Funcionamiento de la Unión Europea (versión consolidada)",
+   "articulos": [
+    "107",
+    "108"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "LCSP",
+   "ley": "Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público",
+   "articulos": [
+    "15",
+    "29",
+    "32",
+    "284"
+   ]
+  },
+  {
+   "tema": 20,
+   "siglas": "LGS",
+   "ley": "Ley 38/2003, de 17 de noviembre, General de Subvenciones",
+   "articulos": [
+    "2",
+    "3",
+    "8"
+   ]
+  },
+  {
+   "tema": 21,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "106",
+    "121",
+    "149"
+   ]
+  },
+  {
+   "tema": 21,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "4",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37"
+   ]
+  },
+  {
+   "tema": 21,
+   "siglas": "LPACAP",
+   "ley": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas",
+   "articulos": [
+    "24",
+    "32",
+    "61",
+    "65",
+    "67",
+    "81",
+    "86",
+    "91",
+    "92",
+    "96",
+    "114"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "9",
+    "14",
+    "49"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "LOI",
+   "ley": "Ley Orgánica 3/2007, de 22 de marzo, para la igualdad efectiva de mujeres y hombres",
+   "articulos": [
+    "1",
+    "2",
+    "4",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "15",
+    "16",
+    "45",
+    "46",
+    "48",
+    "49",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "57",
+    "59",
+    "60",
+    "61",
+    "62",
+    "64",
+    "76",
+    "77"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "LOVG",
+   "ley": "Ley Orgánica 1/2004, de 28 de diciembre, de Medidas de Protección Integral contra la Violencia de Género",
+   "articulos": [
+    "1",
+    "18",
+    "19",
+    "20",
+    "21",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "29",
+    "30",
+    "31",
+    "32"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "LTRANS",
+   "ley": "Ley 4/2023, de 28 de febrero, para la igualdad real y efectiva de las personas trans y para la garantía de los derechos de las personas LGTBI",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "15",
+    "43",
+    "44",
+    "46",
+    "47",
+    "78",
+    "80"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "LGDPD",
+   "ley": "Real Decreto Legislativo 1/2013, de 29 de noviembre, texto refundido de la Ley General de derechos de las personas con discapacidad y de su inclusión social",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "7",
+    "22",
+    "23",
+    "35",
+    "37",
+    "42",
+    "43"
+   ]
+  },
+  {
+   "tema": 22,
+   "siglas": "LAPAD",
+   "ley": "Ley 39/2006, de 14 de diciembre, de Promoción de la Autonomía Personal y Atención a las personas en situación de dependencia",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4 bis",
+    "5",
+    "6",
+    "7",
+    "8",
+    "14",
+    "15",
+    "17",
+    "18",
+    "19",
+    "19 bis",
+    "20",
+    "22",
+    "23",
+    "23 bis",
+    "24 bis",
+    "25 bis",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "33"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "97",
+    "103",
+    "149"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "63"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "60",
+    "87",
+    "100"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "RDRCP",
+   "ley": "Real Decreto 1405/1986, de 6 de junio, Reglamento del Registro Central de Personal",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "15",
+    "16",
+    "17",
+    "18"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "RGI",
+   "ley": "Real Decreto 364/1995, de 10 de marzo, Reglamento General de Ingreso del personal al servicio de la AGE y de provisión de puestos de trabajo y promoción profesional",
+   "articulos": [
+    "8",
+    "9",
+    "25",
+    "37",
+    "70"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "RDDISC",
+   "ley": "Real Decreto 2271/2004, de 3 de diciembre, acceso al empleo público y provisión de puestos de trabajo de las personas con discapacidad",
+   "articulos": [
+    "13"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "RSA",
+   "ley": "Real Decreto 365/1995, de 10 de marzo, Reglamento de Situaciones Administrativas de los Funcionarios Civiles de la AGE",
+   "articulos": [
+    "23"
+   ]
+  },
+  {
+   "tema": 23,
+   "siglas": "RDLFP",
+   "ley": "Real Decreto-ley 6/2023, de 19 de diciembre (Libro segundo: función pública)",
+   "articulos": [
+    "107",
+    "123",
+    "124",
+    "125",
+    "126",
+    "127"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "23",
+    "103"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "LGDPD",
+   "ley": "Real Decreto Legislativo 1/2013, de 29 de noviembre, texto refundido de la Ley General de derechos de las personas con discapacidad y de su inclusión social",
+   "articulos": [
+    "4"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "2",
+    "55",
+    "56",
+    "57",
+    "59",
+    "60",
+    "61",
+    "69",
+    "70"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "RGI",
+   "ley": "Real Decreto 364/1995, de 10 de marzo, Reglamento General de Ingreso del personal al servicio de la AGE y de provisión de puestos de trabajo y promoción profesional",
+   "articulos": [
+    "2",
+    "5",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "RDDISC",
+   "ley": "Real Decreto 2271/2004, de 3 de diciembre, acceso al empleo público y provisión de puestos de trabajo de las personas con discapacidad",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "8",
+    "9",
+    "10",
+    "11"
+   ]
+  },
+  {
+   "tema": 24,
+   "siglas": "RDLFP",
+   "ley": "Real Decreto-ley 6/2023, de 19 de diciembre (Libro segundo: función pública)",
+   "articulos": [
+    "5",
+    "105",
+    "107",
+    "108",
+    "112",
+    "113",
+    "114",
+    "115"
+   ]
+  },
+  {
+   "tema": 25,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "14",
+    "55",
+    "61",
+    "62",
+    "63",
+    "75",
+    "76"
+   ]
+  },
+  {
+   "tema": 25,
+   "siglas": "RGI",
+   "ley": "Real Decreto 364/1995, de 10 de marzo, Reglamento General de Ingreso del personal al servicio de la AGE y de provisión de puestos de trabajo y promoción profesional",
+   "articulos": [
+    "4",
+    "5",
+    "6",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27"
+   ]
+  },
+  {
+   "tema": 25,
+   "siglas": "RDLFP",
+   "ley": "Real Decreto-ley 6/2023, de 19 de diciembre (Libro segundo: función pública)",
+   "articulos": [
+    "114"
+   ]
+  },
+  {
+   "tema": 26,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "6",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "67",
+    "68",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "90",
+    "91",
+    "92",
+    "98"
+   ]
+  },
+  {
+   "tema": 26,
+   "siglas": "RGI",
+   "ley": "Real Decreto 364/1995, de 10 de marzo, Reglamento General de Ingreso del personal al servicio de la AGE y de provisión de puestos de trabajo y promoción profesional",
+   "articulos": [
+    "23",
+    "25"
+   ]
+  },
+  {
+   "tema": 26,
+   "siglas": "RSA",
+   "ley": "Real Decreto 365/1995, de 10 de marzo, Reglamento de Situaciones Administrativas de los Funcionarios Civiles de la AGE",
+   "articulos": [
+    "2",
+    "3",
+    "5",
+    "7",
+    "9",
+    "12",
+    "13",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "21",
+    "22",
+    "23"
+   ]
+  },
+  {
+   "tema": 26,
+   "siglas": "RDLFP",
+   "ley": "Real Decreto-ley 6/2023, de 19 de diciembre (Libro segundo: función pública)",
+   "articulos": [
+    "114"
+   ]
+  },
+  {
+   "tema": 27,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "3",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "46",
+    "49",
+    "52",
+    "53",
+    "54",
+    "55",
+    "78",
+    "79",
+    "80",
+    "82",
+    "84"
+   ]
+  },
+  {
+   "tema": 27,
+   "siglas": "RGI",
+   "ley": "Real Decreto 364/1995, de 10 de marzo, Reglamento General de Ingreso del personal al servicio de la AGE y de provisión de puestos de trabajo y promoción profesional",
+   "articulos": [
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "66 bis",
+    "66 ter",
+    "70",
+    "71",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80"
+   ]
+  },
+  {
+   "tema": 27,
+   "siglas": "RDLFP",
+   "ley": "Real Decreto-ley 6/2023, de 19 de diciembre (Libro segundo: función pública)",
+   "articulos": [
+    "108",
+    "111",
+    "116",
+    "117",
+    "118",
+    "119",
+    "120",
+    "121",
+    "122"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "103"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "29"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "3",
+    "4",
+    "93",
+    "94",
+    "95",
+    "96",
+    "97",
+    "98"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "LIPAP",
+   "ley": "Ley 53/1984, de 26 de diciembre, de Incompatibilidades del Personal al Servicio de las Administraciones Públicas",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "9",
+    "10",
+    "11",
+    "12",
+    "14",
+    "15",
+    "16",
+    "18",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "RRDF",
+   "ley": "Real Decreto 33/1986, de 10 de enero, Reglamento de Régimen Disciplinario de los Funcionarios de la Administración del Estado",
+   "articulos": [
+    "7",
+    "8",
+    "14",
+    "15",
+    "16",
+    "17",
+    "19",
+    "20",
+    "23",
+    "47"
+   ]
+  },
+  {
+   "tema": 28,
+   "siglas": "RDINC",
+   "ley": "Real Decreto 598/1985, de 30 de abril, sobre incompatibilidades del personal al servicio de la Administración del Estado, de la Seguridad Social y de los Entes, Organismos y Empresas dependientes",
+   "articulos": [
+    "5",
+    "10",
+    "14"
+   ]
+  },
+  {
+   "tema": 29,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "67"
+   ]
+  },
+  {
+   "tema": 29,
+   "siglas": "LSSFCE",
+   "ley": "Real Decreto Legislativo 4/2000, de 23 de junio, texto refundido de la Ley sobre Seguridad Social de los Funcionarios Civiles del Estado",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "10",
+    "12",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "33",
+    "34",
+    "35",
+    "37"
+   ]
+  },
+  {
+   "tema": 29,
+   "siglas": "LCP",
+   "ley": "Real Decreto Legislativo 670/1987, de 30 de abril, texto refundido de Ley de Clases Pasivas del Estado",
+   "articulos": [
+    "1",
+    "2",
+    "7",
+    "11",
+    "12",
+    "18",
+    "19",
+    "20",
+    "23",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "33",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46"
+   ]
+  },
+  {
+   "tema": 29,
+   "siglas": "LGSS",
+   "ley": "Real Decreto Legislativo 8/2015, de 30 de octubre, texto refundido de la Ley General de la Seguridad Social",
+   "articulos": [
+    "144",
+    "169",
+    "172",
+    "173"
+   ]
+  },
+  {
+   "tema": 29,
+   "siglas": "RGMA",
+   "ley": "Real Decreto 375/2003, de 28 de marzo, Reglamento General del Mutualismo Administrativo",
+   "articulos": [
+    "4",
+    "5",
+    "15",
+    "94",
+    "95",
+    "96"
+   ]
+  },
+  {
+   "tema": 30,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "7",
+    "8",
+    "9",
+    "11",
+    "14",
+    "15",
+    "32",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "57",
+    "61",
+    "83",
+    "93",
+    "96"
+   ]
+  },
+  {
+   "tema": 30,
+   "siglas": "LIPAP",
+   "ley": "Ley 53/1984, de 26 de diciembre, de Incompatibilidades del Personal al Servicio de las Administraciones Públicas",
+   "articulos": [
+    "2"
+   ]
+  },
+  {
+   "tema": 30,
+   "siglas": "ET",
+   "ley": "Real Decreto Legislativo 2/2015, de 23 de octubre, texto refundido de la Ley del Estatuto de los Trabajadores",
+   "articulos": [
+    "1",
+    "2",
+    "4",
+    "5",
+    "14",
+    "21 bis",
+    "22",
+    "88"
+   ]
+  },
+  {
+   "tema": 30,
+   "siglas": "CUAGE",
+   "ley": "IV Convenio colectivo único para el personal laboral de la Administración General del Estado (Resolución de 13 de mayo de 2019)",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32"
+   ]
+  },
+  {
+   "tema": 31,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "41",
+    "149"
+   ]
+  },
+  {
+   "tema": 31,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "49"
+   ]
+  },
+  {
+   "tema": 31,
+   "siglas": "ET",
+   "ley": "Real Decreto Legislativo 2/2015, de 23 de octubre, texto refundido de la Ley del Estatuto de los Trabajadores",
+   "articulos": [
+    "37"
+   ]
+  },
+  {
+   "tema": 31,
+   "siglas": "LGSS",
+   "ley": "Real Decreto Legislativo 8/2015, de 30 de octubre, texto refundido de la Ley General de la Seguridad Social",
+   "articulos": [
+    "2",
+    "9",
+    "10",
+    "42",
+    "44",
+    "136",
+    "144",
+    "156",
+    "157",
+    "165",
+    "169",
+    "171",
+    "172",
+    "173",
+    "174",
+    "177",
+    "178",
+    "179",
+    "180",
+    "181",
+    "182",
+    "183",
+    "186",
+    "187",
+    "188",
+    "189",
+    "190",
+    "191",
+    "192",
+    "193",
+    "194",
+    "196",
+    "201",
+    "205",
+    "206",
+    "206 bis",
+    "207",
+    "208",
+    "209",
+    "210",
+    "213",
+    "214",
+    "215",
+    "216",
+    "219",
+    "221",
+    "224",
+    "237",
+    "262",
+    "266",
+    "363"
+   ]
+  },
+  {
+   "tema": 32,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "134",
+    "135"
+   ]
+  },
+  {
+   "tema": 32,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "4",
+    "26",
+    "27",
+    "28",
+    "29",
+    "32",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "40",
+    "41",
+    "46",
+    "49",
+    "50"
+   ]
+  },
+  {
+   "tema": 33,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "3",
+    "27",
+    "32",
+    "33",
+    "35",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "46",
+    "47",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "60",
+    "61",
+    "62",
+    "63"
+   ]
+  },
+  {
+   "tema": 34,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "136"
+   ]
+  },
+  {
+   "tema": 34,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "21",
+    "47",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "110",
+    "124",
+    "125",
+    "140",
+    "142",
+    "143",
+    "144",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "154",
+    "155",
+    "156",
+    "157",
+    "158",
+    "162",
+    "163"
+   ]
+  },
+  {
+   "tema": 34,
+   "siglas": "LOTCu",
+   "ley": "Ley Orgánica 2/1982, de 12 de mayo, del Tribunal de Cuentas",
+   "articulos": [
+    "2"
+   ]
+  },
+  {
+   "tema": 34,
+   "siglas": "IOC",
+   "ley": "Orden de 1 de febrero de 1996, por la que se aprueba la Instrucción de operatoria contable a seguir en la ejecución del gasto del Estado",
+   "articulos": [
+    "Regla 2",
+    "Regla 14",
+    "Regla 15",
+    "Regla 16",
+    "Regla 17",
+    "Regla 18",
+    "Regla 19",
+    "Regla 20",
+    "Regla 21",
+    "Regla 22",
+    "Regla 23",
+    "Regla 24",
+    "Regla 25",
+    "Regla 26",
+    "Regla 27",
+    "Regla 42"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "CE",
+   "ley": "Constitución Española de 1978",
+   "articulos": [
+    "134"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "LMRFP",
+   "ley": "Ley 30/1984, de 2 de agosto, de Medidas para la Reforma de la Función Pública",
+   "articulos": [
+    "23",
+    "24"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "CUAGE",
+   "ley": "IV Convenio colectivo único para el personal laboral de la Administración General del Estado (Resolución de 13 de mayo de 2019)",
+   "articulos": [
+    "27",
+    "56",
+    "57",
+    "58",
+    "59"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "77",
+    "110"
+   ]
+  },
+  {
+   "tema": 35,
+   "siglas": "RDIRS",
+   "ley": "Real Decreto 462/2002, de 24 de mayo, sobre indemnizaciones por razón del servicio",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "9",
+    "10",
+    "12",
+    "19",
+    "20",
+    "23",
+    "27"
+   ]
+  },
+  {
+   "tema": 36,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "2",
+    "21",
+    "23",
+    "40",
+    "47",
+    "73",
+    "75",
+    "78",
+    "79",
+    "151"
+   ]
+  },
+  {
+   "tema": 36,
+   "siglas": "RDACF",
+   "ley": "Real Decreto 725/1989, de 16 de junio, sobre anticipos de caja fija",
+   "articulos": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "9"
+   ]
+  },
+  {
+   "tema": 36,
+   "siglas": "RDPAJ",
+   "ley": "Real Decreto 640/1987, de 8 de mayo, sobre pagos librados «a justificar»",
+   "articulos": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "7",
+    "9",
+    "10",
+    "12"
+   ]
+  },
+  {
+   "tema": 37,
+   "siglas": "LCSP",
+   "ley": "Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público",
+   "articulos": [
+    "100",
+    "101",
+    "102",
+    "103",
+    "104",
+    "105",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "116",
+    "117",
+    "198",
+    "199",
+    "200",
+    "210",
+    "240",
+    "243"
+   ]
+  },
+  {
+   "tema": 37,
+   "siglas": "LGS",
+   "ley": "Ley 38/2003, de 17 de noviembre, General de Subvenciones",
+   "articulos": [
+    "2",
+    "3",
+    "4",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "16",
+    "17",
+    "19",
+    "20",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "36",
+    "37",
+    "38",
+    "39",
+    "41",
+    "42",
+    "44",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "67",
+    "68",
+    "69"
+   ]
+  },
+  {
+   "tema": 37,
+   "siglas": "RLGS",
+   "ley": "Real Decreto 887/2006, de 21 de julio, Reglamento de la Ley General de Subvenciones",
+   "articulos": [
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80",
+    "88"
+   ]
+  },
+  {
+   "tema": 37,
+   "siglas": "LGP",
+   "ley": "Ley 47/2003, de 26 de noviembre, General Presupuestaria",
+   "articulos": [
+    "47"
+   ]
+  },
+  {
+   "tema": 37,
+   "siglas": "IOC",
+   "ley": "Orden de 1 de febrero de 1996, por la que se aprueba la Instrucción de operatoria contable a seguir en la ejecución del gasto del Estado",
+   "articulos": [
+    "Regla 42"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "RGPD",
+   "ley": "Reglamento (UE) 2016/679, Reglamento General de Protección de Datos",
+   "articulos": [
+    "5",
+    "22"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "LOPDGDD",
+   "ley": "Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales",
+   "articulos": [
+    "5"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "EBEP",
+   "ley": "Real Decreto Legislativo 5/2015, de 30 de octubre, texto refundido de la Ley del Estatuto Básico del Empleado Público",
+   "articulos": [
+    "53"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "LRJSP",
+   "ley": "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público",
+   "articulos": [
+    "41"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "LITND",
+   "ley": "Ley 15/2022, de 12 de julio, integral para la igualdad de trato y la no discriminación",
+   "articulos": [
+    "23"
+   ]
+  },
+  {
+   "tema": 45,
+   "siglas": "RIA",
+   "ley": "Reglamento (UE) 2024/1689, de 13 de junio de 2024, de Inteligencia Artificial (en la redacción del Reglamento (UE) 2026/1744)",
+   "articulos": [
+    "4",
+    "5",
+    "14",
+    "26",
+    "50",
+    "111"
+   ]
+  }
+ ]
+}

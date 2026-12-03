@@ -37,6 +37,12 @@ getMisOposiciones(@Request() req: any) {
   return this.service.getMisOposiciones(req.user.id);
 }
 
+// ⭐ Reglas de cambio de oposición (dic 2026): si puede cambiar ahora y, si no, desde cuándo
+@Get('cambio-oposicion')
+getCambioOposicion(@Request() req: any) {
+  return this.service.getEstadoCambioOposicion(req.user.id);
+}
+
 @Get('me')
 getMe(@Request() req: any) {
   return this.service.findMe(req.user.id);
@@ -196,6 +202,14 @@ resetearProgreso(
       throw new BadRequestException('Suscripción no válida');
     }
     return this.service.cambiarSuscripcion(id, suscripcion);
+  }
+
+  // ⭐ Admin: permitir un cambio de oposición antes de que pasen los 30 días
+  @Patch(':id/desbloquear-cambio-oposicion')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  desbloquearCambioOposicion(@Param('id') id: string) {
+    return this.service.desbloquearCambioOposicion(id);
   }
 
   @Patch(':id/desactivar')

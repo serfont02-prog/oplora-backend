@@ -147,6 +147,19 @@ export class Usuario {
   @Column({ default: false })
   renovacionAutomatica: boolean;
 
+  // ─── Cambio de oposición (dic 2026). Ver common/helpers/cambio-oposicion.helper.ts
+  /** Último cambio de oposición (no cuenta la primera elección al registrarse). */
+  @Column({ type: 'timestamptz', nullable: true })
+  ultimoCambioOposicion: Date | null;
+
+  /** Ya ha gastado el cambio gratis de después de la prueba. */
+  @Column({ default: false })
+  cambioGratisUsado: boolean;
+
+  /** El admin le ha desbloqueado un cambio (se gasta al usarlo). */
+  @Column({ default: false })
+  cambioOposicionDesbloqueado: boolean;
+
   @Column({ type: 'varchar', nullable: true })
   stripeCustomerId: string | null;
 

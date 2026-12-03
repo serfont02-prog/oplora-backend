@@ -75,16 +75,18 @@ export async function exigirAccesoCompleto(m: EntityManager, usuarioId: string):
 }
 
 /**
- * Id del tema gratis del usuario en una oposición: el Tema 1 de su convocatoria en esa oposición
- * (o, si no tiene, de la convocatoria activa / más reciente de la oposición).
+ * Id del tema gratis del usuario: el Tema 1 de su convocatoria en SU oposición (la activa).
+ * ⭐ Dic 2026: con una sola oposición por usuario, el Tema 1 gratis es solo el de la oposición que
+ * prepara; en cualquier otra oposición devuelve null.
  */
 export async function temaGratisDe(m: EntityManager, usuarioId: string, oposicionId: string): Promise<string | null> {
   const [f] = await m.query(
-    `SELECT t.id FROM temas t
-      WHERE t.numero = $3 AND t."convocatoriaId" = COALESCE(
-        (SELECT uo."convocatoriaActivaId" FROM usuario_oposiciones uo
-          WHERE uo.usuario_id = $1 AND uo.oposicion_id = $2 AND uo."convocatoriaActivaId" IS NOT NULL
-          ORDER BY uo.activa DESC LIMIT 1),
+    `WITH uo AS (
+       SELECT "convocatoriaActivaId" AS conv FROM usuario_oposiciones
+        WHERE usuario_id = $1 AND oposicion_id = $2 AND activa = true LIMIT 1)
+     SELECT t.id FROM temas t
+      WHERE t.numero = $3 AND EXISTS (SELECT 1 FROM uo) AND t."convocatoriaId" = COALESCE(
+        (SELECT conv FROM uo),
         (SELECT c.id FROM convocatorias c WHERE c."oposicionId" = $2
           ORDER BY (c.estado::text = 'activa') DESC, c.anyo DESC NULLS LAST LIMIT 1))
       LIMIT 1`,
@@ -102,18 +104,23 @@ export async function datosTema(m: EntityManager, temaId: string): Promise<{ num
   return f ? { numero: Number(f.numero), oposicionId: f.oposicionId } : null;
 }
 
-/** Sin acceso completo, solo se permite el tema gratis (Tema 1 de cualquier oposición). */
+/** Sin acceso completo, solo se permite el tema gratis (Tema 1 de la oposición que prepara). */
 export async function exigirTemaPermitido(m: EntityManager, usuarioId: string, temaId: string): Promise<void> {
   const acceso = await accesoDeUsuario(m, usuarioId);
   if (acceso.completo) return;
   const t = await datosTema(m, temaId);
-  if (!t || t.numero !== TEMA_GRATIS) throw errorSuscripcion('tema_bloqueado');
+  if (!t || t.numero !== TEMA_GRATIS || !(await estaInscrito(m, usuarioId, t.oposicionId))) {
+    throw errorSuscripcion('tema_bloqueado');
+  }
 }
 
-/** ¿Está el usuario inscrito en la oposición? (para no servir contenido de oposiciones ajenas) */
+/**
+ * ¿Prepara el usuario esta oposición? (para no servir contenido de oposiciones ajenas).
+ * ⭐ Dic 2026: solo cuenta la oposición ACTIVA; las que dejó quedan dormidas, sin acceso.
+ */
 export async function estaInscrito(m: EntityManager, usuarioId: string, oposicionId: string): Promise<boolean> {
   const [f] = await m.query(
-    `SELECT 1 FROM usuario_oposiciones WHERE usuario_id = $1 AND oposicion_id = $2 LIMIT 1`,
+    `SELECT 1 FROM usuario_oposiciones WHERE usuario_id = $1 AND oposicion_id = $2 AND activa = true LIMIT 1`,
     [usuarioId, oposicionId],
   );
   return !!f;

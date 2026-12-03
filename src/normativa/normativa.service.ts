@@ -467,6 +467,8 @@ async avisarRepasosDelDia(): Promise<void> {
       .innerJoinAndSelect('n.usuario', 'u')
       .where('n.fechaRepaso >= :desde', { desde: inicioDiaUTC(hoy) })
       .andWhere('n.fechaRepaso < :hasta', { hasta: inicioDiaUTC(hoy, 1) })
+      // ⭐ Solo repasos de la oposición que prepara ahora (las dormidas no avisan)
+      .andWhere(`EXISTS (SELECT 1 FROM usuario_oposiciones uo WHERE uo.usuario_id = u.id AND uo.oposicion_id = o.id AND uo.activa = true)`)
       .getMany();
 
     const porUsuario = new Map<string, any[]>();

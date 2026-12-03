@@ -1,4 +1,5 @@
 import { DIAS_PRUEBA, estadoAcceso } from '../common/helpers/acceso.helper';
+import { estadoCambioOposicion, consumoCambioOposicion } from '../common/helpers/cambio-oposicion.helper';
 import { invalidarCacheUsuario } from '../auth/jwt.strategy';
 import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid } from '../common/helpers/dia.helper';
 import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
@@ -124,11 +125,33 @@ export class UsuarioService {
   // convocatoria (perdiendo la que hubiera elegido) y se añadía otra fila al historial.
   if (relacion?.activa) return relacion;
 
+  // ⭐ Una sola oposición por usuario (dic 2026). Elegir la primera (registro) es libre; pasar de
+  // una a otra sigue las reglas de cambio (5 días libres, un cambio gratis, luego cada 30 días).
+  const anterior = await this.usuarioOposicionRepo.findOne({
+    where: { usuario: { id: usuarioId } as any, activa: true },
+    relations: ['oposicion', 'convocatoriaActiva'],
+  });
+  let consumo: Record<string, any> | null = null;
+  if (anterior) {
+    const usuario = await this.repo.findOne({ where: { id: usuarioId } });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    const estado = estadoCambioOposicion(usuario);
+    if (!estado.puede) {
+      const cuando = estado.disponibleEl!.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' });
+      throw new BadRequestException(`Podrás volver a cambiar de oposición a partir del ${cuando}.`);
+    }
+    if (estado.motivo !== 'admin') consumo = consumoCambioOposicion(estado.motivo);
+  }
+
   // 1. Desactivar todas las oposiciones anteriores del usuario
   await this.usuarioOposicionRepo.update(
     { usuario: { id: usuarioId } },
     { activa: false }
   );
+  if (anterior) {
+    if (consumo) await this.repo.update(usuarioId, consumo);
+    await this.dormirOposicion(usuarioId, (anterior.oposicion as any).id, (anterior as any).convocatoriaActiva?.id ?? null);
+  }
 
   // 3. Si no existe, crearla
   if (!relacion) {
@@ -232,20 +255,58 @@ async exportarProgreso(usuarioId: string, oposicionId: string): Promise<string> 
   return '\uFEFF' + lineas.join('\r\n');
 }
 
-async desactivarOposicion(usuarioId: string, oposicionId: string) {
-  const relacion = await this.usuarioOposicionRepo.findOne({
-    where: {
-      usuario: { id: usuarioId },
-      oposicion: { id: oposicionId },
-    },
-  });
+/**
+ * ⭐ La oposición que se deja queda «dormida»: se conserva todo el progreso (puntos, nivel,
+ * repasos, tests) por si vuelve, pero no tiene vida: sus duelos pendientes o en curso caducan
+ * y sale de la liga de esa convocatoria (si vuelve, entra de nuevo como cualquier usuario).
+ * Avisos, rankings y duelos nuevos ya solo miran la oposición activa.
+ */
+private async dormirOposicion(usuarioId: string, oposicionId: string, convocatoriaId: string | null): Promise<void> {
+  const m = this.repo.manager;
+  await m.query(
+    `UPDATE retos SET estado = 'expirado'
+      WHERE "oposicionId" = $2 AND estado::text IN ('pendiente', 'activo')
+        AND id IN (SELECT "retoId" FROM participaciones_reto WHERE "usuarioId" = $1)`,
+    [usuarioId, oposicionId],
+  );
+  await m.query(
+    `UPDATE retos_fc SET estado = 'expirado'
+      WHERE "oposicionId" = $2 AND estado::text IN ('pendiente', 'activo') AND ("retadorId" = $1 OR "retadoId" = $1)`,
+    [usuarioId, oposicionId],
+  );
+  await m.query(
+    `UPDATE retos_psicotecnicos SET estado = 'expirado'
+      WHERE "oposicionId" = $2 AND estado::text IN ('pendiente', 'activo') AND ("retadorId" = $1 OR "retadoId" = $1)`,
+    [usuarioId, oposicionId],
+  );
+  if (convocatoriaId) {
+    await m.query(
+      `DELETE FROM miembros_liga WHERE "usuarioId" = $1
+          AND "ligaId" IN (SELECT id FROM ligas WHERE "convocatoriaId" = $2)`,
+      [usuarioId, convocatoriaId],
+    );
+  }
+}
 
-  if (!relacion) return;
+/** ⭐ Estado del cambio de oposición del usuario (para la pantalla de cambiar). */
+async getEstadoCambioOposicion(usuarioId: string) {
+  const usuario = await this.repo.findOne({ where: { id: usuarioId } });
+  if (!usuario) throw new NotFoundException('Usuario no encontrado');
+  return estadoCambioOposicion(usuario);
+}
 
-  relacion.activa = false;
-  await this.usuarioOposicionRepo.save(relacion);
+/** ⭐ Admin: desbloquea un cambio de oposición (se gasta al usarlo). */
+async desbloquearCambioOposicion(usuarioId: string) {
+  const res = await this.repo.update(usuarioId, { cambioOposicionDesbloqueado: true });
+  if (!res.affected) throw new NotFoundException('Usuario no encontrado');
+  invalidarCacheUsuario(usuarioId);
+  return this.getEstadoCambioOposicion(usuarioId);
+}
 
-  return relacion;
+async desactivarOposicion(_usuarioId: string, _oposicionId: string): Promise<never> {
+  // ⭐ Una sola oposición por usuario (dic 2026): la activa no se puede quitar sin elegir otra
+  // (si no, dejar la oposición y elegir otra saltaría las reglas de cambio).
+  throw new BadRequestException('Tu oposición no se puede quitar. Si quieres preparar otra, cámbiala desde tu perfil.');
 }
 
 async marcarOnboardingGeneral(usuarioId: string) {
@@ -384,6 +445,7 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
         suscripcion: u.suscripcion,
         // ⭐ Tipo de acceso real (admin, pago, regalo, prueba o gratis), con sus fechas
         acceso: estadoAcceso(u),
+        cambioOposicion: estadoCambioOposicion(u),
         creadoEn: u.creadoEn,
         ultimaActividad: u.ultimaActividad,
         rachaActual: rachaVigente(u),

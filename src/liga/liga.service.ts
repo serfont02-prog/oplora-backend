@@ -652,7 +652,7 @@ export class LigaService {
       .andWhere('u.activo = true')
       .andWhere(
         `EXISTS (SELECT 1 FROM usuario_oposiciones uo
-                  WHERE uo.usuario_id = u.id
+                  WHERE uo.usuario_id = u.id AND uo.activa = true
                     AND uo."convocatoriaActivaId" = (SELECT l."convocatoriaId" FROM ligas l WHERE l.id = m."ligaId"))`,
       )
       .getRawMany();

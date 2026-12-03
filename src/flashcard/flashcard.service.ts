@@ -957,13 +957,13 @@ private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manage
     if (retado.id === retadorId) throw new BadRequestException('No puedes retarte a ti mismo');
 
     const retadorOposicion = await this.usuarioOposicionRepo.findOne({
-      where: { usuario: { id: retadorId } as any, oposicion: { id: oposicionId } as any },
+      where: { usuario: { id: retadorId } as any, oposicion: { id: oposicionId } as any, activa: true }, // ⭐ solo la oposición activa
       relations: ['convocatoriaActiva'],
     });
     if (!retadorOposicion) throw new BadRequestException('No estás vinculado a esta oposición');
 
     const retadoOposicion = await this.usuarioOposicionRepo.findOne({
-      where: { usuario: { id: retado.id } as any, oposicion: { id: oposicionId } as any },
+      where: { usuario: { id: retado.id } as any, oposicion: { id: oposicionId } as any, activa: true },
       relations: ['convocatoriaActiva'],
     });
     if (!retadoOposicion) {

@@ -89,17 +89,21 @@ export class ConvocatoriaService {
     const origenId = (conv as any).convocatoriaOrigenId;
     if (!origenId) continue;
 
+    // ⭐ Solo a quien prepara AHORA esa oposición (inscripción activa y cuenta activa). Antes
+    // llegaba también a quien la tuvo inscrita pero estaba con otra (p. ej. Policía Nacional),
+    // y como el aviso no decía de qué oposición era, parecía de la suya.
     const usuariosVinculados = await this.usuarioOposicionRepo.find({
-      where: { convocatoriaActiva: { id: origenId } },
+      where: { convocatoriaActiva: { id: origenId }, activa: true, usuario: { activo: true } } as any,
       relations: ['usuario'],
     });
+    const nombreOposicion = conv.oposicion?.nombre ?? 'tu oposición';
 
     for (const uo of usuariosVinculados) {
       await this.notificacionService.crear({
         usuarioId: (uo.usuario as any).id,
         tipo: 'nueva_convocatoria' as any,
-        titulo: `Nueva convocatoria ${conv.anyo} disponible`,
-        mensaje: `Ya está disponible la convocatoria ${conv.anyo} de tu oposición. ¿Quieres cambiarte?`,
+        titulo: `Nueva convocatoria ${conv.anyo} de ${nombreOposicion}`,
+        mensaje: `Ya está disponible la convocatoria ${conv.anyo} de ${nombreOposicion}. ¿Quieres cambiarte?`,
         prioridad: 'alta' as any,
         urlAccion: `/app/oposicion/${conv.oposicion.id}/cambiar-convocatoria`,
       });
