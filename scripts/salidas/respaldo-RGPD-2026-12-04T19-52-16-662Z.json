@@ -1,0 +1,340 @@
+{
+  "modo": "respaldo-ley",
+  "fecha": "2026-12-04T19:52:15.047Z",
+  "ley": {
+    "id": "252d2627-bd53-4b92-bb31-6598403572dd",
+    "nombre": "Reglamento (UE) 2016/679, Reglamento General de Protección de Datos",
+    "siglas": "RGPD"
+  },
+  "versionId": "1db71411-adf7-4c94-9784-10b0ff455b03",
+  "articulos": 80,
+  "temasNormativa": [
+    {
+      "id": "875c47c8-a2fc-4036-8375-53ff45cbb813",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "49bdf688-dcbd-4179-aeb1-a3436f349dfc",
+      "numero": "5"
+    },
+    {
+      "id": "dae27981-8cf9-4a78-b6d7-58f49a907d22",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "1b127a2b-3a83-45f4-9410-31e844da2329",
+      "numero": "6"
+    },
+    {
+      "id": "51e1d79c-369f-4c85-aa4f-d8e6aeca11d3",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "615549f1-898d-4a64-b44e-14f2625999eb",
+      "numero": "15"
+    },
+    {
+      "id": "b44bdb3e-6f4c-4431-a798-c7bd87221c11",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "3f02f925-81f4-41f1-a565-4774e4cda4fa",
+      "numero": "16"
+    },
+    {
+      "id": "3712f0c0-a07a-48d8-91b8-63e7c9b62ff1",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "7fe0df56-7bd3-498f-abf1-7899928b60de",
+      "numero": "17"
+    },
+    {
+      "id": "179469d2-06c8-4f7e-85f2-14a1ed8a1a31",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "6920b521-74b5-4901-b05d-16d832067054",
+      "numero": "18"
+    },
+    {
+      "id": "935b0dec-075b-4e07-aeae-2382e1fd2c64",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "78c06f7b-e010-42b6-b766-1e73d019f6b7",
+      "numero": "19"
+    },
+    {
+      "id": "216dba8e-4376-4276-b8d1-07644714a44d",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "69b7208f-9f37-4a10-9a41-d31078b91c2f",
+      "numero": "20"
+    },
+    {
+      "id": "df325c27-87e3-4d9d-8d13-0ae769eddd20",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "7f8bdf6c-a957-4fea-a59f-eb483b9ef27e",
+      "numero": "21"
+    },
+    {
+      "id": "c07ac94a-8ae6-43e1-ae7d-de741e48b099",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "6711aa94-412c-495b-83a1-87e4c0bae8fe",
+      "numero": "22"
+    },
+    {
+      "id": "dca5924f-af38-4c2e-8d04-459bd8c43c94",
+      "temaId": "a1e71f0b-c5fc-4bb8-9743-0a65ab159dab",
+      "nivel": "articulo",
+      "articuloId": "7b30cfca-c5df-4983-9c60-910400f9248b",
+      "numero": "37"
+    },
+    {
+      "id": "3d1baec0-d5f9-4fa6-bb44-bac0fbd8b278",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "609779fb-14f5-4e5b-a901-83bbd798976f",
+      "numero": "4"
+    },
+    {
+      "id": "c83feed7-a9d2-45e8-b025-c05a47fcf96b",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "49bdf688-dcbd-4179-aeb1-a3436f349dfc",
+      "numero": "5"
+    },
+    {
+      "id": "76a2d73b-1d69-47ef-a0af-86b21d8a2de9",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "1b127a2b-3a83-45f4-9410-31e844da2329",
+      "numero": "6"
+    },
+    {
+      "id": "2383606f-d077-4843-bf22-314da0e28631",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "30972a7e-19f7-424a-9720-b221d32bb048",
+      "numero": "9"
+    },
+    {
+      "id": "39d7bac9-4f93-4900-aa3f-2c7293eb4808",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "42cee7d5-73f6-454e-b1ea-8daa1b9c89f5",
+      "numero": "10"
+    },
+    {
+      "id": "5134bf13-3b21-4906-81bf-c9fdc42e815e",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "72fa0e4d-619b-4245-842f-f8476b7a0743",
+      "numero": "12"
+    },
+    {
+      "id": "fdae5bbd-f83d-4d9b-ba8b-42a1b2fdd0a3",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "615549f1-898d-4a64-b44e-14f2625999eb",
+      "numero": "15"
+    },
+    {
+      "id": "1744f3c4-2bea-45c7-a99f-cbed9373204f",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "3f02f925-81f4-41f1-a565-4774e4cda4fa",
+      "numero": "16"
+    },
+    {
+      "id": "32c9a39f-b9db-45f6-8b53-f24d0115979e",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "7fe0df56-7bd3-498f-abf1-7899928b60de",
+      "numero": "17"
+    },
+    {
+      "id": "47be0548-12d0-476a-b896-32b8d1d89069",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "6920b521-74b5-4901-b05d-16d832067054",
+      "numero": "18"
+    },
+    {
+      "id": "a071ff6a-eca3-44b2-a08e-ae0b036b0aad",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "78c06f7b-e010-42b6-b766-1e73d019f6b7",
+      "numero": "19"
+    },
+    {
+      "id": "8630bc50-4332-4cb7-b4d1-5056381f1b2c",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "69b7208f-9f37-4a10-9a41-d31078b91c2f",
+      "numero": "20"
+    },
+    {
+      "id": "8361fbf4-1f5e-491d-ae09-71ee22637ce1",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "7f8bdf6c-a957-4fea-a59f-eb483b9ef27e",
+      "numero": "21"
+    },
+    {
+      "id": "22b06411-ff87-4dc9-83d0-5eda38306174",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "6711aa94-412c-495b-83a1-87e4c0bae8fe",
+      "numero": "22"
+    },
+    {
+      "id": "88850493-8a20-4032-9566-6ed5ec70b1ad",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "bc8e72bb-abc3-4d9d-b37f-5b251c10a67d",
+      "numero": "24"
+    },
+    {
+      "id": "6663704c-9145-424b-b4a0-69273d9ab6fb",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "7d4b70f4-3ff9-4a66-92c8-e93b736c04fd",
+      "numero": "25"
+    },
+    {
+      "id": "45c63d99-edfa-44e0-a409-a7061e81cb9c",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "c72cb9e1-3b7d-4606-819e-37a14e748985",
+      "numero": "28"
+    },
+    {
+      "id": "589ae5c7-e9b7-4ed3-a253-eb5a0ad0e6b2",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "ce708fdc-c66a-40d8-ab63-eda5c9782f0d",
+      "numero": "30"
+    },
+    {
+      "id": "08669639-1cca-4ab1-bf67-5a22e35628df",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "83577fc6-2922-412c-85e7-76c66719b8e5",
+      "numero": "32"
+    },
+    {
+      "id": "124176dc-4671-4d88-8e91-f756767e2355",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "9ba20bf1-4cad-4a01-b93f-5d2f67451ef6",
+      "numero": "33"
+    },
+    {
+      "id": "09909f8c-419e-414c-8735-f1fe2a71afaf",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "1e6a7228-ffd9-4954-ab88-8a36a0066e51",
+      "numero": "34"
+    },
+    {
+      "id": "aec9e784-94b9-440b-b8a3-9665d97f3c34",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "436f2fd1-b0e3-4701-b742-bcec5cbef32e",
+      "numero": "35"
+    },
+    {
+      "id": "f8638ca0-66d8-4d0b-b792-d43c60798a77",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "16afcabb-b5a9-4048-86d7-86fb4e83191f",
+      "numero": "36"
+    },
+    {
+      "id": "66421fdf-0c22-4745-aea4-a48e193c6dc0",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "7b30cfca-c5df-4983-9c60-910400f9248b",
+      "numero": "37"
+    },
+    {
+      "id": "45e0aeec-481c-460a-9977-6371a581dd73",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "49cfe0f2-2a82-432b-8896-a9972ac0c59b",
+      "numero": "38"
+    },
+    {
+      "id": "8265e5e1-e815-4edf-9352-04acaf51ccc8",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "22e207b4-0434-43cd-bfc5-a702e195f8a2",
+      "numero": "39"
+    },
+    {
+      "id": "18a767eb-2c09-411f-97d6-bf8be173e473",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "7b0a020a-06d0-48b5-b5c0-da195f137ccb",
+      "numero": "55"
+    },
+    {
+      "id": "768bdae1-6512-4e6a-b145-1c61a5ec1d76",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "fdf81df1-e513-41e1-bf7f-61bd248e8955",
+      "numero": "57"
+    },
+    {
+      "id": "4aa25e40-1938-43db-a066-ba4c9441fad9",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "nivel": "articulo",
+      "articuloId": "9048126c-11aa-4c41-8a49-ef4a17feb6c0",
+      "numero": "58"
+    },
+    {
+      "id": "ba05ec57-167c-4584-aab6-0493915a349f",
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "nivel": "articulo",
+      "articuloId": "49bdf688-dcbd-4179-aeb1-a3436f349dfc",
+      "numero": "5"
+    },
+    {
+      "id": "37ccced6-70cb-4684-9726-1427ca8eb345",
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "nivel": "articulo",
+      "articuloId": "6711aa94-412c-495b-83a1-87e4c0bae8fe",
+      "numero": "22"
+    }
+  ],
+  "preguntasTest": [
+    {
+      "preguntasTestId": "260ef759-6158-45df-a4a6-78528bc25cf1",
+      "articuloId": "49bdf688-dcbd-4179-aeb1-a3436f349dfc",
+      "numero": "5"
+    },
+    {
+      "preguntasTestId": "35a674e8-b7c1-4e0b-82c5-2ad3b458c736",
+      "articuloId": "49bdf688-dcbd-4179-aeb1-a3436f349dfc",
+      "numero": "5"
+    },
+    {
+      "preguntasTestId": "9212bfc3-3645-4be0-b06b-504f2d73210f",
+      "articuloId": "1b127a2b-3a83-45f4-9410-31e844da2329",
+      "numero": "6"
+    },
+    {
+      "preguntasTestId": "49d4d6ec-5ae4-452c-8a55-fc1cda306629",
+      "articuloId": "69b7208f-9f37-4a10-9a41-d31078b91c2f",
+      "numero": "20"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "af7d1345-f8a8-4f53-a465-5732e622685a",
+      "articuloId": "1b127a2b-3a83-45f4-9410-31e844da2329",
+      "numero": "6"
+    }
+  ],
+  "preguntasCortas": [],
+  "preguntasBanco": [],
+  "subrayados": 0,
+  "notas": 0
+}

@@ -1,8 +1,4 @@
-// El script importa src/data-source (TypeORM); estas pruebas solo usan las funciones puras.
-jest.mock("../src/data-source", () => ({
-  __esModule: true,
-  default: { options: {} },
-}));
+// Estas pruebas solo usan las funciones puras del script; no se conectan a ninguna base de datos.
 
 import {
   Catalogo,
@@ -141,6 +137,23 @@ describe("argumentos", () => {
   it("sin oposición solo lista las oposiciones", () => {
     expect(leerArgumentos(["--aplicar"]).modo).toBe("oposiciones");
     expect(leerArgumentos(["--comprobar"]).modo).toBe("oposiciones");
+    expect(leerArgumentos(["--leyes"]).modo).toBe("leyes");
+    expect(leerArgumentos(["--respaldo-ley=RGPD"]).modo).toBe("respaldo");
+    expect(leerArgumentos(["--restaurar-ley=r.json", "--bd=db"])).toMatchObject(
+      { modo: "restaurar", restaurarLey: "r.json" },
+    );
+    expect(leerArgumentos(["--preparar-leyes"]).modo).toBe("oposiciones");
+    expect(leerArgumentos(["--preparar-leyes", "--oposicion=x"]).modo).toBe(
+      "preparar",
+    );
+    expect(
+      leerArgumentos([
+        "--preparar-leyes",
+        "--oposicion=x",
+        "--aplicar",
+        "--bd=db",
+      ]).modo,
+    ).toBe("preparar-aplicar");
   });
   it("modos y opciones", () => {
     expect(leerArgumentos(["--comprobar", "--oposicion=x"])).toMatchObject({

@@ -1,0 +1,130 @@
+{
+ "descripcion": "Leyes de AGE C1 que están en la app con otras siglas. Se renombran a las siglas del Excel y de los temas (las citas [SIGLAS Artículo N] de los apuntes usan estas). Comprobado el 04/12/2026 con la lista de leyes de la app: ninguna de las siglas antiguas la usa el temario de Policía Nacional.",
+ "renombrar": [
+  {
+   "siglasApp": "RRCD",
+   "siglasNuevas": "RCD",
+   "nombreContiene": "Congreso"
+  },
+  {
+   "siglasApp": "LT",
+   "siglasNuevas": "LTAIBG",
+   "nombreContiene": "19/2013"
+  },
+  {
+   "siglasApp": "LORE",
+   "siglasNuevas": "LOREG",
+   "nombreContiene": "5/1985"
+  },
+  {
+   "siglasApp": "RDCAGE",
+   "siglasNuevas": "RDCAL",
+   "nombreContiene": "951/2005"
+  },
+  {
+   "siglasApp": "RD SIC",
+   "siglasNuevas": "RDSIA",
+   "nombreContiene": "208/1996"
+  },
+  {
+   "siglasApp": "LODPE",
+   "siglasNuevas": "LORDP",
+   "nombreContiene": "4/2001"
+  },
+  {
+   "siglasApp": "RDCAYNO",
+   "siglasNuevas": "RDACCPD",
+   "nombreContiene": "366/2007"
+  },
+  {
+   "siglasApp": "RDSEA",
+   "siglasNuevas": "RDARCH",
+   "nombreContiene": "1708/2011"
+  },
+  {
+   "siglasApp": "RDRSPME",
+   "siglasNuevas": "RAFME",
+   "nombreContiene": "203-2021"
+  },
+  {
+   "siglasApp": "RDRRC",
+   "siglasNuevas": "RDRCP",
+   "nombreContiene": "1405/1986"
+  },
+  {
+   "siglasApp": "RDRGIP",
+   "siglasNuevas": "RGI",
+   "nombreContiene": "364/1995"
+  },
+  {
+   "siglasApp": "RDDIS",
+   "siglasNuevas": "RDDISC",
+   "nombreContiene": "2271/2004"
+  },
+  {
+   "siglasApp": "RDRSA",
+   "siglasNuevas": "RSA",
+   "nombreContiene": "365/1995"
+  },
+  {
+   "siglasApp": "RDLMEU",
+   "siglasNuevas": "RDLFP",
+   "nombreContiene": "6/2023"
+  },
+  {
+   "siglasApp": "RDRDAE",
+   "siglasNuevas": "RRDF",
+   "nombreContiene": "33/1986"
+  },
+  {
+   "siglasApp": "RDIPAE",
+   "siglasNuevas": "RDINC",
+   "nombreContiene": "598/1985"
+  },
+  {
+   "siglasApp": "RDLTRSSFCE",
+   "siglasNuevas": "LSSFCE",
+   "nombreContiene": "4/2000"
+  },
+  {
+   "siglasApp": "RDLCPE",
+   "siglasNuevas": "LCP",
+   "nombreContiene": "670/1987"
+  },
+  {
+   "siglasApp": "RDRGMA",
+   "siglasNuevas": "RGMA",
+   "nombreContiene": "375/2003"
+  },
+  {
+   "siglasApp": "RDLET",
+   "siglasNuevas": "ET",
+   "nombreContiene": "2/2015"
+  },
+  {
+   "siglasApp": "RIVCCU",
+   "siglasNuevas": "CUAGE",
+   "nombreContiene": "IV Convenio"
+  },
+  {
+   "siglasApp": "OIOC",
+   "siglasNuevas": "IOC",
+   "nombreContiene": "1/2/1996"
+  },
+  {
+   "siglasApp": "RDIS",
+   "siglasNuevas": "RDIRS",
+   "nombreContiene": "462/2002"
+  },
+  {
+   "siglasApp": "RDPLJ",
+   "siglasNuevas": "RDPAJ",
+   "nombreContiene": "640/1987"
+  },
+  {
+   "siglasApp": "RDLGS",
+   "siglasNuevas": "RLGS",
+   "nombreContiene": "887/2006"
+  }
+ ]
+}

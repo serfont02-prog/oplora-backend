@@ -74,9 +74,32 @@ export class TemaService {
   if (!conNormativa) {
     return this.temaRepo.find({ where: { convocatoria: { id: convocatoriaId } }, order: { numero: 'ASC' } });
   }
+  // ⭐ Solo las columnas que usa el admin de temas. Antes se cargaban enteros el artículo (con su
+  // contenido) y la versión de la ley (con su textoCompleto) por cada vínculo: con cientos de
+  // artículos vinculados la respuesta pasaba de cientos de MB y la página no cargaba.
+  const columnasTema = Object.fromEntries(
+    this.temaRepo.metadata.columns.filter((c) => !c.relationMetadata).map((c) => [c.propertyName, true]),
+  );
+  const ley = { id: true, version: true, ley: { id: true, nombre: true, siglas: true } };
+  const tituloRef = { id: true, versionLey: ley };
   return this.temaRepo.find({
     where: { convocatoria: { id: convocatoriaId } },
     order: { numero: 'ASC' },
+    select: {
+      ...columnasTema,
+      normativas: {
+        id: true,
+        nivel: true,
+        articulo: {
+          id: true,
+          numero: true,
+          titulo: true,
+          capitulo: { id: true, tituloRef },
+          tituloRef,
+          seccion: { id: true, capitulo: { id: true, tituloRef } },
+        },
+      },
+    } as any,
     relations: [
       'normativas',
       'normativas.articulo',

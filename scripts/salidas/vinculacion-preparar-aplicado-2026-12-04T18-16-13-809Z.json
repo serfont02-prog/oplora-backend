@@ -1,0 +1,269 @@
+{
+  "modo": "preparar-leyes",
+  "fecha": "2026-12-04T18:16:13.807Z",
+  "oposicion": "Cuerpo General Administrativo de la Administración del Estado",
+  "oposicionId": "5f8d34ab-efeb-4f12-a6d4-c474d11fbfa8",
+  "renombradas": [
+    {
+      "leyId": "fc1075d3-1b98-4e1f-bc38-fe7e620932ba",
+      "nombre": "Resolución 14/02/1982 Reglamento del Congreso de los Diputados",
+      "de": "RRCD",
+      "a": "RCD"
+    },
+    {
+      "leyId": "df423b8c-0b47-4e2a-801a-8850ca33cfd9",
+      "nombre": "Ley 19/2013 de transparencia, acceso a la información pública y buen gobierno",
+      "de": "LT",
+      "a": "LTAIBG"
+    },
+    {
+      "leyId": "85063728-3497-48a2-ab34-b28893f44d31",
+      "nombre": "LO 5/1985 del Régimen Electoral General",
+      "de": "LORE",
+      "a": "LOREG"
+    },
+    {
+      "leyId": "0e05783d-af2b-4d16-a6c4-d0bdef686e38",
+      "nombre": "RD 951/2005 por el que se establece el marco general para la mejora de la calidad de la AGE",
+      "de": "RDCAGE",
+      "a": "RDCAL"
+    },
+    {
+      "leyId": "3fa43eb5-d1cd-4e9e-b556-1972dd8bf616",
+      "nombre": "RD 208/1996 por el que se regulan los servicios de información administrativa y atención al ciudadano",
+      "de": "RD SIC",
+      "a": "RDSIA"
+    },
+    {
+      "leyId": "4e4a3232-46f6-46b8-9bbc-e8146c9836fb",
+      "nombre": "LO 4/2001 reguladora del Derecho de Petición",
+      "de": "LODPE",
+      "a": "LORDP"
+    },
+    {
+      "leyId": "d3cb71a8-6e5b-4c63-8a8b-a24d43f2f570",
+      "nombre": "RD 366/2007 por el que se establecen las condiciones de accesibilidad y no discriminación de las personas con discapacidad en sus relaciones con las AGE",
+      "de": "RDCAYNO",
+      "a": "RDACCPD"
+    },
+    {
+      "leyId": "d7bf706e-cfa3-4817-84d6-52fbdc4892a7",
+      "nombre": "RD 1708/2011 por el que se establece el Sistema Español de Archivos y se regula el Sistema de Archivos de la AGE y de sus OOPP y su régimen de acceso",
+      "de": "RDSEA",
+      "a": "RDARCH"
+    },
+    {
+      "leyId": "b2fc023a-0500-4478-9689-b86311ca832b",
+      "nombre": "RD 203-2021 aprueba el Reglamento de actuación y funcionamiento del sector público por medios electrónicos",
+      "de": "RDRSPME",
+      "a": "RAFME"
+    },
+    {
+      "leyId": "800a0a50-45e6-4ea5-b174-dc2c26cf2b0a",
+      "nombre": "RD 1405/1986 aprueba el Reglamento del Registro Central de Personal y las normas de coordinación con los de las restantes AAPP",
+      "de": "RDRRC",
+      "a": "RDRCP"
+    },
+    {
+      "leyId": "57c54760-a37c-470a-81a5-a4089d2927ad",
+      "nombre": "RD 364/1995 Reglamento General de Ingreso del Personal al servicio de la AGE y de Provisión de Puestos de Trabajo y Promoción Profesional de los Funcionarios Civiles de la AGE",
+      "de": "RDRGIP",
+      "a": "RGI"
+    },
+    {
+      "leyId": "793cf2f3-0268-4bf3-9578-49e1f6b0be8e",
+      "nombre": "RD 2271/2004 acceso al empleo público y la provisión de puestos de trabajo de las personas con discapacidad",
+      "de": "RDDIS",
+      "a": "RDDISC"
+    },
+    {
+      "leyId": "7351ed83-6ec9-4ae2-bf7b-d0dcd4dbbc13",
+      "nombre": "RD 365/1995 se aprueba el Reglamento de Situaciones Administrativas de los Funcionarios Civiles de la AGE",
+      "de": "RDRSA",
+      "a": "RSA"
+    },
+    {
+      "leyId": "236c8d85-33fe-4eb7-b77e-7242cc374ef8",
+      "nombre": "RDL 6/2023 medidas urgentes para la ejecución del Plan de Recuperación, Transformación y Resiliencia en materia de servicio público de justicia, función pública, régimen local y mecenazgo",
+      "de": "RDLMEU",
+      "a": "RDLFP"
+    },
+    {
+      "leyId": "e5d1e9d4-598a-45b7-a0c7-6c6ee44b36b9",
+      "nombre": "RD 33/1986 se aprueba el Reglamento de Régimen Disciplinario de los Funcionarios de la Administración del Estado",
+      "de": "RDRDAE",
+      "a": "RRDF"
+    },
+    {
+      "leyId": "58c9cc93-9838-435e-b70b-71f36536d8ed",
+      "nombre": "RD 598/1985 sobre incompatibilidades del personal al servicio de la Administración del Estado, de la Seguridad Social y de los Entes, Organismos y Empresas dependientes",
+      "de": "RDIPAE",
+      "a": "RDINC"
+    },
+    {
+      "leyId": "a357a250-3262-4cc8-9d86-df073407d1ac",
+      "nombre": "RDL 4/2000 por el que se aprueba el texto refundido de la Ley sobre Seguridad Social de los Funcionarios Civiles del Estado",
+      "de": "RDLTRSSFCE",
+      "a": "LSSFCE"
+    },
+    {
+      "leyId": "39a74a54-763c-457b-8a5e-47bad2616198",
+      "nombre": "RDL 670/1987 por el que se aprueba el texto refundido de la Ley de Clases Pasivas del Estado",
+      "de": "RDLCPE",
+      "a": "LCP"
+    },
+    {
+      "leyId": "03560630-92ad-455b-97a6-86293ab37f6e",
+      "nombre": "RD 375/2003 por el que se aprueba el Reglamento General del Mutualismo Administrativo",
+      "de": "RDRGMA",
+      "a": "RGMA"
+    },
+    {
+      "leyId": "d3bf5a28-b510-41dd-92e9-a60ee242f857",
+      "nombre": "RDL 2/2015 por el que se aprueba el texto refundido de la Ley del Estatuto de los Trabajadores",
+      "de": "RDLET",
+      "a": "ET"
+    },
+    {
+      "leyId": "eb7c3518-192b-47db-ab4c-2249e29a39d1",
+      "nombre": "Resolución 13/05/2019 por la que se registra y publica el IV Convenio colectivo único para el personal laboral de la AGE",
+      "de": "RIVCCU",
+      "a": "CUAGE"
+    },
+    {
+      "leyId": "30c366e0-9c45-4ad1-9cfc-baffd559a393",
+      "nombre": "Orden 1/2/1996 por la que se aprueba la instrucción de operatoria contable a seguir en la ejecución del gasto del Estado",
+      "de": "OIOC",
+      "a": "IOC"
+    },
+    {
+      "leyId": "fa8d82f8-361e-4970-9955-4cd0ceecc9c7",
+      "nombre": "RD 462/2002 sobre indemnizaciones por razón de servicio",
+      "de": "RDIS",
+      "a": "RDIRS"
+    },
+    {
+      "leyId": "56127c75-0311-4419-8bf9-4726abfa7349",
+      "nombre": "RD 640/1987 sobre pagos librados a justificar",
+      "de": "RDPLJ",
+      "a": "RDPAJ"
+    },
+    {
+      "leyId": "582a97b7-d9eb-4281-bb94-7cdbbe5ca15f",
+      "nombre": "RD 887/2006 se aprueba el Reglamento de la Ley 38/2003 General de Subvenciones",
+      "de": "RDLGS",
+      "a": "RLGS"
+    }
+  ],
+  "asociaciones": [
+    {
+      "siglas": "LOTC",
+      "leyId": "2190ad33-e454-4d44-8b2c-cbb240bfae91",
+      "nombre": "LO 2/1979 del Tribunal Constitucional",
+      "versionLeyId": "3396eb23-e6d8-4c48-a4f7-675a62e2bf80",
+      "id": "95a57ea6-983d-4749-8e86-b0593fba02d0"
+    },
+    {
+      "siglas": "LODP",
+      "leyId": "bf5c4bf8-2dcf-40b7-bdbc-527f9c1441b9",
+      "nombre": "LO 3/1981 Defensor del Pueblo",
+      "versionLeyId": "7c278d2b-6d29-4ffc-8e0c-f13afdbf0af3",
+      "id": "51848511-0995-4837-9665-13d636c652d6"
+    },
+    {
+      "siglas": "LOPJ",
+      "leyId": "b47a2e6f-0545-4b0d-8c29-b4fd4be724fe",
+      "nombre": "LO 6/1985 Poder Judicial",
+      "versionLeyId": "3cca9652-eccf-4f65-9580-6f99ae6ba062",
+      "id": "b39e69e7-34f9-41dd-b708-cdf159d2cb3c"
+    },
+    {
+      "siglas": "LG",
+      "leyId": "207ceb56-02d9-4d43-9054-7da9aa303e43",
+      "nombre": "Ley 50/1997 del Gobierno",
+      "versionLeyId": "2c3f66f5-b521-4dda-bbd1-81cfdf2b121b",
+      "id": "783a859e-ed93-4072-b2a1-141ab0c7f418"
+    },
+    {
+      "siglas": "LPACAP",
+      "leyId": "8aa67311-f8cd-49cc-ade5-473859509886",
+      "nombre": "Ley 39/2015 del procedimiento administrativo común de las AAPP",
+      "versionLeyId": "7f71b151-20a6-48a1-a7b8-9d3ae966ff9c",
+      "id": "ab2a96c1-346a-4d41-b1f4-a477e9ff78a3"
+    },
+    {
+      "siglas": "LRJSP",
+      "leyId": "cd8d837f-cf94-47df-8494-bb2472fa5dfd",
+      "nombre": "Ley 40/2015 Régimen Jurídico del Sector Público",
+      "versionLeyId": "b7f4a675-f7b3-49cf-ac22-f997551932cf",
+      "id": "e0672ddd-a387-4e4f-bd66-d691171acc28"
+    },
+    {
+      "siglas": "LOPDGDD",
+      "leyId": "241bb637-3e88-44d8-9732-4fb8159707f7",
+      "nombre": "Ley Orgánica 3/2018 de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales",
+      "versionLeyId": "c1066915-d90d-4294-bfba-f71718d71b1c",
+      "id": "d52f58d5-5742-4ac7-b719-b9267479d97a"
+    },
+    {
+      "siglas": "RGPD",
+      "leyId": "252d2627-bd53-4b92-bb31-6598403572dd",
+      "nombre": "Reglamento (UE) 2016/679, Reglamento General de Protección de Datos",
+      "versionLeyId": "1db71411-adf7-4c94-9784-10b0ff455b03",
+      "id": "9dd4ddf2-98ca-4cea-82a0-1c0b48a276db"
+    },
+    {
+      "siglas": "CC",
+      "leyId": "5be1c0e8-1f10-47f7-84d3-a0be56cc57b9",
+      "nombre": "Codigo Civil",
+      "versionLeyId": "51e1a00f-4f72-4001-b2a5-31625bbe28d8",
+      "id": "384e6afe-932d-40d0-a84e-c50e2d05d47f"
+    },
+    {
+      "siglas": "LOI",
+      "leyId": "00f845c5-3d7e-4125-8a72-d3823530be2b",
+      "nombre": "LO 3/2007 igualdad efectiva de mujeres y hombres",
+      "versionLeyId": "dad71627-2016-4f33-82d5-b373c995903d",
+      "id": "20df1928-8c9b-4809-bae7-19583c7573d5"
+    },
+    {
+      "siglas": "LOVG",
+      "leyId": "1d7b4c86-d6dd-40af-8d51-7794b0c9544e",
+      "nombre": "LO 1/2004 Medidas de Protección Integral contra la Violencia de Género",
+      "versionLeyId": "b4e04fd1-c4f0-4a14-bdff-c5714a1155d1",
+      "id": "3688c0f4-060b-4ada-b071-6d27d1c172ed"
+    },
+    {
+      "siglas": "LTRANS",
+      "leyId": "0daca38d-6bdd-4cfb-a815-27e070a8820b",
+      "nombre": "Ley 4/2023 igualdad real y efectiva de las personas trans y para la garantía de los derechos de las personas LGTBI",
+      "versionLeyId": "b439b5c2-71f9-4521-9c99-f60d59225d5e",
+      "id": "a2b67693-c072-4e6b-98c5-08cea77bfac2"
+    },
+    {
+      "siglas": "LGDPD",
+      "leyId": "9f5e326c-0a6c-4135-b5f0-1b08e3dda99e",
+      "nombre": "RDL 1/2013 texto refundido  de la LG de derechos de las personas con discapacidad y de su inclusión social",
+      "versionLeyId": "1cbe301a-0d75-49c5-a9f2-f622475bf3ea",
+      "id": "efc2ab66-9856-4dda-8255-ba6c83b43c93"
+    },
+    {
+      "siglas": "LAPAD",
+      "leyId": "e0025204-ee19-4ddf-bdb8-df1af18b79e7",
+      "nombre": "Ley 39/2006 Promoción de la Autonomía Personal y Atención a las personas en situación de Dependencia",
+      "versionLeyId": "2d8fb1c9-21ce-4061-816d-aa86e81fb5e2",
+      "id": "50566a7f-3c15-47ba-9e73-91ac48a331e3"
+    },
+    {
+      "siglas": "EBEP",
+      "leyId": "57149a6a-9130-42a0-94a1-60aa14f71d34",
+      "nombre": "RDL 5/2015, de 30 de octubre, Ley del Estatuto Básico del Empleado Público.",
+      "versionLeyId": "2fc085a6-cac4-4025-908e-1a05c8d4c995",
+      "id": "27aa653a-eb78-44f3-a86b-5d00c36b7e5d"
+    }
+  ],
+  "avisos": [
+    "LOTCu: no hay ninguna ley con estas siglas en la app; no se asocia"
+  ],
+  "sha256Hechos": "627cd610fe5925526bc278c6b96897079e279178d6533472e276e6b0061d1ed9"
+}

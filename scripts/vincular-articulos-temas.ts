@@ -13,11 +13,17 @@
  *     inexistente o repetido en la versión, tema inexistente o repetido), NO vincula y lo informa.
  *   - No toca leyes, versiones, artículos, temas ni la asociación ley ↔ oposición: solo la informa.
  *
- * Modos (desde la carpeta backend; conexión de src/data-source.ts: DB_HOST, DB_PORT, DB_USERNAME,
- * DB_PASSWORD, DB_NAME; las variables del entorno tienen preferencia sobre el .env):
+ * Modos (desde la carpeta backend; mismas variables que src/data-source.ts: DB_HOST, DB_PORT,
+ * DB_USERNAME, DB_PASSWORD, DB_NAME; las variables del entorno tienen preferencia sobre el .env):
  *
- *   0) Sin --oposicion: lista las oposiciones con su id y termina.
+ *   0) Sin --oposicion: lista las oposiciones con su id y termina. Con --leyes, lista todas las
+ *      leyes de la app con sus siglas (para localizar las que estén con otras siglas).
  *        npx ts-node scripts/vincular-articulos-temas.ts --comprobar
+ *
+ *   0 bis) Preparar las leyes (siglas del Excel + asociación a la oposición). Sin --aplicar simula:
+ *        npx ts-node scripts/vincular-articulos-temas.ts --preparar-leyes --oposicion=<uuid>
+ *        npx ts-node scripts/vincular-articulos-temas.ts --preparar-leyes --oposicion=<uuid> --aplicar --bd=<nombre>
+ *      Se revierte con --revertir=<registro vinculacion-preparar-aplicado-…json> --bd=<nombre>.
  *
  *   1) Comprobación de siglas (solo lectura):
  *        npx ts-node scripts/vincular-articulos-temas.ts --comprobar --oposicion=<uuid>
@@ -41,9 +47,38 @@ import "reflect-metadata";
 import { createHash } from "crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
-import dataSource from "../src/data-source";
+import { DataSource } from "typeorm";
 
-type Modo = "oposiciones" | "comprobar" | "simulacion" | "aplicar" | "revertir";
+// Conexión propia, con los mismos datos que src/data-source.ts pero SIN entidades: el script solo usa
+// SQL, y así no carga los .entity.js antiguos que pueda haber dentro de src (compilaciones viejas
+// que hacen fallar a TypeORM con «Cannot read properties of undefined (reading 'constructor')»).
+try {
+  (process as any).loadEnvFile?.(".env");
+} catch {
+  // sin .env: las variables ya están en el entorno
+}
+const dataSource = new DataSource({
+  type: "postgres",
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT ?? 5432),
+  username: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  entities: [],
+  synchronize: false,
+});
+
+type Modo =
+  | "oposiciones"
+  | "leyes"
+  | "comprobar"
+  | "simulacion"
+  | "aplicar"
+  | "preparar"
+  | "preparar-aplicar"
+  | "respaldo"
+  | "restaurar"
+  | "revertir";
 type Consulta = (sql: string, parametros?: unknown[]) => Promise<any[]>;
 
 export interface FilaDatos {
@@ -102,6 +137,7 @@ export interface Plan {
 }
 
 const DIR_SALIDAS = join(__dirname, "salidas");
+const SIGLAS_POR_DEFECTO = join(__dirname, "datos", "siglas-leyes-age-c1.json");
 const DATOS_POR_DEFECTO = join(
   __dirname,
   "datos",
@@ -143,14 +179,22 @@ export function leerArgumentos(argv: string[]) {
   else if (argv.includes("--comprobar")) modo = "comprobar";
   else modo = "oposiciones";
   if (modo !== "revertir" && !oposicionId) modo = "oposiciones";
+  if (argv.includes("--leyes")) modo = "leyes";
+  if (valor("respaldo-ley")) modo = "respaldo";
+  if (valor("restaurar-ley")) modo = "restaurar";
+  if (argv.includes("--preparar-leyes") && oposicionId)
+    modo = argv.includes("--aplicar") ? "preparar-aplicar" : "preparar";
   return {
     modo,
     oposicionId,
     anyo,
     convocatoriaId: valor("convocatoria"),
     datos: valor("datos") ?? DATOS_POR_DEFECTO,
+    siglas: valor("siglas") ?? SIGLAS_POR_DEFECTO,
     registro: revertir,
     bd: valor("bd"),
+    respaldoLey: valor("respaldo-ley"),
+    restaurarLey: valor("restaurar-ley"),
   };
 }
 
@@ -418,6 +462,25 @@ async function enLectura<T>(fn: (q: Consulta) => Promise<T>): Promise<T> {
   }
 }
 
+/** Lista todas las leyes de la app (solo lectura), para localizar las que tienen otras siglas. */
+async function listarLeyes() {
+  const leyes = await enLectura((q) =>
+    q(
+      `SELECT l.siglas, l.nombre,
+              (SELECT count(*)::int FROM versiones_ley v WHERE v."leyId" = l.id AND v.activa) AS activas,
+              (SELECT count(*)::int FROM oposiciones_leyes ol WHERE ol."leyId" = l.id) AS oposiciones
+         FROM leyes l ORDER BY l.siglas`,
+    ),
+  );
+  const ruta = guardar(`vinculacion-leyes-${sello()}.json`, leyes);
+  console.log(`Leyes en la app: ${leyes.length}`);
+  for (const l of leyes)
+    console.log(
+      `  ${String(l.siglas ?? "(sin siglas)").padEnd(10)} ${String(l.nombre).slice(0, 90)}${l.activas === 1 ? "" : ` · versiones activas: ${l.activas}`}`,
+    );
+  console.log(`Lista completa: ${ruta}`);
+}
+
 async function listarOposiciones() {
   const ops = await enLectura((q) =>
     q(`SELECT id, nombre FROM oposiciones ORDER BY nombre`),
@@ -677,6 +740,8 @@ async function aplicar(a: ReturnType<typeof leerArgumentos>) {
 
 async function revertir(rutaRegistro: string) {
   const reg = JSON.parse(readFileSync(rutaRegistro, "utf-8"));
+  if (reg.modo === "preparar-leyes")
+    return revertirPreparacion(reg, rutaRegistro);
   if (reg.modo !== "aplicar" || !Array.isArray(reg.creados))
     throw new Error(
       "El archivo no es un registro de aplicación de este script",
@@ -720,6 +785,445 @@ async function revertir(rutaRegistro: string) {
   );
 }
 
+// ─── Preparar las leyes: siglas del Excel y asociación a la oposición ──────────
+
+export interface Renombre {
+  siglasApp: string;
+  siglasNuevas: string;
+  nombreContiene: string;
+}
+
+/**
+ * ⭐ Modo --preparar-leyes. Deja las leyes listas para vincular, con dos cambios mínimos:
+ *   1) Renombra las siglas de las leyes que están en la app con otras siglas (lista cerrada de
+ *      scripts/datos/siglas-leyes-age-c1.json). Solo si la ley existe con esas siglas, su nombre
+ *      contiene el texto de control y las siglas nuevas están libres.
+ *   2) Asocia a la oposición (oposiciones_leyes, con su versión activa, como «vincular a oposición»
+ *      del admin) las leyes del Excel que existan y aún no estén asociadas.
+ * Sin --aplicar solo simula. Con --aplicar --bd=<nombre> lo hace en una transacción y guarda el
+ * registro para --revertir.
+ */
+async function prepararLeyes(
+  a: ReturnType<typeof leerArgumentos>,
+  escribir: boolean,
+) {
+  const datos = cargarDatos(a.datos);
+  const renombres: Renombre[] = JSON.parse(
+    readFileSync(a.siglas, "utf-8"),
+  ).renombrar;
+  const siglasExcel = [...new Set(datos.filas.map((f) => f.siglas))];
+  const qr = dataSource.createQueryRunner();
+  await qr.connect();
+  await qr.query(escribir ? "BEGIN" : "BEGIN TRANSACTION READ ONLY");
+  const q: Consulta = (sql, par) => qr.query(sql, par);
+  const plan = {
+    renombrar: [] as any[],
+    asociar: [] as any[],
+    avisos: [] as string[],
+  };
+  try {
+    if (escribir)
+      await q(
+        "LOCK TABLE leyes, oposiciones_leyes IN SHARE ROW EXCLUSIVE MODE",
+      );
+    const { op, leyesAsociadas } = await leerOposicion(q, a.oposicionId!);
+    const todas: Ley[] = await q(`SELECT id, nombre, siglas FROM leyes`);
+    const porSiglas = new Map(todas.map((l) => [normSiglas(l.siglas), l]));
+    // 1) siglas
+    for (const r of renombres) {
+      const ley = porSiglas.get(normSiglas(r.siglasApp));
+      const ocupada = porSiglas.get(normSiglas(r.siglasNuevas));
+      if (ocupada && (!ley || ocupada.id !== ley.id)) {
+        if (ocupada.nombre.includes(r.nombreContiene) && !ley) continue; // ya renombrada antes
+        plan.avisos.push(
+          `${r.siglasNuevas}: ya hay otra ley con esas siglas («${ocupada.nombre}»); no se cambia ${r.siglasApp}`,
+        );
+        continue;
+      }
+      if (!ley) {
+        plan.avisos.push(
+          `${r.siglasApp}: no existe en la app; no se puede pasar a ${r.siglasNuevas}`,
+        );
+        continue;
+      }
+      if (!ley.nombre.includes(r.nombreContiene)) {
+        plan.avisos.push(
+          `${r.siglasApp}: su nombre («${ley.nombre}») no contiene «${r.nombreContiene}»; no se cambia`,
+        );
+        continue;
+      }
+      plan.renombrar.push({
+        leyId: ley.id,
+        nombre: ley.nombre,
+        de: ley.siglas,
+        a: normSiglas(r.siglasNuevas),
+      });
+    }
+    // siglas como quedarán después del cambio
+    const tras = new Map(porSiglas);
+    for (const r of plan.renombrar) {
+      tras.delete(normSiglas(r.de));
+      tras.set(r.a, { id: r.leyId, nombre: r.nombre, siglas: r.a });
+    }
+    // 2) asociación a la oposición
+    for (const s of siglasExcel) {
+      const ley = tras.get(normSiglas(s));
+      if (!ley) {
+        plan.avisos.push(
+          `${s}: no hay ninguna ley con estas siglas en la app; no se asocia`,
+        );
+        continue;
+      }
+      if (leyesAsociadas.has(ley.id)) continue;
+      const vers: { id: string }[] = await q(
+        `SELECT id FROM versiones_ley WHERE "leyId" = $1 AND activa = true`,
+        [ley.id],
+      );
+      if (vers.length !== 1) {
+        plan.avisos.push(
+          `${s}: tiene ${vers.length} versiones activas; no se asocia`,
+        );
+        continue;
+      }
+      plan.asociar.push({
+        siglas: normSiglas(s),
+        leyId: ley.id,
+        nombre: ley.nombre,
+        versionLeyId: vers[0].id,
+      });
+    }
+    const hechos = { renombradas: [] as any[], asociaciones: [] as any[] };
+    if (escribir) {
+      for (const r of plan.renombrar) {
+        const res = await qr.query(
+          `UPDATE leyes SET siglas = $1 WHERE id = $2 AND siglas = $3`,
+          [r.a, r.leyId, r.de],
+          true,
+        );
+        if (res.affected !== 1)
+          throw new Error(`No se pudo cambiar ${r.de}; se cancela todo`);
+        hechos.renombradas.push(r);
+      }
+      for (const x of plan.asociar) {
+        const [fila] = await q(
+          `INSERT INTO oposiciones_leyes (obligatoria, "oposicionId", "leyId", "versionLeyId")
+           VALUES (true, $1, $2, $3) RETURNING id`,
+          [a.oposicionId, x.leyId, x.versionLeyId],
+        );
+        hechos.asociaciones.push({ ...x, id: fila.id });
+      }
+      await qr.query("COMMIT");
+    } else {
+      await qr.query("ROLLBACK");
+    }
+    const inf: any = {
+      modo: escribir ? "preparar-leyes" : "preparar-leyes-simulacion",
+      fecha: new Date().toISOString(),
+      oposicion: op.nombre,
+      oposicionId: a.oposicionId,
+      ...(escribir ? hechos : plan),
+      avisos: plan.avisos,
+    };
+    if (escribir) inf.sha256Hechos = sha256(hechos);
+    const ruta = guardar(
+      `vinculacion-preparar-${escribir ? "aplicado" : "simulacion"}-${sello()}.json`,
+      inf,
+    );
+    console.log(`\nOposición: ${op.nombre}`);
+    console.log(
+      `Siglas que ${escribir ? "se han cambiado" : "se cambiarían"}: ${plan.renombrar.length}`,
+    );
+    for (const r of plan.renombrar)
+      console.log(
+        `  ${r.de.padEnd(11)} → ${r.a.padEnd(8)} ${r.nombre.slice(0, 70)}`,
+      );
+    console.log(
+      `Leyes que ${escribir ? "se han asociado" : "se asociarían"} a la oposición: ${plan.asociar.length}`,
+    );
+    console.log(`  ${plan.asociar.map((x) => x.siglas).join(", ")}`);
+    if (plan.avisos.length) {
+      console.log("Avisos (no se toca):");
+      for (const v of plan.avisos) console.log(`  ${v}`);
+    }
+    console.log(`Informe: ${ruta}\n`);
+  } catch (e) {
+    await qr.query("ROLLBACK").catch(() => undefined);
+    throw e;
+  } finally {
+    await qr.release();
+  }
+}
+
+async function revertirPreparacion(reg: any, rutaRegistro: string) {
+  const hechos = {
+    renombradas: reg.renombradas,
+    asociaciones: reg.asociaciones,
+  };
+  if (sha256(hechos) !== reg.sha256Hechos)
+    throw new Error(
+      "El registro no coincide con su huella (archivo alterado); no se revierte nada",
+    );
+  const qr = dataSource.createQueryRunner();
+  await qr.connect();
+  await qr.startTransaction();
+  let siglas = 0;
+  let asociaciones = 0;
+  const omitidos: string[] = [];
+  try {
+    for (const x of reg.asociaciones) {
+      const r = await qr.query(
+        `DELETE FROM oposiciones_leyes WHERE id = $1 AND "leyId" = $2 AND "oposicionId" = $3`,
+        [x.id, x.leyId, reg.oposicionId],
+        true,
+      );
+      if (r.affected === 1) asociaciones++;
+      else omitidos.push(`asociación ${x.siglas}`);
+    }
+    for (const x of reg.renombradas) {
+      const r = await qr.query(
+        `UPDATE leyes SET siglas = $1 WHERE id = $2 AND siglas = $3`,
+        [x.de, x.leyId, x.a],
+        true,
+      );
+      if (r.affected === 1) siglas++;
+      else omitidos.push(`siglas ${x.a}`);
+    }
+    await qr.commitTransaction();
+  } catch (e) {
+    await qr.rollbackTransaction();
+    throw e;
+  } finally {
+    await qr.release();
+  }
+  const ruta = guardar(`vinculacion-preparar-revertido-${sello()}.json`, {
+    registro: rutaRegistro,
+    siglas,
+    asociaciones,
+    omitidos,
+  });
+  console.log(
+    `Reversión: ${siglas} siglas restauradas · ${asociaciones} asociaciones quitadas · ${omitidos.length} omitidos. Registro: ${ruta}`,
+  );
+}
+
+// ─── Respaldo y restauración de lo que cuelga de los artículos de una ley ─────
+// ⭐ Para reimportar una ley con «Importar JSON» sin perder nada: antes se guarda, por número de
+// artículo, todo lo que está enganchado a su versión activa; después se vuelve a enganchar al
+// artículo nuevo con el mismo número. Si la app ya lo ha reenganchado, no hace nada.
+
+const SQL_ARTICULOS_VERSION = `
+  SELECT DISTINCT a.id, a.numero
+    FROM articulos a
+    LEFT JOIN capitulos c ON c.id = a."capituloId"
+    LEFT JOIN secciones s ON s.id = a."seccionId"
+    LEFT JOIN capitulos sc ON sc.id = s."capituloId"
+    JOIN titulos t ON t.id IN (a."tituloRefId", c."tituloRefId", sc."tituloRefId")
+   WHERE t."versionLeyId" = $1 AND a.numero IS NOT NULL`;
+
+async function versionActivaDe(q: Consulta, siglas: string) {
+  const [ley] = await q(
+    `SELECT id, nombre, siglas FROM leyes WHERE upper(trim(siglas)) = $1`,
+    [normSiglas(siglas)],
+  );
+  if (!ley) throw new Error(`No hay ninguna ley con las siglas ${siglas}`);
+  const vers = await q(
+    `SELECT id, version FROM versiones_ley WHERE "leyId" = $1 AND activa = true`,
+    [ley.id],
+  );
+  if (vers.length !== 1)
+    throw new Error(`${siglas} tiene ${vers.length} versiones activas`);
+  return { ley, version: vers[0] };
+}
+
+async function respaldarLey(siglas: string) {
+  const r = await enLectura(async (q) => {
+    const { ley, version } = await versionActivaDe(q, siglas);
+    const arts: { id: string; numero: string }[] = await q(
+      SQL_ARTICULOS_VERSION,
+      [version.id],
+    );
+    const ids = arts.map((x) => x.id);
+    const num = new Map(arts.map((x) => [x.id, x.numero]));
+    const filas = async (sql: string) =>
+      ids.length
+        ? (await q(sql, [ids])).map((f) => ({
+            ...f,
+            numero: num.get(f.articuloId),
+          }))
+        : [];
+    return {
+      modo: "respaldo-ley",
+      fecha: new Date().toISOString(),
+      ley: { id: ley.id, nombre: ley.nombre, siglas: ley.siglas },
+      versionId: version.id,
+      articulos: arts.length,
+      temasNormativa: await filas(
+        `SELECT id, "temaId", nivel, "articuloId" FROM temas_normativa WHERE "articuloId" = ANY($1)`,
+      ),
+      preguntasTest: await filas(
+        `SELECT "preguntasTestId", "articulosId" AS "articuloId" FROM preguntas_test_articulos_articulos WHERE "articulosId" = ANY($1)`,
+      ),
+      flashcards: await filas(
+        `SELECT id, "articuloId" FROM flashcards WHERE "articuloId" = ANY($1)`,
+      ),
+      preguntasCortas: await filas(
+        `SELECT id, "articuloId" FROM preguntas_cortas WHERE "articuloId" = ANY($1)`,
+      ),
+      preguntasBanco: await filas(
+        `SELECT id, "articuloId" FROM preguntas_banco WHERE "articuloId" = ANY($1)`,
+      ),
+      subrayados: (
+        await q(
+          `SELECT count(*)::int AS n FROM subrayados_articulo WHERE "articuloId" = ANY($1)`,
+          [ids],
+        )
+      )[0].n,
+      notas: (
+        await q(
+          `SELECT count(*)::int AS n FROM notas_articulo WHERE "articuloId" = ANY($1)`,
+          [ids],
+        )
+      )[0].n,
+    };
+  });
+  const ruta = guardar(`respaldo-${normSiglas(siglas)}-${sello()}.json`, r);
+  console.log(
+    `\n${r.ley.siglas} · ${r.ley.nombre} · ${r.articulos} artículos en la versión activa`,
+  );
+  console.log(
+    `Guardado: ${r.temasNormativa.length} vínculos con temas · ${r.preguntasTest.length} preguntas de test · ${r.flashcards.length} flashcards · ${r.preguntasCortas.length} preguntas cortas · ${r.preguntasBanco.length} preguntas del banco`,
+  );
+  if (r.subrayados || r.notas)
+    console.log(
+      `AVISO: hay ${r.subrayados} subrayados y ${r.notas} notas de alumnos; este respaldo no los puede restaurar.`,
+    );
+  console.log(`Respaldo: ${ruta}\n`);
+}
+
+async function restaurarLey(rutaRespaldo: string) {
+  const rsp = JSON.parse(readFileSync(rutaRespaldo, "utf-8"));
+  if (rsp.modo !== "respaldo-ley")
+    throw new Error("El archivo no es un respaldo de --respaldo-ley");
+  const qr = dataSource.createQueryRunner();
+  await qr.connect();
+  await qr.startTransaction();
+  const q: Consulta = (sql, par) => qr.query(sql, par);
+  const cuenta = {
+    yaBien: 0,
+    reenganchados: 0,
+    recreados: 0,
+    sinArticulo: [] as string[],
+  };
+  try {
+    const [ley] = await q(`SELECT id, siglas FROM leyes WHERE id = $1`, [
+      rsp.ley.id,
+    ]);
+    if (!ley) throw new Error("La ley del respaldo ya no existe");
+    const vers = await q(
+      `SELECT id FROM versiones_ley WHERE "leyId" = $1 AND activa = true`,
+      [ley.id],
+    );
+    if (vers.length !== 1)
+      throw new Error(`La ley tiene ${vers.length} versiones activas`);
+    const arts: { id: string; numero: string }[] = await q(
+      SQL_ARTICULOS_VERSION,
+      [vers[0].id],
+    );
+    const porNumero = new Map<string, string[]>();
+    for (const x of arts)
+      porNumero.set(normNumero(x.numero), [
+        ...(porNumero.get(normNumero(x.numero)) ?? []),
+        x.id,
+      ]);
+    const nuevo = (numero: string, que: string) => {
+      const ids = porNumero.get(normNumero(numero)) ?? [];
+      if (ids.length !== 1) cuenta.sinArticulo.push(`${que} (art. ${numero})`);
+      return ids.length === 1 ? ids[0] : null;
+    };
+    const actuales = new Set(arts.map((x) => x.id));
+    for (const v of rsp.temasNormativa) {
+      const id = nuevo(v.numero, "vínculo con tema");
+      if (!id) continue;
+      const [fila] = await q(
+        `SELECT "articuloId" FROM temas_normativa WHERE id = $1`,
+        [v.id],
+      );
+      if (fila && actuales.has(fila.articuloId)) {
+        cuenta.yaBien++;
+        continue;
+      }
+      const dup = await q(
+        `SELECT 1 FROM temas_normativa WHERE "temaId" = $1 AND "articuloId" = $2`,
+        [v.temaId, id],
+      );
+      if (dup.length) {
+        cuenta.yaBien++;
+        continue;
+      }
+      if (fila) {
+        await q(`UPDATE temas_normativa SET "articuloId" = $1 WHERE id = $2`, [
+          id,
+          v.id,
+        ]);
+        cuenta.reenganchados++;
+      } else {
+        await q(
+          `INSERT INTO temas_normativa (nivel, "temaId", "articuloId") VALUES ($1, $2, $3)`,
+          [v.nivel ?? "articulo", v.temaId, id],
+        );
+        cuenta.recreados++;
+      }
+    }
+    for (const p of rsp.preguntasTest) {
+      const id = nuevo(p.numero, "pregunta de test");
+      if (!id) continue;
+      const r = await qr.query(
+        `INSERT INTO preguntas_test_articulos_articulos ("preguntasTestId", "articulosId")
+         SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM preguntas_test WHERE id = $1) ON CONFLICT DO NOTHING`,
+        [p.preguntasTestId, id],
+        true,
+      );
+      if (r.affected) cuenta.reenganchados++;
+      else cuenta.yaBien++;
+    }
+    for (const [tabla, filas] of [
+      ["flashcards", rsp.flashcards],
+      ["preguntas_cortas", rsp.preguntasCortas],
+      ["preguntas_banco", rsp.preguntasBanco],
+    ] as const) {
+      for (const f of filas as any[]) {
+        const id = nuevo(f.numero, tabla);
+        if (!id) continue;
+        const r = await qr.query(
+          `UPDATE ${tabla} SET "articuloId" = $1 WHERE id = $2 AND ("articuloId" IS NULL OR "articuloId" <> ALL($3))`,
+          [id, f.id, [...actuales]],
+          true,
+        );
+        if (r.affected) cuenta.reenganchados++;
+        else cuenta.yaBien++;
+      }
+    }
+    await qr.commitTransaction();
+  } catch (e) {
+    await qr.rollbackTransaction();
+    throw e;
+  } finally {
+    await qr.release();
+  }
+  const ruta = guardar(
+    `restaurado-${normSiglas(rsp.ley.siglas)}-${sello()}.json`,
+    { respaldo: rutaRespaldo, ...cuenta },
+  );
+  console.log(
+    `\nRestauración de ${rsp.ley.siglas}: ${cuenta.yaBien} ya estaban bien · ${cuenta.reenganchados} reenganchados · ${cuenta.recreados} vínculos con temas recreados`,
+  );
+  if (cuenta.sinArticulo.length)
+    console.log(
+      `Sin artículo con ese número en la versión nueva (no se tocan): ${cuenta.sinArticulo.join(", ")}`,
+    );
+  console.log(`Registro: ${ruta}\n`);
+}
+
 async function main() {
   const a = leerArgumentos(process.argv.slice(2));
   const o: any = dataSource.options;
@@ -727,7 +1231,13 @@ async function main() {
     `Base de datos: ${o.host}:${o.port}/${o.database} · modo: ${a.modo}`,
   );
   // ⭐ Seguro para los modos que escriben: hay que repetir el nombre de la base de datos.
-  if ((a.modo === "aplicar" || a.modo === "revertir") && a.bd !== o.database) {
+  if (
+    (a.modo === "aplicar" ||
+      a.modo === "revertir" ||
+      a.modo === "preparar-aplicar" ||
+      a.modo === "restaurar") &&
+    a.bd !== o.database
+  ) {
     console.error(
       `Para --${a.modo} añade --bd=${o.database} (comprobación de la base de datos de destino).`,
     );
@@ -736,9 +1246,14 @@ async function main() {
   await dataSource.initialize();
   try {
     if (a.modo === "oposiciones") await listarOposiciones();
+    else if (a.modo === "leyes") await listarLeyes();
+    else if (a.modo === "respaldo") await respaldarLey(a.respaldoLey!);
+    else if (a.modo === "restaurar") await restaurarLey(a.restaurarLey!);
     else if (a.modo === "comprobar") await comprobar(a);
     else if (a.modo === "simulacion") await simular(a);
     else if (a.modo === "aplicar") await aplicar(a);
+    else if (a.modo === "preparar" || a.modo === "preparar-aplicar")
+      await prepararLeyes(a, a.modo === "preparar-aplicar");
     else await revertir(a.registro!);
   } finally {
     await dataSource.destroy();
