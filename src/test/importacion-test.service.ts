@@ -397,4 +397,149 @@ export class ImportacionTestService {
     if (String(p.norma ?? '').length > 40 || String(p.articulo ?? '').length > 40) return '"norma" o "articulo" demasiado largos';
     return null;
   }
+
+  /* ───────────────────────── Cobertura (exportación) ───────────────────────── */
+
+  /**
+   * ⭐ Cobertura del banco de test de una convocatoria (dic 2026).
+   * Para preparar preguntas nuevas sin repetir: devuelve
+   *   - articulos: cada artículo vinculado a algún tema de la convocatoria (a cualquier nivel:
+   *     artículo, capítulo, título o ley completa; solo la versión activa de la ley), con los
+   *     temas que lo vinculan y las preguntas vigentes que ya tiene ese artículo, sean de la
+   *     oposición que sean (banco compartido);
+   *   - temas: las preguntas vigentes enlazadas directamente a cada tema (las de temario sin
+   *     ley y las de ley enlazadas al tema como respaldo).
+   * No escribe nada.
+   */
+  async cobertura(convocatoriaId: string) {
+    if (!UUID.test(String(convocatoriaId))) throw new BadRequestException('Convocatoria no válida');
+    const [conv] = await this.preguntaRepo.query(
+      `SELECT c.id, c.anyo, c."numOpcionesTest" AS "numOpciones", o.nombre AS oposicion
+         FROM convocatorias c JOIN oposiciones o ON o.id = c."oposicionId" WHERE c.id = $1`,
+      [convocatoriaId],
+    );
+    if (!conv) throw new NotFoundException('Convocatoria no encontrada');
+
+    const temas: { id: string; numero: number; titulo: string }[] = await this.preguntaRepo.query(
+      `SELECT id, numero, titulo FROM temas WHERE "convocatoriaId" = $1 ORDER BY numero`,
+      [convocatoriaId],
+    );
+
+    // Artículos vinculados (misma regla que sqlArticulosDeTemas, pero sabiendo qué tema los vincula).
+    const vinculos: { art: string; numero: string; orden: number; titulo: string | null; siglas: string | null; ley: string; tema: number }[] =
+      await this.preguntaRepo.query(
+        `SELECT DISTINCT a.id AS art, a.numero, a.orden, a.titulo, le.siglas, le.nombre AS ley, te.numero AS tema
+           FROM articulos a
+           LEFT JOIN capitulos c ON c.id = a."capituloId"
+           LEFT JOIN secciones s ON s.id = a."seccionId"
+           LEFT JOIN capitulos cs ON cs.id = s."capituloId"
+           LEFT JOIN titulos t ON t.id = COALESCE(a."tituloRefId", c."tituloRefId", cs."tituloRefId")
+           LEFT JOIN libros lb ON lb.id = t."libroId"
+           JOIN versiones_ley v ON v.id = COALESCE(t."versionLeyId", lb."versionLeyId") AND v.activa = true
+           JOIN leyes le ON le.id = v."leyId"
+           JOIN temas_normativa tn ON (
+                tn."articuloId" = a.id OR tn."capituloId" = c.id OR tn."capituloId" = cs.id
+             OR tn."tituloId" = t.id OR tn."versionLeyId" = v.id)
+           JOIN temas te ON te.id = tn."temaId" AND te."convocatoriaId" = $1`,
+        [convocatoriaId],
+      );
+
+    const porArt = new Map<string, { articuloId: string; siglas: string | null; ley: string; articulo: string; rubrica: string | null; orden: number; temas: number[] }>();
+    for (const v of vinculos) {
+      const x = porArt.get(v.art) ?? { articuloId: v.art, siglas: v.siglas, ley: v.ley, articulo: v.numero, rubrica: v.titulo, orden: v.orden, temas: [] as number[] };
+      if (!x.temas.includes(v.tema)) x.temas.push(v.tema);
+      porArt.set(v.art, x);
+    }
+    const ids = [...porArt.keys()];
+
+    const campos = `p.id, p.enunciado, p.opciones, p.correcta, p.descartable, p.origen, p.dificultad,
+                    (p."examenAnteriorId" IS NOT NULL) AS oficial`;
+    const pregArt: any[] = ids.length
+      ? await this.preguntaRepo.query(
+          `SELECT y."articulosId" AS art, ${campos}
+             FROM preguntas_test_articulos_articulos y JOIN preguntas_test p ON p.id = y."preguntasTestId"
+            WHERE y."articulosId" = ANY($1) AND p.estado = 'vigente'`,
+          [ids],
+        )
+      : [];
+    const pregTema: any[] = temas.length
+      ? await this.preguntaRepo.query(
+          `SELECT x."temasId" AS tema, ${campos},
+                  EXISTS (SELECT 1 FROM preguntas_test_articulos_articulos y WHERE y."preguntasTestId" = p.id) AS "conArticulo"
+             FROM preguntas_test_temas_temas x JOIN preguntas_test p ON p.id = x."preguntasTestId"
+            WHERE x."temasId" = ANY($1) AND p.estado = 'vigente'`,
+          [temas.map((t) => t.id)],
+        )
+      : [];
+
+    const resumir = (p: any) => ({
+      enunciado: p.enunciado,
+      correcta: Array.isArray(p.opciones) ? p.opciones[p.correcta] : null,
+      opciones: p.opciones,
+      descartable: p.descartable ?? null,
+      oficial: !!p.oficial,
+      origen: p.origen,
+      dificultad: p.dificultad,
+    });
+
+    const natural = (a: string) => {
+      const m = String(a ?? '').match(/^(\D*)(\d+)(.*)$/);
+      return m ? [m[1], Number(m[2]), m[3]] as const : [String(a ?? ''), 0, ''] as const;
+    };
+    const articulos = [...porArt.values()]
+      .map((a) => {
+        const ps = pregArt.filter((p) => p.art === a.articuloId);
+        return {
+          siglas: a.siglas, ley: a.ley, articulo: a.articulo, rubrica: a.rubrica,
+          temas: a.temas.sort((x, y) => x - y),
+          preguntas: ps.length,
+          oficiales: ps.filter((p) => p.oficial).length,
+          conDescartable: ps.filter((p) => p.descartable !== null && p.descartable !== undefined).length,
+          detalle: ps.map(resumir),
+          _orden: a.orden,
+        };
+      })
+      .sort((x, y) => {
+        const l = String(x.siglas ?? x.ley).localeCompare(String(y.siglas ?? y.ley));
+        if (l) return l;
+        const [pa, na, sa] = natural(x.articulo); const [pb, nb, sb] = natural(y.articulo);
+        return String(pa).localeCompare(String(pb)) || (na as number) - (nb as number) || String(sa).localeCompare(String(sb)) || x._orden - y._orden;
+      })
+      .map(({ _orden, ...resto }) => resto);
+
+    const temasOut = temas.map((t) => {
+      const ps = pregTema.filter((p) => p.tema === t.id);
+      return {
+        numero: t.numero, titulo: t.titulo,
+        articulosVinculados: articulos.filter((a) => a.temas.includes(t.numero)).length,
+        preguntasDirectas: ps.length,
+        sinArticulo: ps.filter((p) => !p.conArticulo).length,
+        detalle: ps.map((p) => ({ ...resumir(p), conArticulo: !!p.conArticulo })),
+      };
+    });
+
+    const leyes = new Map<string, { siglas: string | null; ley: string; articulos: number; conPreguntas: number; preguntas: number }>();
+    for (const a of articulos) {
+      const k = a.siglas ?? a.ley;
+      const x = leyes.get(k) ?? { siglas: a.siglas, ley: a.ley, articulos: 0, conPreguntas: 0, preguntas: 0 };
+      x.articulos++; if (a.preguntas) x.conPreguntas++; x.preguntas += a.preguntas;
+      leyes.set(k, x);
+    }
+
+    return {
+      generado: new Date().toISOString(),
+      oposicion: conv.oposicion,
+      convocatoria: conv.anyo,
+      numOpcionesTest: conv.numOpciones ?? null,
+      resumen: {
+        temas: temas.length,
+        articulosVinculados: articulos.length,
+        articulosConPreguntas: articulos.filter((a) => a.preguntas > 0).length,
+        articulosSinPreguntas: articulos.filter((a) => a.preguntas === 0).length,
+        porLey: [...leyes.values()].sort((a, b) => String(a.siglas ?? a.ley).localeCompare(String(b.siglas ?? b.ley))),
+      },
+      articulos,
+      temas: temasOut,
+    };
+  }
 }

@@ -1,0 +1,782 @@
+{
+  "fecha": "2026-12-06T21:11:27.991Z",
+  "api": "https://oplora-backend-production.up.railway.app",
+  "convocatoria": {
+    "id": "3adc35ae-b589-422a-bad9-d0e338d436ce",
+    "anyo": 2026
+  },
+  "carpeta": "C:\\Users\\serfo\\Desktop\\AGE\\AGE C1\\Temas unificados (app)",
+  "opciones": {
+    "reemplazar": false,
+    "orden": 0
+  },
+  "acciones": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "tipo": "subir",
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "tipo": "subir",
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "tipo": "subir",
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "tipo": "subir",
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "tipo": "subir",
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "tipo": "subir",
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "tipo": "subir",
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "tipo": "subir",
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "tipo": "subir",
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "tipo": "subir",
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "tipo": "subir",
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "tipo": "subir",
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "tipo": "subir",
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "tipo": "subir",
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "tipo": "subir",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "tipo": "subir",
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "tipo": "subir",
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "tipo": "subir",
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "tipo": "subir",
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "tipo": "subir",
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "tipo": "subir",
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "tipo": "subir",
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "tipo": "subir",
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "tipo": "subir",
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "tipo": "subir",
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "tipo": "subir",
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "tipo": "subir",
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "tipo": "subir",
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "tipo": "subir",
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "tipo": "subir",
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "tipo": "subir",
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "tipo": "subir",
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "tipo": "subir",
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "tipo": "subir",
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "tipo": "subir",
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "tipo": "subir",
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "tipo": "subir",
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "tipo": "subir",
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "tipo": "subir",
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "tipo": "subir",
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "tipo": "subir",
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "tipo": "subir",
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "tipo": "subir",
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "tipo": "subir",
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "tipo": "subir",
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "existentes": []
+    }
+  ],
+  "resultados": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "tipo": "subir",
+      "creadoId": "bf3ce5b2-a83e-4576-bddc-973e0bd79207",
+      "lectura": "127 bloques · 43 títulos · 34 recuadros · preguntas: 8 oficiales, 5 Oplora"
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "tipo": "subir",
+      "creadoId": "2f792816-182d-4072-8eed-5cc17d6dfaf9",
+      "lectura": "61 bloques · 20 títulos · 20 recuadros · preguntas: 5 oficiales, 3 Oplora"
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "tipo": "subir",
+      "creadoId": "955fcd03-8617-409e-a174-04c3c2031ce9",
+      "lectura": "68 bloques · 18 títulos · 22 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "tipo": "subir",
+      "creadoId": "352d584b-e70f-4a37-805c-5db66a9b50cd",
+      "lectura": "74 bloques · 23 títulos · 20 recuadros · preguntas: 5 oficiales, 2 Oplora"
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "tipo": "subir",
+      "creadoId": "0153b93d-eaa0-4164-9b93-6aa776606e75",
+      "lectura": "94 bloques · 34 títulos · 24 recuadros · preguntas: 10 oficiales, 1 Oplora"
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "tipo": "subir",
+      "creadoId": "6e43f4d2-cc37-42e2-9de3-0b70a25c8fb3",
+      "lectura": "33 bloques · 11 títulos · 12 recuadros · preguntas: 4 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "tipo": "subir",
+      "creadoId": "e883e674-0351-4f0c-b3aa-277836805404",
+      "lectura": "91 bloques · 29 títulos · 30 recuadros · preguntas: 7 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "tipo": "subir",
+      "creadoId": "f2e8ce3e-061d-4d6a-bcb5-c271c201639e",
+      "lectura": "81 bloques · 24 títulos · 25 recuadros · preguntas: 9 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "tipo": "subir",
+      "creadoId": "bc2e6f0a-acc5-4add-a483-f135a5230dff",
+      "lectura": "56 bloques · 21 títulos · 14 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "tipo": "subir",
+      "creadoId": "6b764eba-512b-4ae6-afe7-7a248091ee17",
+      "lectura": "66 bloques · 19 títulos · 19 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "tipo": "subir",
+      "creadoId": "b6507627-26e4-4062-8ec3-e0129bc0e91f",
+      "lectura": "53 bloques · 13 títulos · 19 recuadros · preguntas: 9 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "tipo": "subir",
+      "creadoId": "f6c0a32c-f49e-4167-b86e-7b2c5ebe1dc6",
+      "lectura": "61 bloques · 16 títulos · 19 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "tipo": "subir",
+      "creadoId": "04028210-e352-4546-b80b-6bf78b2d1541",
+      "lectura": "63 bloques · 18 títulos · 23 recuadros · preguntas: 7 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "tipo": "subir",
+      "creadoId": "40be6919-8666-412a-89e4-2c1ba3235771",
+      "lectura": "52 bloques · 17 títulos · 15 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "tipo": "subir",
+      "creadoId": "5b0943f1-e620-466d-9654-36fee7b0bfb1",
+      "lectura": "69 bloques · 26 títulos · 20 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "tipo": "subir",
+      "creadoId": "2e07d279-72d6-4649-8f33-c4dcd7bc2955",
+      "lectura": "55 bloques · 17 títulos · 18 recuadros · preguntas: 4 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "tipo": "subir",
+      "creadoId": "4e64bf54-a62b-48e6-9ce0-f14f8b4a08cd",
+      "lectura": "75 bloques · 22 títulos · 29 recuadros · preguntas: 11 oficiales, 2 Oplora"
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "tipo": "subir",
+      "creadoId": "f0835e4b-a781-4255-a4b1-2a6a4cacb85a",
+      "lectura": "88 bloques · 23 títulos · 36 recuadros · preguntas: 16 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "tipo": "subir",
+      "creadoId": "6879b472-78ee-42ea-824a-3012f7f818df",
+      "lectura": "86 bloques · 30 títulos · 28 recuadros · preguntas: 14 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "tipo": "subir",
+      "creadoId": "01891274-9843-40b6-a7a5-59069f28598b",
+      "lectura": "49 bloques · 13 títulos · 14 recuadros · preguntas: 0 oficiales, 3 Oplora"
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "tipo": "subir",
+      "creadoId": "3fbdf012-f918-4bf3-8783-8120d6c8ee37",
+      "lectura": "63 bloques · 21 títulos · 18 recuadros · preguntas: 4 oficiales, 1 Oplora"
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "tipo": "subir",
+      "creadoId": "237ae414-61d0-4632-892a-ebeff2f57879",
+      "lectura": "101 bloques · 33 títulos · 22 recuadros · preguntas: 6 oficiales, 2 Oplora"
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "tipo": "subir",
+      "creadoId": "12304913-b206-4fa2-b598-06f67c46ce59",
+      "lectura": "54 bloques · 16 títulos · 16 recuadros · preguntas: 3 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "tipo": "subir",
+      "creadoId": "33c373b1-8331-429a-88e9-16a4b85a1e92",
+      "lectura": "69 bloques · 21 títulos · 18 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "tipo": "subir",
+      "creadoId": "498a4398-f219-4290-b625-d7a026ea7e92",
+      "lectura": "42 bloques · 12 títulos · 11 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "tipo": "subir",
+      "creadoId": "9ba57574-d0bf-4832-abc3-8688852bef24",
+      "lectura": "57 bloques · 15 títulos · 25 recuadros · preguntas: 8 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "tipo": "subir",
+      "creadoId": "a431aecf-b762-4289-81f9-5bd615568091",
+      "lectura": "61 bloques · 16 títulos · 20 recuadros · preguntas: 4 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "tipo": "subir",
+      "creadoId": "69000cc9-fba2-48d8-bf9d-8a2fb6223006",
+      "lectura": "51 bloques · 10 títulos · 21 recuadros · preguntas: 7 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "tipo": "subir",
+      "creadoId": "36267a79-07d1-4aa9-87cb-e10179424a90",
+      "lectura": "46 bloques · 15 títulos · 16 recuadros · preguntas: 3 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "tipo": "subir",
+      "creadoId": "f11a4787-b14c-4a07-b51f-cb1f2dcb8276",
+      "lectura": "52 bloques · 18 títulos · 19 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "tipo": "subir",
+      "creadoId": "0d182e40-6e9d-4c2c-8442-216448bf8967",
+      "lectura": "64 bloques · 19 títulos · 21 recuadros · preguntas: 4 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "tipo": "subir",
+      "creadoId": "a262811e-c56d-4d5c-9eac-0ed483765042",
+      "lectura": "52 bloques · 16 títulos · 14 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "tipo": "subir",
+      "creadoId": "1d309ec9-7c3a-41a1-ad83-5b33c8b8ba2f",
+      "lectura": "60 bloques · 18 títulos · 17 recuadros · preguntas: 5 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "tipo": "subir",
+      "creadoId": "83bc6be7-b460-4110-ad97-25cc28e39a82",
+      "lectura": "47 bloques · 13 títulos · 16 recuadros · preguntas: 8 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "tipo": "subir",
+      "creadoId": "057b9951-03f7-4479-a3de-9deb23ac38d7",
+      "lectura": "58 bloques · 17 títulos · 21 recuadros · preguntas: 8 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "tipo": "subir",
+      "creadoId": "c981879a-b1e8-478b-8735-5cbd866e46c3",
+      "lectura": "45 bloques · 15 títulos · 14 recuadros · preguntas: 6 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "tipo": "subir",
+      "creadoId": "2634f115-f163-446b-a372-74c17ef9cbee",
+      "lectura": "61 bloques · 14 títulos · 21 recuadros · preguntas: 7 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "tipo": "subir",
+      "creadoId": "ece959fd-92e4-4ae6-8e68-841eb0b09673",
+      "lectura": "72 bloques · 22 títulos · 31 recuadros · preguntas: 16 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "tipo": "subir",
+      "creadoId": "efc35f5c-a17d-49e8-9e28-a6561e92e409",
+      "lectura": "57 bloques · 17 títulos · 24 recuadros · preguntas: 16 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "tipo": "subir",
+      "creadoId": "eabac90d-704b-4944-9831-849928a055c6",
+      "lectura": "50 bloques · 16 títulos · 19 recuadros · preguntas: 9 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "tipo": "subir",
+      "creadoId": "5c6d82a1-0663-40e7-ba4f-2b62589b6a39",
+      "lectura": "54 bloques · 19 títulos · 18 recuadros · preguntas: 12 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "tipo": "subir",
+      "creadoId": "9d1a34de-716c-4185-bdf8-ce12c3f1129e",
+      "lectura": "59 bloques · 17 títulos · 28 recuadros · preguntas: 14 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "tipo": "subir",
+      "creadoId": "3b0ab86d-4d8d-4dca-9b52-00cfc53d0b4b",
+      "lectura": "51 bloques · 14 títulos · 24 recuadros · preguntas: 17 oficiales, 0 Oplora"
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "tipo": "subir",
+      "creadoId": "89abaeb9-fb76-4432-9e69-e4dd960a8bf4",
+      "lectura": "100 bloques · 32 títulos · 38 recuadros · preguntas: 13 oficiales, 3 Oplora"
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "tipo": "subir",
+      "creadoId": "7a4f2124-8e68-40fb-b832-55d3100e9646",
+      "lectura": "86 bloques · 27 títulos · 35 recuadros · preguntas: 8 oficiales, 5 Oplora"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -27,5 +27,17 @@ export class ImportacionTestController {
     @Body('enlaceTema') enlaceTema?: string,
   ) {
     return this.service.importarMasivo(oposicionId, preguntas, { borrar, simular: simular === true, offset, enlaceTema });
+  }
+
+  /**
+   * ⭐ Cobertura del banco para una convocatoria (dic 2026): artículos vinculados con las
+   * preguntas que ya tienen y preguntas directas de cada tema. Solo lectura.
+   * GET /test/cobertura/:convocatoriaId
+   */
+  @Get('cobertura/:convocatoriaId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  cobertura(@Param('convocatoriaId') convocatoriaId: string) {
+    return this.service.cobertura(convocatoriaId);
   }
 }

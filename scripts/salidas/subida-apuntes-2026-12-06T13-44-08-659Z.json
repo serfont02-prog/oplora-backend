@@ -1,0 +1,737 @@
+{
+  "fecha": "2026-12-06T13:44:08.656Z",
+  "api": "https://oplora-backend-production.up.railway.app",
+  "convocatoria": {
+    "id": "3adc35ae-b589-422a-bad9-d0e338d436ce",
+    "anyo": 2026
+  },
+  "carpeta": "C:\\Users\\serfo\\Desktop\\AGE\\AGE C1\\Temas unificados (app)",
+  "opciones": {
+    "reemplazar": false,
+    "orden": 0
+  },
+  "acciones": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "tipo": "subir",
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "tipo": "subir",
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "tipo": "subir",
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "tipo": "subir",
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "tipo": "subir",
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "tipo": "subir",
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "tipo": "subir",
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "tipo": "subir",
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "tipo": "subir",
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "tipo": "subir",
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "tipo": "subir",
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "tipo": "subir",
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "tipo": "subir",
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "tipo": "subir",
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "tipo": "subir",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "tipo": "subir",
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "tipo": "subir",
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "tipo": "subir",
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "tipo": "subir",
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "tipo": "subir",
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "tipo": "subir",
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "tipo": "subir",
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "tipo": "subir",
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "tipo": "subir",
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "tipo": "subir",
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "tipo": "subir",
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "tipo": "subir",
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "tipo": "subir",
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "tipo": "subir",
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "tipo": "subir",
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "tipo": "subir",
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "tipo": "subir",
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "tipo": "subir",
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "tipo": "subir",
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "tipo": "subir",
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "tipo": "subir",
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "tipo": "subir",
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "tipo": "subir",
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "tipo": "subir",
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "tipo": "subir",
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "tipo": "subir",
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "tipo": "subir",
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "tipo": "subir",
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "tipo": "subir",
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "existentes": []
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "tipo": "subir",
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "existentes": []
+    }
+  ],
+  "resultados": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/8b51aad5-c603-4e39-aba9-43605f9119d8 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/e8872ee7-c677-4b1e-8644-bbab76e81dac → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/113b771f-c426-440c-8ad3-8bbe8b1a57cd → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/0d23fc2d-019b-4a2b-bd06-ac3ed203627a → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/fc93181b-35e3-4cd5-b0b7-05d34f15da78 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/73d9f2ee-394f-4a4b-af37-c4dbf6981d08 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/8e630e11-accf-4f89-87e1-2870bb1d1d8e → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/36c8c268-c25f-4d08-aa04-4fd4e84b4f57 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/da56a16d-11de-4b04-8253-07977478b2ad → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/65834a77-23d8-4659-9a1f-f7c782a08e2b → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/ba8d6b11-178b-4ff7-9cba-b735a1f1a444 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/2a843c3e-d1d7-4201-8b81-d2a2f4dfb495 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/47620f65-de7a-4cbf-8d60-c1700561531f → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/197ed7db-6071-43a5-ac40-a9faafdf5c8b → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/7b083472-2c56-4732-b3f1-b540a8f147ef → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/d1e84e42-6c40-4c26-80b5-991e38061043 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/1b3aee70-c79f-44e2-867d-20ed8d446a23 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/3e6e6284-c559-4053-979c-b2c062fb188a → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/82062298-e23e-40f8-927d-e993ca74ef80 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/460221c5-92b8-481e-9525-68c2d0599b42 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/5a33b14f-b1aa-4055-b11b-c5364554bf46 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/57949a5d-3fdd-40c6-9c21-c67601c95ba0 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/d3211211-cbd2-4b6d-9125-c43947ecf0d8 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/1ceab10d-c86d-4169-9946-218734a7da30 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/563b8172-5792-4540-9995-325aa70ee06d → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/5490d66d-5b28-41c9-88a9-43a7ce5a3d21 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/2ff5daf4-3ec2-4662-8024-6a406cce108d → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/3114ae93-a1e2-461b-bf71-6217d79f3654 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/35b1c67f-59c2-45e8-8ba2-e2d2da2a954c → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/5a3f2508-94df-493d-89c0-8bc1e7090430 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/0593227e-bf9a-46ff-83ab-6bec6988afe0 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/d8106169-3c24-4526-afa5-1eee664e7c50 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/61bb6cc7-bc90-4475-9bf8-dcec8a25b257 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/d3f5e937-ed78-4aa1-9e13-68978e900c6a → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/43f67519-ba16-41d9-890b-28f1559d91e0 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/b8bd4bdf-6529-43f2-894f-436ef393e6b4 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/30095699-6276-4ed3-b3f1-4b6177103cfb → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/443a3657-4b1f-44d4-815c-048e256f2284 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/61c70590-7eb0-41ac-9f35-6aeda4e2ed47 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/7b11cf73-90ef-4e56-b1c2-9a71d58d6279 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/d1982f6b-f27e-4fb9-a80e-a65592945e78 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/59f730c1-e098-4c16-8158-191736322736 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/975c464c-c0bf-429a-8304-8dc793236050 → 500: Internal server error"
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "tipo": "subir",
+      "error": "POST /apuntes-oplora/tema/fdf63038-4a6a-4f83-8395-454bf992d757 → 500: Internal server error"
+    }
+  ]
+}
