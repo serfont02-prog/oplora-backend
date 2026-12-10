@@ -754,7 +754,8 @@ async registrarRespuesta(
         .execute();
       if (marcado.affected) {
         repasoGuardado.puntosDados = true;
-        await this.darPuntosPorDominar(usuarioId, flashcardId, manager);
+        // ⭐ Se devuelven los puntos ganados para que la app enseñe el cuadro de puntos
+        (repasoGuardado as any).gamificacion = await this.darPuntosPorDominar(usuarioId, flashcardId, manager);
       }
     }
 
@@ -781,31 +782,45 @@ private async comprobarLimiteFlashcards(usuarioId: string): Promise<void> {
   // flashcards ya no se quedan sin poder terminar al llegar al tope, auditoría A2).
 }
 
-private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manager: EntityManager): Promise<void> {
+private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manager: EntityManager): Promise<{
+  puntosGanados: number; puntosTotales: number; nivelAnterior: number; nivelNuevo: number;
+  subioNivel: boolean; nombreNivel: string; badgeNivel: string;
+} | null> {
   const flashcard = await manager.findOne(Flashcard, {
     where: { id: flashcardId },
     relations: ['oposicion', 'tema', 'tema.convocatoria', 'tema.convocatoria.oposicion'],
   });
-  if (!flashcard) return;
+  if (!flashcard) return null;
 
   const oposicionId = (flashcard.oposicion as any)?.id
     ?? (flashcard.tema as any)?.convocatoria?.oposicion?.id;
-  if (!oposicionId) return;
+  if (!oposicionId) return null;
 
   const puntosAcciones = await this.configuracionService.getPuntosAcciones();
   const puntosPorDominar = puntosAcciones.flashcardDominada ?? 5;
 
   // ⭐ Suma en la base de datos (antes se leía, se sumaba en memoria y se guardaba: dos tarjetas
   // dominadas a la vez podían perder puntos).
-  const filas: { id: string; puntos: number }[] = await manager.query(
+  const filas: { id: string; puntos: number; nivel: number }[] = await manager.query(
     `UPDATE usuario_oposiciones SET puntos = COALESCE(puntos, 0) + $1
-      WHERE usuario_id = $2 AND oposicion_id = $3 RETURNING id, puntos`,
+      WHERE usuario_id = $2 AND oposicion_id = $3 RETURNING id, puntos, nivel`,
     [puntosPorDominar, usuarioId, oposicionId],
   ).then((r: any) => (Array.isArray(r?.[0]) ? r[0] : r));
   const fila = filas?.[0];
-  if (!fila) return;
+  if (!fila) return null;
+  const nivelAnterior = Number(fila.nivel ?? 1);
   const nuevoNivel = await this.configuracionService.calcularNivelPorPuntos(Number(fila.puntos));
   await manager.update(UsuarioOposicion, fila.id, { nivel: nuevoNivel });
+  const infoNivel = (await this.configuracionService.getNivelesEstudio()).find((n: any) => n.nivel === nuevoNivel);
+  return {
+    puntosGanados: puntosPorDominar,
+    puntosTotales: Number(fila.puntos),
+    nivelAnterior,
+    nivelNuevo: nuevoNivel,
+    subioNivel: nuevoNivel > nivelAnterior,
+    nombreNivel: (infoNivel as any)?.nombre ?? '',
+    badgeNivel: (infoNivel as any)?.badge ?? '',
+  };
 }
 
   private calcularSM2(
