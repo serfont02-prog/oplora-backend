@@ -259,6 +259,7 @@ importarPorVersionLey(
     @Query('pagina') pagina?: string,
     @Query('porPagina') porPagina?: string,
     @Query('examenAnteriorId') examenAnteriorId?: string,
+    @Query('q') q?: string,
   ) {
     return this.testService.listarPreguntasBanco(
       convocatoriaId,
@@ -266,6 +267,7 @@ importarPorVersionLey(
       pagina ? Number(pagina) : 1,
       porPagina ? Number(porPagina) : 30,
       examenAnteriorId,
+      q,
     );
   }
 
@@ -277,12 +279,14 @@ importarPorVersionLey(
     @Query('articuloId') articuloId?: string,
     @Query('pagina') pagina?: string,
     @Query('porPagina') porPagina?: string,
+    @Query('q') q?: string,
   ) {
     return this.testService.listarPreguntasPorVersionLey(
       versionLeyId,
       articuloId,
       pagina ? Number(pagina) : 1,
       porPagina ? Number(porPagina) : 30,
+      q,
     );
   }
 

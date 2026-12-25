@@ -120,6 +120,22 @@ function claveDuplicado(enunciado: string, opciones: any): string {
 const MAX_PREGUNTAS_TEST = 100;
 const MAX_POR_PAGINA_BANCO = 200;
 
+/**
+ * ⭐ Búsqueda por texto en el banco de preguntas del admin (dic 2026): busca el texto
+ * en el enunciado, las opciones y la explicación, sin distinguir mayúsculas.
+ * Con menos de 2 caracteres no filtra. Los comodines % y _ se buscan literalmente.
+ */
+function filtroTextoPregunta(q?: string): Brackets | null {
+  const texto = (q ?? '').trim();
+  if (texto.length < 2) return null;
+  const patron = `%${texto.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+  return new Brackets((qb) => {
+    qb.where('pregunta.enunciado ILIKE :patronTexto', { patronTexto: patron })
+      .orWhere('pregunta.explicacion ILIKE :patronTexto', { patronTexto: patron })
+      .orWhere('CAST(pregunta.opciones AS TEXT) ILIKE :patronTexto', { patronTexto: patron });
+  });
+}
+
 export interface Pregunta {
   id?: string;
   sesionId?: string; // ⭐ sesión de test en la que se sirvió (ver SesionTest)
@@ -1517,6 +1533,7 @@ async listarPreguntasBanco(
   pagina = 1,
   porPagina = 30,
   examenAnteriorId?: string,
+  q?: string,
 ): Promise<{ preguntas: any[]; total: number; pagina: number; totalPaginas: number }> {
   pagina = Math.max(Math.trunc(Number(pagina)) || 1, 1);
   porPagina = Math.min(Math.max(Math.trunc(Number(porPagina)) || 30, 1), MAX_POR_PAGINA_BANCO);
@@ -1538,6 +1555,9 @@ async listarPreguntasBanco(
   if (examenAnteriorId) {
     query = query.andWhere('examenAnterior.id = :examenAnteriorId', { examenAnteriorId });
   }
+
+  const filtroTexto = filtroTextoPregunta(q);
+  if (filtroTexto) query = query.andWhere(filtroTexto);
 
   const total = await query.getCount();
   const preguntas = await query
@@ -1565,6 +1585,7 @@ async listarPreguntasPorVersionLey(
   articuloId?: string,
   pagina = 1,
   porPagina = 30,
+  q?: string,
 ): Promise<{ preguntas: any[]; total: number; pagina: number; totalPaginas: number }> {
   pagina = Math.max(Math.trunc(Number(pagina)) || 1, 1);
   porPagina = Math.min(Math.max(Math.trunc(Number(porPagina)) || 30, 1), MAX_POR_PAGINA_BANCO);
@@ -1596,6 +1617,9 @@ async listarPreguntasPorVersionLey(
   if (articuloId) {
     query = query.andWhere('articulo.id = :articuloId', { articuloId });
   }
+
+  const filtroTextoLey = filtroTextoPregunta(q);
+  if (filtroTextoLey) query = query.andWhere(filtroTextoLey);
 
   const total = await query.getCount();
   const preguntas = await query
