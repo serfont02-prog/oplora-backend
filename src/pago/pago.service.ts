@@ -87,6 +87,12 @@ export class PagoService {
       params['subscription_data[metadata][usuarioId]'] = usuario.id;
     } else {
       params['payment_intent_data[metadata][usuarioId]'] = usuario.id;
+      // ⭐ Factura también en los pagos únicos (antes solo la tenía la suscripción mensual).
+      // Stripe la envía por correo y queda en «Ver facturas» (portal). Su aviso invoice.paid no
+      // suma acceso: alPagarFactura solo actúa con facturas de suscripción.
+      params['invoice_creation[enabled]'] = 'true';
+      params['invoice_creation[invoice_data][description]'] = plan.nombre;
+      params['invoice_creation[invoice_data][metadata][usuarioId]'] = usuario.id;
     }
     if (usuario.stripeCustomerId) {
       params.customer = usuario.stripeCustomerId;
