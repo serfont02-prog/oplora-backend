@@ -13,6 +13,7 @@ import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { PasswordResetService } from './password-reset.service';
+import { VerificacionEmailService } from './verificacion-email.service';
 import { Public } from '../auth/public.decorator';
 import { Throttle } from '@nestjs/throttler';
 
@@ -23,6 +24,7 @@ export class UsuarioController {
     private readonly service: UsuarioService,
     private readonly configuracionService: ConfiguracionService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly verificacionEmailService: VerificacionEmailService,
   ) {}
 
   @Get()
@@ -121,6 +123,26 @@ eliminarMiCuenta(@Body('password') password: string, @Request() req: any) {
 @Delete('desactivar-oposicion/:oposicionId')
 desactivarOposicion(@Param('oposicionId') oposicionId: string, @Request() req: any) {
   return this.service.desactivarOposicion(req.user.id, oposicionId);
+}
+
+// ⭐ Verificación del email: reenviar el enlace, corregir la dirección y confirmarla
+@Post('verificacion-email/reenviar')
+@Throttle({ default: { limit: 3, ttl: 60000 } })
+reenviarVerificacion(@Request() req: any) {
+  return this.verificacionEmailService.enviar(req.user.id);
+}
+
+@Patch('verificacion-email/corregir')
+@Throttle({ default: { limit: 3, ttl: 60000 } })
+corregirEmail(@Body('email') email: string, @Request() req: any) {
+  return this.verificacionEmailService.corregir(req.user.id, email);
+}
+
+@Public()
+@Throttle({ default: { limit: 10, ttl: 60000 } })
+@Post('verificar-email')
+verificarEmail(@Body('token') token: string) {
+  return this.verificacionEmailService.verificar(token);
 }
 
 @Public()

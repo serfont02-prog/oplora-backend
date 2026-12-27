@@ -42,6 +42,9 @@ async function bootstrap() {
     origin: [
       'http://localhost:3000',
       'https://oplora-frontend.vercel.app',
+      // ⭐ Dominio propio
+      'https://oplora.es',
+      'https://www.oplora.es',
     ],
     credentials: true,
   });

@@ -1,11 +1,11 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
-import { Resend } from 'resend';
 import { Invitacion } from './invitacion.entity';
 import { Usuario } from '../usuario/usuario.entity';
 import { UsuarioOposicion } from '../usuario/usuario-oposicion.entity';
 import { Oposicion } from '../oposicion/oposicion.entity';
+import { enviarCorreo, urlWeb } from '../common/helpers/correo.helper';
 
 const MAX_DIA = 10;
 const DIAS_ENTRE_REPETIDAS = 7;
@@ -15,8 +15,6 @@ const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp
 
 @Injectable()
 export class InvitacionService {
-  private readonly logger = new Logger('InvitacionService');
-  private resend = new Resend(process.env.RESEND_API_KEY);
 
   constructor(
     @InjectRepository(Invitacion) private readonly repo: Repository<Invitacion>,
@@ -91,7 +89,7 @@ export class InvitacionService {
       : null;
     const conv: any = mio?.convocatoriaActiva;
     const nombreRemitente = remitente.nick ? `@${remitente.nick}` : (remitente.nombre ?? 'Un opositor');
-    const base = process.env.FRONTEND_URL ?? 'https://oplora.app';
+    const base = urlWeb();
     const mensaje = (datos.mensaje ?? '').slice(0, 300).trim();
     const esReto = datos.motivo === 'reto';
 
@@ -132,15 +130,8 @@ export class InvitacionService {
         </div>
       </div>`;
 
-    try {
-      await this.resend.emails.send({
-        from: process.env.MAIL_FROM ?? 'OPLORA <onboarding@resend.dev>',
-        to: emailDestino,
-        subject: asunto,
-        html,
-      });
-    } catch (e: any) {
-      this.logger.error(`Invitación a ${emailDestino}: ${e?.message}`);
+    // ⭐ Antes, si Resend rechazaba el correo, la invitación se daba por enviada
+    if (!(await enviarCorreo({ para: emailDestino, asunto, html }))) {
       throw new BadRequestException('No se ha podido enviar el email ahora. Inténtalo más tarde.');
     }
 

@@ -46,14 +46,9 @@ export class RegistroDto {
   nick?: string;
 
   @IsString()
-  @MinLength(6, { message: 'La contraseña debe tener al menos 6 caracteres' })
+  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   @MaxLength(72, { message: 'La contraseña no puede tener más de 72 caracteres' })
   password: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  dni?: string;
 
   // ⭐ Obligatorio: aceptar las condiciones de contratación y la política de privacidad
   @Equals(true, { message: 'Para crear la cuenta tienes que aceptar las condiciones y la política de privacidad' })

@@ -2,13 +2,10 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './usuario.entity';
-import { Resend } from 'resend';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { invalidarCacheUsuario } from '../auth/jwt.strategy';
-
-const escaparHtml = (s: string) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+import { enviarCorreo, plantillaCorreo, urlWeb } from '../common/helpers/correo.helper';
 
 // ⭐ En BD solo se guarda el hash del token: si alguien llegara a leer la columna,
 // no podría usarla para cambiar la contraseña.
@@ -16,8 +13,6 @@ const hashToken = (token: string) => crypto.createHash('sha256').update(token ??
 
 @Injectable()
 export class PasswordResetService {
-  private resend = new Resend(process.env.RESEND_API_KEY);
-
   constructor(
     @InjectRepository(Usuario)
     private readonly repo: Repository<Usuario>,
@@ -50,39 +45,17 @@ export class PasswordResetService {
       resetPasswordExpira: expira,
     });
 
-    // ⭐ Si FRONTEND_URL no está definida, el enlace salía como "undefined/app/…" y no funcionaba.
-    const base = (process.env.FRONTEND_URL || 'https://oplora-frontend.vercel.app').replace(/\/+$/, '');
-    const urlReset = `${base}/app/resetear-password?token=${token}`;
-
-    // ⭐ Remitente configurable (MAIL_FROM), igual que las invitaciones: con el remitente de pruebas
-    // de Resend (onboarding@resend.dev) los correos solo llegan al dueño de la cuenta de Resend.
     // Si el envío falla no se lanza el error al cliente (eso revelaría que el email existe).
-    try {
-      await this.resend.emails.send({
-        from: process.env.MAIL_FROM ?? 'OPLORA <onboarding@resend.dev>',
-        to: usuario.email,
-        subject: 'Recupera tu contraseña de OPLORA',
-        html: `
-          <div style="font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #EAF0FF;">
-            <div style="background: #ffffff; border-radius: 20px; padding: 28px 24px;">
-              <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 18px;">Oplora</div>
-              <h2 style="color: #0f172a; font-size: 18px; margin: 0 0 8px;">Hola, ${escaparHtml(usuario.nombre || '')}</h2>
-              <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 0 0 18px;">
-                Hemos recibido una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 30 minutos y solo se puede usar una vez.
-              </p>
-              <a href="${urlReset}" style="display: inline-block; background: #0f172a; color: #ffffff; padding: 13px 24px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px;">
-                Crear contraseña nueva
-              </a>
-              <p style="color: #6b7280; font-size: 12px; line-height: 1.6; margin: 20px 0 0;">
-                Si no has sido tú, ignora este correo: tu contraseña no cambiará.
-              </p>
-            </div>
-          </div>
-        `,
-      });
-    } catch (e: any) {
-      console.error('Error enviando el correo de recuperación de contraseña:', e?.message ?? e);
-    }
+    await enviarCorreo({
+      para: usuario.email,
+      asunto: 'Recupera tu contraseña de OPLORA',
+      html: plantillaCorreo({
+        titulo: `Hola, ${usuario.nombre || ''}`.trim(),
+        parrafos: ['Hemos recibido una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 30 minutos y solo se puede usar una vez.'],
+        boton: { texto: 'Crear contraseña nueva', url: `${urlWeb()}/app/resetear-password?token=${token}` },
+        pie: 'Si no has sido tú, ignora este correo: tu contraseña no cambiará.',
+      }),
+    });
   }
 
   async validarToken(token: string): Promise<boolean> {
@@ -97,8 +70,8 @@ export class PasswordResetService {
 
   async resetearPassword(token: string, nuevaPassword: string): Promise<void> {
     if (!token) throw new BadRequestException('Token inválido');
-    if (typeof nuevaPassword !== 'string' || nuevaPassword.length < 6) {
-      throw new BadRequestException('La contraseña debe tener al menos 6 caracteres');
+    if (typeof nuevaPassword !== 'string' || nuevaPassword.length < 8) {
+      throw new BadRequestException('La contraseña debe tener al menos 8 caracteres');
     }
     if (nuevaPassword.length > 72) {
       throw new BadRequestException('La contraseña no puede tener más de 72 caracteres');
@@ -118,6 +91,7 @@ export class PasswordResetService {
       password: passwordHasheada,
       resetPasswordToken: null,
       resetPasswordExpira: null,
+      emailVerificado: true, // ⭐ el enlace le ha llegado: el email es suyo
       passwordCambiadaEn: new Date(), // ⭐ cierra todas las sesiones abiertas con la contraseña anterior
     });
     invalidarCacheUsuario(usuario.id);

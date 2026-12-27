@@ -389,7 +389,6 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
     apellidos?: string;
     nick?: string;
     password: string;
-    dni?: string;
     notificacionesListas?: boolean;
     condicionesAceptadasEn?: Date;
     versionCondiciones?: string;
@@ -522,7 +521,9 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
       `);
       for (const { tabla, columna } of fks) {
         if (!PERSONALES.has(tabla)) continue;
-        await m.query(`DELETE FROM "${tabla}" WHERE "${columna}" = $1`, [usuarioId]);
+        // ⭐ Los avisos de desistimiento se quedan: puede haber una devolución pendiente
+        const salvo = tabla === 'tickets_soporte' ? ` AND asunto NOT LIKE 'Desistimiento:%'` : '';
+        await m.query(`DELETE FROM "${tabla}" WHERE "${columna}" = $1${salvo}`, [usuarioId]);
       }
 
       // ⭐ Auditoría A9: la cuenta borrada seguía inscrita en sus oposiciones y en la Liga (aparecía
@@ -536,7 +537,7 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
         nombre: 'Usuario eliminado',
         apellidos: null as any,
         nick: null as any,
-        dni: null as any,
+        verificacionEmailToken: null,
         avatarUrl: null as any,
         tipoAvatar: TipoAvatar.OPLO,
         password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),

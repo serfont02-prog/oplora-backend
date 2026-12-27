@@ -41,7 +41,7 @@ export class PagoService {
   }
 
   /** Llamada a la API de Stripe (application/x-www-form-urlencoded). */
-  private async stripe(metodo: 'GET' | 'POST', ruta: string, params?: Record<string, string | number | undefined>): Promise<any> {
+  private async stripe(metodo: 'GET' | 'POST' | 'DELETE', ruta: string, params?: Record<string, string | number | undefined>): Promise<any> {
     const cuerpo = params
       ? new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])).toString()
       : undefined;
@@ -68,6 +68,8 @@ export class PagoService {
     if (!aceptaCondiciones) throw new BadRequestException('Para pagar tienes que aceptar las condiciones de contratación');
     const usuario = await this.usuarioRepo.findOne({ where: { id: usuarioId } });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    // ⭐ Ahí llegan las facturas y la confirmación de un desistimiento
+    if (!usuario.emailVerificado) throw new BadRequestException('Confirma tu email antes de pagar. Te hemos enviado un enlace; si no lo encuentras, pide otro.');
     if (plan.renovacion && usuario.renovacionAutomatica && usuario.stripeSubscriptionId) {
       throw new BadRequestException('Ya tienes la suscripción mensual activa');
     }
@@ -119,6 +121,11 @@ export class PagoService {
       return_url: `${this.frontend}/app/suscripciones`,
     });
     return { url: sesion.url };
+  }
+
+  /** ⭐ Cancela ya la suscripción mensual (al desistir): no se vuelve a cobrar. */
+  async cancelarSuscripcion(suscripcionId: string): Promise<void> {
+    await this.stripe('DELETE', `subscriptions/${encodeURIComponent(suscripcionId)}`);
   }
 
   // ─── Webhook ───────────────────────────────────────────────────────────────────────────
@@ -233,17 +240,7 @@ export class PagoService {
       const desde = u.accesoHasta && new Date(u.accesoHasta) > ahora ? new Date(u.accesoHasta) : ahora;
       const hasta = nuevoHasta(desde);
       await m.query(`UPDATE usuarios SET "accesoHasta" = $1 WHERE id = $2`, [hasta, usuarioId]);
-      await m.query(`UPDATE pagos SET "accesoHastaResultante" = $1 WHERE id = $2`, [hasta, insertado[0].id]);
-    });
-  }
-
-  /** Historial de pagos del usuario (para la pantalla de suscripción). */
-  async misPagos(usuarioId: string) {
-    return this.pagoRepo.find({
-      where: { usuario: { id: usuarioId } },
-      order: { creadoEn: 'DESC' },
-      take: 24,
-      select: { id: true, tipo: true, meses: true, importeCentimos: true, creadoEn: true, accesoHastaResultante: true },
+      await m.query(`UPDATE pagos SET "accesoHastaResultante" = $1, "accesoDesde" = $2 WHERE id = $3`, [hasta, desde, insertado[0].id]);
     });
   }
 }

@@ -48,10 +48,6 @@ export class Usuario {
   @Column({ type: 'timestamptz', nullable: true, select: false })
   passwordCambiadaEn: Date | null;
 
-  // ⭐ select:false: no se lee por defecto, así nunca viaja en relaciones de otros usuarios.
-  @Column({ nullable: true, select: false })
-  dni: string;
-
   @Column({ nullable: true })
   tiempoDisponible: string;
 
@@ -68,8 +64,15 @@ export class Usuario {
   @Column({ type: 'date', nullable: true })
   ultimoDiaRacha: string | null;
 
+  // ⭐ Hace falta para pagar (la prueba gratuita se puede usar sin verificar)
   @Column({ default: false })
   emailVerificado: boolean;
+
+  @Column({ type: 'varchar', nullable: true, select: false })
+  verificacionEmailToken: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true, select: false })
+  verificacionEmailExpira: Date | null;
 
   @Column({ default: 'usuario' })
   rol: string;

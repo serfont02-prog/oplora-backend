@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsuarioService } from '../usuario/usuario.service';
+import { VerificacionEmailService } from '../usuario/verificacion-email.service';
 import * as bcrypt from 'bcrypt';
 import { VERSION_CONDICIONES } from '../common/legal';
 
@@ -13,6 +14,7 @@ export class AuthService {
   constructor(
     private readonly usuarioService: UsuarioService,
     private readonly jwtService: JwtService,
+    private readonly verificacionEmail: VerificacionEmailService,
   ) {}
 
   async registro(datos: {
@@ -21,7 +23,6 @@ export class AuthService {
     apellidos?: string;
     nick?: string;
     password: string;
-    dni?: string;
     notificacionesListas?: boolean;
     aceptaCondiciones?: boolean;
   }) {
@@ -33,6 +34,9 @@ export class AuthService {
       condicionesAceptadasEn: aceptaCondiciones ? new Date() : undefined,
       versionCondiciones: aceptaCondiciones ? VERSION_CONDICIONES : undefined,
     });
+    // ⭐ Enlace para confirmar el email. No se espera: si el correo falla, la cuenta queda creada igual
+    // y puede pedir otro desde la app.
+    this.verificacionEmail.enviar(usuario.id).catch((e) => console.error('Verificación de email:', e?.message ?? e));
     const token = this.generarToken(usuario);
     return { usuario: this.sanitizar(usuario), token };
   }

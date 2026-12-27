@@ -12,23 +12,22 @@ import { map } from 'rxjs/operators';
  * ⭐ Filtro global de respuestas (seguridad / RGPD).
  *
  * Muchas consultas cargan la relación `usuario` / `retador` / `retado` / `creador`
- * completa y la devuelven tal cual: así salían al navegador el email, el DNI y el
+ * completa y la devuelven tal cual: así salían al navegador el email y el
  * token de recuperar contraseña de OTROS usuarios (rankings, retos, duelos...), lo
  * que permitía secuestrar cuentas.
  *
  * Este interceptor recorre cada respuesta y:
  *  1. Elimina SIEMPRE los campos secretos, sea quien sea el usuario.
  *  2. En objetos que son un Usuario distinto del que hace la petición, elimina
- *     también los datos privados (email, DNI, plan, contadores...). De otros solo
+ *     también los datos privados (email, plan, contadores...). De otros solo
  *     quedan los públicos: id, nick, nombre, avatar, racha, nivel...
  *  Los administradores (rol 'admin') siguen viendo los datos privados de otros
  *  (panel de usuarios, soporte), pero nunca los secretos.
  */
-const CAMPOS_SECRETOS = new Set(['password', 'resetPasswordToken', 'resetPasswordExpira', 'stripeCustomerId', 'stripeSubscriptionId']);
+const CAMPOS_SECRETOS = new Set(['password', 'resetPasswordToken', 'resetPasswordExpira', 'verificacionEmailToken', 'verificacionEmailExpira', 'stripeCustomerId', 'stripeSubscriptionId']);
 
 const CAMPOS_PRIVADOS_DE_OTROS = new Set([
   'email',
-  'dni',
   'apellidos',
   'tiempoDisponible',
   'objetivo',

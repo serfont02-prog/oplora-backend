@@ -1,11 +1,16 @@
-import { Body, Controller, Get, Headers, HttpCode, Post, Req, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Req, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt.guard';
+import { Throttle } from '@nestjs/throttler';
 import { PagoService } from './pago.service';
+import { DesistimientoService } from './desistimiento.service';
 import { PLANES } from './planes';
 
 @Controller('pagos')
 export class PagoController {
-  constructor(private readonly service: PagoService) {}
+  constructor(
+    private readonly service: PagoService,
+    private readonly desistimiento: DesistimientoService,
+  ) {}
 
   /** Planes y precios (público) y si los pagos están activados. */
   @Get('planes')
@@ -29,7 +34,15 @@ export class PagoController {
   @Get('mios')
   @UseGuards(JwtAuthGuard)
   mios(@Request() req: any) {
-    return this.service.misPagos(req.user.id);
+    return this.desistimiento.misPagos(req.user.id);
+  }
+
+  /** ⭐ Desistir de una compra (14 días). Quita el acceso de ese pago y avisa para devolver el dinero. */
+  @Post(':id/desistir')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  desistir(@Param('id', ParseUUIDPipe) id: string, @Request() req: any) {
+    return this.desistimiento.desistir(req.user.id, id);
   }
 
   /** Avisos de Stripe. Sin token: se valida la firma con STRIPE_WEBHOOK_SECRET. */

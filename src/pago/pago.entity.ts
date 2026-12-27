@@ -31,6 +31,14 @@ export class Pago {
   @Column({ type: 'timestamptz', nullable: true })
   accesoHastaResultante: Date | null;
 
+  /** ⭐ Desde cuándo cuenta el tiempo de este pago (si ya tenía acceso, desde que acababa). */
+  @Column({ type: 'timestamptz', nullable: true })
+  accesoDesde: Date | null;
+
+  /** ⭐ Cuándo desistió el cliente de esta compra. */
+  @Column({ type: 'timestamptz', nullable: true })
+  desistidoEn: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   creadoEn: Date;
 }

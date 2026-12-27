@@ -7,6 +7,7 @@ import { UsuarioOposicion } from './usuario-oposicion.entity';
 import { Oposicion } from '../oposicion/oposicion.entity';
 import { ConfiguracionModule } from '../config/configuracion.module';
 import { PasswordResetService } from './password-reset.service';
+import { VerificacionEmailService } from './verificacion-email.service';
 import { UsuarioConvocatoriaHistorial } from './usuario-convocatoria-historial.entity';
 import { Convocatoria } from '../convocatoria/convocatoria.entity';
 import { RepasoFC } from '../flashcard/repaso-fc.entity';
@@ -28,8 +29,8 @@ import { ResultadoTest } from '../test/resultado-test.entity';
     ]),
     ConfiguracionModule,
   ],
- providers: [UsuarioService, PasswordResetService], 
-  exports: [UsuarioService, PasswordResetService], 
+ providers: [UsuarioService, PasswordResetService, VerificacionEmailService],
+  exports: [UsuarioService, PasswordResetService, VerificacionEmailService],
   controllers: [UsuarioController],
 })
 export class UsuarioModule {}
