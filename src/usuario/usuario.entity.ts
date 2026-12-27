@@ -160,6 +160,14 @@ export class Usuario {
   @Column({ default: false })
   cambioOposicionDesbloqueado: boolean;
 
+  /** ⭐ Cuándo aceptó las condiciones y la privacidad al registrarse (vacío en cuentas anteriores). */
+  @Column({ type: 'timestamptz', nullable: true })
+  condicionesAceptadasEn: Date | null;
+
+  /** ⭐ Versión de las condiciones que aceptó (ver common/legal.ts). */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  versionCondiciones: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   stripeCustomerId: string | null;
 

@@ -391,6 +391,8 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
     password: string;
     dni?: string;
     notificacionesListas?: boolean;
+    condicionesAceptadasEn?: Date;
+    versionCondiciones?: string;
   }): Promise<Usuario> {
     const emailNormalizado = datos.email?.toLowerCase().trim();
     const nickNormalizado = datos.nick ? datos.nick.toLowerCase().trim() : datos.nick;

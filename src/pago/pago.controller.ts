@@ -15,8 +15,9 @@ export class PagoController {
 
   @Post('checkout')
   @UseGuards(JwtAuthGuard)
-  checkout(@Body('plan') plan: string, @Request() req: any) {
-    return this.service.crearCheckout(req.user.id, plan);
+  checkout(@Body('plan') plan: string, @Body('aceptaCondiciones') aceptaCondiciones: any, @Request() req: any) {
+    // ⭐ Hay que aceptar las condiciones y el inicio inmediato del acceso antes de pagar
+    return this.service.crearCheckout(req.user.id, plan, aceptaCondiciones === true);
   }
 
   @Post('portal')

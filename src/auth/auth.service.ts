@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsuarioService } from '../usuario/usuario.service';
 import * as bcrypt from 'bcrypt';
+import { VERSION_CONDICIONES } from '../common/legal';
 
 // ⭐ Hash de relleno: si la cuenta no existe se compara igualmente contra él, para que la respuesta
 // tarde lo mismo y no se pueda averiguar qué emails o nicks están registrados midiendo el tiempo.
@@ -22,8 +23,16 @@ export class AuthService {
     password: string;
     dni?: string;
     notificacionesListas?: boolean;
+    aceptaCondiciones?: boolean;
   }) {
-    const usuario = await this.usuarioService.crear(datos);
+    // ⭐ Se guarda cuándo y qué versión de las condiciones y la privacidad aceptó (el DTO ya exige
+    // que aceptaCondiciones sea true)
+    const { aceptaCondiciones, ...resto } = datos;
+    const usuario = await this.usuarioService.crear({
+      ...resto,
+      condicionesAceptadasEn: aceptaCondiciones ? new Date() : undefined,
+      versionCondiciones: aceptaCondiciones ? VERSION_CONDICIONES : undefined,
+    });
     const token = this.generarToken(usuario);
     return { usuario: this.sanitizar(usuario), token };
   }

@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 // ⭐ Las reglas que antes solo comprobaba el formulario ahora también las exige el servidor:
 // quien llamara a la API directamente podía crear nicks de 1 carácter o con espacios,
@@ -54,4 +54,8 @@ export class RegistroDto {
   @IsString()
   @MaxLength(20)
   dni?: string;
+
+  // ⭐ Obligatorio: aceptar las condiciones de contratación y la política de privacidad
+  @Equals(true, { message: 'Para crear la cuenta tienes que aceptar las condiciones y la política de privacidad' })
+  aceptaCondiciones: boolean;
 }

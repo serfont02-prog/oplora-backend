@@ -5,6 +5,7 @@ import * as crypto from 'crypto';
 import { Usuario } from '../usuario/usuario.entity';
 import { Pago } from './pago.entity';
 import { IdPlan, PLANES } from './planes';
+import { VERSION_CONDICIONES } from '../common/legal';
 
 /**
  * ⭐ Cobro con Stripe (tarjeta y Bizum). Sin librería: llamadas directas a la API de Stripe.
@@ -59,9 +60,12 @@ export class PagoService {
   }
 
   /** Crea la página de pago de Stripe y devuelve su URL. */
-  async crearCheckout(usuarioId: string, idPlan: string): Promise<{ url: string }> {
+  async crearCheckout(usuarioId: string, idPlan: string, aceptaCondiciones = false): Promise<{ url: string }> {
     const plan = PLANES[idPlan as IdPlan];
     if (!plan) throw new BadRequestException('Plan no válido');
+    // ⭐ Aceptación de las condiciones y del inicio inmediato del acceso (desistimiento con
+    // devolución proporcional). Queda guardada en el pago de Stripe (metadata).
+    if (!aceptaCondiciones) throw new BadRequestException('Para pagar tienes que aceptar las condiciones de contratación');
     const usuario = await this.usuarioRepo.findOne({ where: { id: usuarioId } });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
     if (plan.renovacion && usuario.renovacionAutomatica && usuario.stripeSubscriptionId) {
@@ -75,6 +79,8 @@ export class PagoService {
       'metadata[usuarioId]': usuario.id,
       'metadata[plan]': plan.id,
       'metadata[meses]': plan.meses,
+      'metadata[condiciones]': VERSION_CONDICIONES,
+      'metadata[aceptadoEn]': new Date().toISOString(),
       'line_items[0][quantity]': 1,
       'line_items[0][price_data][currency]': 'eur',
       'line_items[0][price_data][unit_amount]': plan.importeCentimos,
