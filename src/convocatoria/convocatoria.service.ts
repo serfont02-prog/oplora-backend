@@ -246,7 +246,7 @@ async remove(id: string): Promise<void> {
   for (const tema of temas) {
     await this.temaService.remove(tema.id);
   }
-  // ⭐ El resto (documentos, exámenes anteriores, liga…) sin chocar con las claves foráneas
+  // ⭐ El resto (documentos, exámenes anteriores…) sin chocar con las claves foráneas
   await this.convocatoriaRepo.manager.transaction((manager) => borrarConvocatorias(manager, [id]));
   const oposicionId = (convocatoria as any).oposicion?.id;
   if (oposicionId) await this.actualizarEstadoOposicion(oposicionId).catch(() => undefined);

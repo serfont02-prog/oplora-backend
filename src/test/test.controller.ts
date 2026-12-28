@@ -135,6 +135,13 @@ export class TestController {
      REPASO INTELIGENTE
   ========================================================= */
 
+  // Cuántas preguntas tocan hoy y cuándo toca la próxima
+  @Get('repaso-inteligente/:oposicionId')
+  @UseGuards(JwtAuthGuard)
+  estadoRepaso(@Param('oposicionId') oposicionId: string, @Request() req: any) {
+    return this.testService.getEstadoRepaso(req.user.id, oposicionId);
+  }
+
   @Post('repaso-inteligente')
   @UseGuards(JwtAuthGuard)
   async repasoInteligente(
@@ -145,7 +152,7 @@ export class TestController {
     const repaso = await this.testService.generarRepasoInteligente(
       req.user.id,
       oposicionId,
-      numPreguntas ?? 10,
+      numPreguntas,
     );
     await this.testService.registrarSesion(req.user.id, oposicionId, 'repaso', repaso.preguntas);
     return { ...repaso, sesionId: repaso.preguntas?.[0]?.sesionId ?? null };

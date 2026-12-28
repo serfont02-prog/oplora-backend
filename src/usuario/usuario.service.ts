@@ -150,7 +150,7 @@ export class UsuarioService {
   );
   if (anterior) {
     if (consumo) await this.repo.update(usuarioId, consumo);
-    await this.dormirOposicion(usuarioId, (anterior.oposicion as any).id, (anterior as any).convocatoriaActiva?.id ?? null);
+    await this.dormirOposicion(usuarioId, (anterior.oposicion as any).id);
   }
 
   // 3. Si no existe, crearla
@@ -258,10 +258,10 @@ async exportarProgreso(usuarioId: string, oposicionId: string): Promise<string> 
 /**
  * ⭐ La oposición que se deja queda «dormida»: se conserva todo el progreso (puntos, nivel,
  * repasos, tests) por si vuelve, pero no tiene vida: sus duelos pendientes o en curso caducan
- * y sale de la liga de esa convocatoria (si vuelve, entra de nuevo como cualquier usuario).
+ * y sale de la liga de esa oposición (si vuelve, entra de nuevo como cualquier usuario).
  * Avisos, rankings y duelos nuevos ya solo miran la oposición activa.
  */
-private async dormirOposicion(usuarioId: string, oposicionId: string, convocatoriaId: string | null): Promise<void> {
+private async dormirOposicion(usuarioId: string, oposicionId: string): Promise<void> {
   const m = this.repo.manager;
   await m.query(
     `UPDATE retos SET estado = 'expirado'
@@ -279,13 +279,12 @@ private async dormirOposicion(usuarioId: string, oposicionId: string, convocator
       WHERE "oposicionId" = $2 AND estado::text IN ('pendiente', 'activo') AND ("retadorId" = $1 OR "retadoId" = $1)`,
     [usuarioId, oposicionId],
   );
-  if (convocatoriaId) {
-    await m.query(
-      `DELETE FROM miembros_liga WHERE "usuarioId" = $1
-          AND "ligaId" IN (SELECT id FROM ligas WHERE "convocatoriaId" = $2)`,
-      [usuarioId, convocatoriaId],
-    );
-  }
+  // Solo de la temporada en juego (o la que está por empezar): las terminadas son historial
+  await m.query(
+    `DELETE FROM miembros_liga WHERE "usuarioId" = $1
+        AND "ligaId" IN (SELECT id FROM ligas WHERE "oposicionId" = $2 AND estado <> 'cerrada')`,
+    [usuarioId, oposicionId],
+  );
 }
 
 /** ⭐ Estado del cambio de oposición del usuario (para la pantalla de cambiar). */

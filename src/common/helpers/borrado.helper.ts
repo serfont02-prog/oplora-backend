@@ -44,7 +44,8 @@ export async function borrarConvocatorias(m: Q, convocatoriaIds: string[]): Prom
   await m.query(
     `UPDATE preguntas_test SET "examenAnteriorId" = NULL WHERE "examenAnteriorId" IN (SELECT id FROM examenes_anteriores WHERE "convocatoriaId" = ANY($1))`, p);
   await m.query(`DELETE FROM documentos_convocatoria WHERE "convocatoriaId" = ANY($1)`, p);
-  // El resto (ligas y todo lo suyo, exámenes, noticias, historial, config de psicotécnicos) va en cascada
+  // El resto (exámenes, noticias, historial, config de psicotécnicos) va en cascada.
+  // ⭐ La liga es de la oposición: se conserva y pierde el enlace (elige otra convocatoria sola)
   await m.query(`DELETE FROM convocatorias WHERE id = ANY($1)`, p);
 }
 
@@ -62,6 +63,6 @@ export async function borrarOposicion(m: Q, oposicionId: string): Promise<void> 
   await m.query(`DELETE FROM progreso_lectura WHERE "apunteId" IN (SELECT id FROM apuntes_oplora WHERE "oposicionId" = $1)`, p);
   await m.query(`DELETE FROM subrayados_apunte WHERE "apunteId" IN (SELECT id FROM apuntes_oplora WHERE "oposicionId" = $1)`, p);
   await m.query(`DELETE FROM apuntes_oplora WHERE "oposicionId" = $1`, p);
-  // Lo demás (retos de test, leyes, psicotécnicos, noticias, interés en papel, inscripciones) va en cascada
+  // Lo demás (la liga y sus temporadas, retos de test, leyes, psicotécnicos, noticias, interés en papel, inscripciones) va en cascada
   await m.query(`DELETE FROM oposiciones WHERE id = $1`, p);
 }

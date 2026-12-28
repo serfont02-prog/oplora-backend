@@ -17,6 +17,7 @@ import { OposicionLey } from '../ley/oposicion-ley.entity';
 import { resetearConsumosSiEsNuevoDia, registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 import { ConfiguracionService } from '../config/configuracion.service';
 import { UsuarioOposicion } from '../usuario/usuario-oposicion.entity';
+import { calcularRepaso, ordenarRepaso, sinBlancosFinales, PreguntaEnRepaso, RespuestaHistorial } from './repaso.helper';
 
 /**
  * Recorta el pool de opciones de una pregunta al número de opciones que use la
@@ -118,6 +119,7 @@ function claveDuplicado(enunciado: string, opciones: any): string {
 
 // ⭐ Topes de seguridad (ver generarTest y listarPreguntasBanco).
 const MAX_PREGUNTAS_TEST = 100;
+const PREGUNTAS_REPASO = 20; // por sesión de repaso; si tocan más, se hacen en otra
 const MAX_POR_PAGINA_BANCO = 200;
 
 /**
@@ -1398,128 +1400,176 @@ async importarPorVersionLey(
 }
 
 /* =========================================================
-   ⭐ REPASO INTELIGENTE
-   Prioriza las preguntas que el usuario más ha fallado
-   (históricamente, sobre sus propios intentos) y, si no hay
-   histórico suficiente, completa con un test general normal.
+   ⭐ REPASO INTELIGENTE (dic 2026): repaso espaciado de lo fallado.
+   Las reglas están en repaso.helper.ts. Cuenta todo el historial de la
+   oposición: tests, simulacros, jornadas de la Liga ya cerradas y duelos.
+   Nunca se rellena con preguntas al azar.
 ========================================================= */
-async generarRepasoInteligente(
-  usuarioId: string,
-  oposicionId: string,
-  numPreguntas = 10,
-): Promise<{ preguntas: Pregunta[]; basadoEnHistorial: number }> {
-  numPreguntas = Math.min(Math.max(Math.trunc(Number(numPreguntas)) || 10, 1), MAX_PREGUNTAS_TEST);
+private async historialDeRespuestas(usuarioId: string, oposicionId: string): Promise<RespuestaHistorial[]> {
+  const q = this.resultadoRepo;
+  const lista = (col: string) => `CASE WHEN jsonb_typeof(${col}) = 'array' THEN ${col} ELSE '[]'::jsonb END`;
+  const [tests, liga, duelos] = await Promise.all([
+    // Los simulacros antiguos guardaban `estado` en vez de `correcta`/`enBlanco`
+    q.query(
+      `SELECT r.id AS grupo, r."creadoEn" AS fecha, r."tipoTest" AS tipo, d.v->>'preguntaId' AS "preguntaId",
+              COALESCE((d.v->>'correcta')::boolean, d.v->>'estado' = 'correcta', false) AS correcta,
+              COALESCE((d.v->>'enBlanco')::boolean, d.v->>'estado' = 'blanco', false) AS "enBlanco"
+         FROM resultados_test r
+         CROSS JOIN LATERAL jsonb_array_elements(${lista('r."detallePreguntas"')}) WITH ORDINALITY AS d(v, n)
+        WHERE r."usuarioId" = $1 AND r."oposicionId" = $2
+        ORDER BY r."creadoEn", r.id, d.n`,
+      [usuarioId, oposicionId],
+    ),
+    // Con la jornada abierta no: el repaso desvelaría las soluciones
+    q.query(
+      `SELECT rj.id AS grupo, j."fechaCierre" AS fecha, d.v->>'id' AS "preguntaId",
+              COALESCE(rj.respuestas->(d.n::int - 1) = d.v->'correcta', false) AS correcta,
+              COALESCE(jsonb_typeof(rj.respuestas->(d.n::int - 1)), 'null') = 'null' AS "enBlanco"
+         FROM resultados_jornada rj
+         JOIN jornadas_liga j ON j.id = rj."jornadaId" AND j.estado = 'cerrada'
+         JOIN ligas l ON l.id = j."ligaId" AND l."oposicionId" = $2
+         CROSS JOIN LATERAL jsonb_array_elements(${lista('j.preguntas')}) WITH ORDINALITY AS d(v, n)
+        WHERE rj."usuarioId" = $1 AND rj."enviadoEn" IS NOT NULL AND d.v->>'origen' = 'test'
+        ORDER BY rj.id, d.n`,
+      [usuarioId, oposicionId],
+    ),
+    q.query(
+      `SELECT pr.id AS grupo, COALESCE(i."iniciadoEn", pr."creadoEn") AS fecha, d.v->>'id' AS "preguntaId",
+              COALESCE((pr.respuestas->(d.n::int - 1)->>'correcta')::boolean, false) AS correcta,
+              COALESCE((pr.respuestas->(d.n::int - 1)->>'enBlanco')::boolean,
+                       pr.respuestas->(d.n::int - 1)->>'seleccionada' IS NULL) AS "enBlanco"
+         FROM participaciones_reto pr
+         JOIN retos t ON t.id = pr."retoId" AND t."oposicionId" = $2
+         LEFT JOIN inicios_duelo i ON i.tipo = 'test' AND i."retoId" = t.id AND i."usuarioId" = pr."usuarioId"
+         CROSS JOIN LATERAL jsonb_array_elements(${lista('t.preguntas')}) WITH ORDINALITY AS d(v, n)
+        WHERE pr."usuarioId" = $1 AND pr.completado = true AND jsonb_typeof(pr.respuestas) = 'array'
+        ORDER BY pr.id, d.n`,
+      [usuarioId, oposicionId],
+    ),
+  ]);
 
-  // ⭐ A diferencia de generarTest, este método no tenía NINGUNA comprobación de
-  // límites de plan. El relleno con preguntas generales solo pasa por
-  // verificarLimiteTest de rebote (dentro de generarTest, y solo para "faltan",
-  // no para numPreguntas total) — si el usuario tiene histórico de fallos
-  // suficiente para cubrir todo el repaso con preguntas prioritarias, "faltan"
-  // sale 0 y ese generarTest interno ni se llama, saltándose el límite diario
-  // y el límite por test por completo. Lo comprobamos aquí, para el total.
-  const verificacion = await this.verificarLimiteTest(usuarioId, numPreguntas, 'repaso');
-  if (!verificacion.permitido) {
-    throw new ForbiddenException(JSON.stringify({
-      motivo: verificacion.motivo,
-      limite: verificacion.limite,
-    }));
-  }
-
-  // Historial reciente del usuario en esta oposición
-  const resultados = await this.resultadoRepo.find({
-    where: {
-      usuario: { id: usuarioId },
-      oposicion: { id: oposicionId },
-    },
-    order: { creadoEn: 'DESC' },
-    take: 50,
-  });
-
-  // Agregamos fallos/aciertos por pregunta a partir del detalle guardado
-  const stats = new Map<string, { fallos: number; aciertos: number; ultimaVez: number }>();
-  for (const r of resultados) {
-    for (const d of (r.detallePreguntas ?? []) as any[]) {
-      if (!d.preguntaId || d.enBlanco) continue;
-      const s = stats.get(d.preguntaId) ?? { fallos: 0, aciertos: 0, ultimaVez: 0 };
-      if (d.correcta) s.aciertos++; else s.fallos++;
-      const fecha = new Date(r.creadoEn).getTime();
-      if (fecha > s.ultimaVez) s.ultimaVez = fecha;
-      stats.set(d.preguntaId, s);
+  const historial: RespuestaHistorial[] = [];
+  const anadir = (filas: any[], conTiempo: (f: any) => boolean) => {
+    const grupos = new Map<string, any[]>();
+    for (const f of filas) {
+      if (!grupos.has(f.grupo)) grupos.set(f.grupo, []);
+      grupos.get(f.grupo)!.push(f);
     }
-  }
+    for (const grupo of grupos.values()) {
+      for (const f of conTiempo(grupo[0]) ? sinBlancosFinales(grupo) : grupo) {
+        if (!ES_UUID.test(String(f.preguntaId ?? ''))) continue;
+        historial.push({
+          preguntaId: f.preguntaId,
+          fecha: new Date(f.fecha),
+          acertada: f.correcta && !f.enBlanco,
+          enBlanco: f.enBlanco,
+        });
+      }
+    }
+  };
+  anadir(tests, (f) => String(f.tipo ?? '').startsWith('simulacro'));
+  anadir(liga, () => true);
+  anadir(duelos, () => false);
+  return historial.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+}
 
-  // Priorizamos: al menos 1 fallo, mayor ratio de fallo primero, y a igualdad, el fallo más reciente
-  const prioridadIds = [...stats.entries()]
-    .filter(([, s]) => s.fallos > 0)
-    .sort((a, b) => {
-      const ratioA = a[1].fallos / (a[1].fallos + a[1].aciertos);
-      const ratioB = b[1].fallos / (b[1].fallos + b[1].aciertos);
-      if (ratioB !== ratioA) return ratioB - ratioA;
-      return b[1].ultimaVez - a[1].ultimaVez;
-    })
-    .map(([id]) => id)
-    .slice(0, numPreguntas);
-
-  let preguntasPrioritarias: PreguntaTest[] = [];
-  if (prioridadIds.length > 0) {
-    const encontradas = await this.preguntaRepo.find({
-      where: { id: In(prioridadIds), activa: true, estado: 'vigente' },
-      relations: ['temas', 'articulos'],
-    });
-    // Mantener el orden de prioridad (por ratio de fallo)
-    preguntasPrioritarias = prioridadIds
-      .map((id) => encontradas.find((p) => p.id === id))
-      .filter((p): p is PreguntaTest => !!p);
-  }
-
-  // Convocatoria activa del usuario, para recortar opciones en preguntas de artículo
-  let numOpcionesTestActiva: number | null | undefined;
-  const uoRepaso = await this.usuarioOposicionRepo.findOne({
+/** De esas preguntas, las que se pueden servir hoy: activas, vigentes y del temario del usuario. */
+private async preguntasServibles(usuarioId: string, oposicionId: string, ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const uo = await this.usuarioOposicionRepo.findOne({
     where: { usuario: { id: usuarioId } as any, oposicion: { id: oposicionId } as any },
     relations: ['convocatoriaActiva'],
   });
-  numOpcionesTestActiva = uoRepaso?.convocatoriaActiva?.numOpcionesTest;
-
-  const payloadPrioritario: Pregunta[] = preguntasPrioritarias.map((p) => {
-    const { opciones, correcta } = opcionesParaConvocatoria(p, numOpcionesTestActiva);
-
-    return {
-      id: p.id,
-      enunciado: p.enunciado,
-      opciones,
-      correcta,
-      explicacion: p.explicacion ?? '',
-      articulo: p.articulos?.[0] ? `Art. ${p.articulos[0].numero}` : undefined,
-      articuloId: p.articulos?.[0]?.id ?? null,
-      temaId: p.temas?.[0]?.id ?? null,
-      fuente: 'repaso_inteligente',
-    } as any;
+  const temas = await this.temaRepo.find({
+    where: uo?.convocatoriaActiva?.id
+      ? { convocatoria: { id: uo.convocatoriaActiva.id }, activo: true }
+      : { convocatoria: { oposicion: { id: oposicionId } }, activo: true },
+    select: { id: true },
   });
-
-  // Si no hay histórico suficiente, completamos con un test general (sin repetir preguntas)
-  const faltan = numPreguntas - payloadPrioritario.length;
-  let relleno: Pregunta[] = [];
-  if (faltan > 0) {
-    const generales = await this.generarTest(
-      oposicionId,
-      faltan,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      'repaso',
-      undefined,
-      undefined,
-      usuarioId,
+  const validas = new Set<string>();
+  const buscar = async (temasIds?: string[]) => {
+    const faltan = ids.filter((id) => !validas.has(id));
+    if (!faltan.length) return;
+    const { query } = await this.construirQueryPreguntas(
+      oposicionId, undefined, undefined, undefined, undefined, usuarioId, temasIds,
     );
-    const yaIncluidos = new Set(payloadPrioritario.map((p) => p.id));
-    relleno = generales.filter((p) => !yaIncluidos.has(p.id));
+    const filas = await query
+      .andWhere('pregunta.id IN (:...idsRepaso)', { idsRepaso: faltan })
+      .select('pregunta.id', 'id')
+      .distinct(true)
+      .getRawMany();
+    for (const f of filas) validas.add(f.id);
+  };
+  // Las del temario (temas y su normativa) y, de las que falten, las que entran en un test general
+  if (temas.length) await buscar(temas.map((t) => t.id));
+  await buscar();
+  return validas;
+}
+
+private async repasoDe(usuarioId: string, oposicionId: string): Promise<PreguntaEnRepaso[]> {
+  if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+  const todas = calcularRepaso(await this.historialDeRespuestas(usuarioId, oposicionId));
+  const validas = await this.preguntasServibles(usuarioId, oposicionId, todas.map((p) => p.id));
+  return todas.filter((p) => validas.has(p.id));
+}
+
+private resumenRepaso(enRepaso: PreguntaEnRepaso[]) {
+  const hoy = diaMadrid();
+  const futuras = enRepaso.filter((p) => p.toca > hoy).map((p) => p.toca).sort();
+  return {
+    pendientesHoy: enRepaso.length - futuras.length,
+    enRepaso: enRepaso.length,
+    proxima: futuras[0] ?? null, // 'AAAA-MM-DD'
+    preguntasProxima: futuras.filter((d) => d === futuras[0]).length,
+  };
+}
+
+/** Contador para Practicar y el resultado del test. */
+async getEstadoRepaso(usuarioId: string, oposicionId: string) {
+  return this.resumenRepaso(await this.repasoDe(usuarioId, oposicionId));
+}
+
+async generarRepasoInteligente(usuarioId: string, oposicionId: string, numPreguntas = PREGUNTAS_REPASO) {
+  numPreguntas = Math.min(Math.max(Math.trunc(Number(numPreguntas)) || PREGUNTAS_REPASO, 1), MAX_PREGUNTAS_TEST);
+
+  // Incluido en OPLORA (acceso completo)
+  const verificacion = await this.verificarLimiteTest(usuarioId, numPreguntas, 'repaso');
+  if (!verificacion.permitido) {
+    throw new ForbiddenException(JSON.stringify({ motivo: verificacion.motivo, limite: verificacion.limite }));
   }
 
-  return {
-    preguntas: [...payloadPrioritario, ...relleno].slice(0, numPreguntas),
-    basadoEnHistorial: payloadPrioritario.length,
-  };
+  const enRepaso = await this.repasoDe(usuarioId, oposicionId);
+  const resumen = this.resumenRepaso(enRepaso);
+  const hoy = diaMadrid();
+  const ids = ordenarRepaso(enRepaso.filter((p) => p.toca <= hoy)).slice(0, numPreguntas).map((p) => p.id);
+  if (!ids.length) return { preguntas: [] as Pregunta[], ...resumen };
+
+  const [encontradas, uo] = await Promise.all([
+    this.preguntaRepo.find({ where: { id: In(ids) }, relations: ['temas', 'articulos'] }),
+    this.usuarioOposicionRepo.findOne({
+      where: { usuario: { id: usuarioId } as any, oposicion: { id: oposicionId } as any },
+      relations: ['convocatoriaActiva'],
+    }),
+  ]);
+  const porId = new Map(encontradas.map((p) => [p.id, p]));
+  const preguntas = ids
+    .map((id) => porId.get(id))
+    .filter((p): p is PreguntaTest => !!p)
+    .map((p): Pregunta => {
+      const { opciones, correcta } = opcionesParaConvocatoria(p, uo?.convocatoriaActiva?.numOpcionesTest);
+      return {
+        id: p.id,
+        enunciado: p.enunciado,
+        opciones,
+        correcta,
+        explicacion: p.explicacion ?? '',
+        articulo: p.articulos?.[0] ? `Art. ${p.articulos[0].numero}` : undefined,
+        articuloId: p.articulos?.[0]?.id ?? null,
+        temaId: p.temas?.[0]?.id ?? null,
+        fuente: 'repaso_inteligente',
+      } as any;
+    });
+  return { preguntas, ...resumen };
 }
 
 /* =========================================================

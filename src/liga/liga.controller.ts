@@ -81,10 +81,10 @@ export class LigaAdminController {
     return this.service.listarLigas();
   }
 
-  // body: { convocatoriaId }
+  // body: { convocatoriaId, iniciaEn?: 'AAAA-MM-DD' }
   @Post()
-  crear(@Body('convocatoriaId') convocatoriaId: string) {
-    return this.service.crearLiga(convocatoriaId);
+  crear(@Body('convocatoriaId') convocatoriaId: string, @Body('iniciaEn') iniciaEn?: string) {
+    return this.service.crearLiga(convocatoriaId, iniciaEn);
   }
 
   @Get(':id')
@@ -92,7 +92,7 @@ export class LigaAdminController {
     return this.service.detalleLiga(id);
   }
 
-  // body: { estado?, porcentajeAscenso?, bonusParticipacion?, horaAviso?, horaApertura?, horaUltimaLlamada?, horaCierre? }
+  // body: { estado?, porcentajeAscenso?, bonusParticipacion?, horaAviso?, horaApertura?, horaUltimaLlamada?, horaCierre?, iniciaEn?: 'AAAA-MM-DD' }
   @Patch(':id')
   actualizar(@Param('id') id: string, @Body() body: any) {
     return this.service.actualizarLiga(id, body);
@@ -139,6 +139,12 @@ export class LigaAdminController {
   @Post(':id/cerrar-mes')
   cerrarMes(@Param('id') id: string, @Body('mes') mes: string) {
     return this.service.forzarCierreMes(id, mes);
+  }
+
+  // Termina la temporada sin esperar al examen: copas, avisos y temporada siguiente
+  @Post(':id/terminar')
+  terminar(@Param('id') id: string) {
+    return this.service.terminarTemporada(id);
   }
 
   // Recalcula la copa que se muestra en el avatar de todos los usuarios con copas

@@ -9,7 +9,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In, Brackets, LessThanOrEqual, MoreThan, Not, IsNull } from 'typeorm';
+import { Repository, EntityManager, In, Brackets, LessThanOrEqual, MoreThan, Not, IsNull } from 'typeorm';
 import { Liga } from './liga.entity';
 import { DivisionLiga } from './division-liga.entity';
 import { MiembroLiga } from './miembro-liga.entity';
@@ -17,7 +17,7 @@ import { JornadaLiga, PreguntaJornada } from './jornada-liga.entity';
 import { ResultadoJornada } from './resultado-jornada.entity';
 import { CierreMesLiga } from './cierre-mes-liga.entity';
 import { CopaLiga } from './copa-liga.entity';
-import { Convocatoria } from '../convocatoria/convocatoria.entity';
+import { Convocatoria, EstadoConvocatoria } from '../convocatoria/convocatoria.entity';
 import { Tema } from '../tema/tema.entity';
 import { PreguntaTest } from '../test/pregunta-test.entity';
 import { PreguntaPsicotecnica } from '../psicotecnico/pregunta-psicotecnica.entity';
@@ -46,9 +46,15 @@ import {
   parsearFecha,
   diaSemanaDe,
   sumarDias,
+  textoFecha,
+  cierreTrasExamen,
+  inicioSiguienteTemporada,
+  sinJornadaPorExamen,
 } from './liga-fechas.util';
 
 const URL_LIGA = '/app/liga';
+const RELACIONES_LIGA = ['oposicion', 'convocatoria', 'convocatoria.oposicion'];
+const MOTIVO_EXAMEN = 'Semana del examen: descanso';
 
 const TEXTO_COPA: Record<number, string> = { 1: 'de oro', 2: 'de plata', 3: 'de bronce', 4: 'azul', 5: 'verde' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -56,6 +62,11 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 function nombreMesTexto(mes: string): string {
   const m = Number(mes?.split('-')[1]);
   return MESES[m - 1] ?? mes;
+}
+/** Fecha → "1 de abril" (hora de Madrid) */
+function textoDia(fecha: Date): string {
+  const p = partesMadrid(fecha);
+  return `${p.d} de ${MESES[p.m - 1]}`;
 }
 const REGEX_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -157,7 +168,7 @@ export class LigaService {
   async tick(ahora = new Date()): Promise<void> {
     const ligas = await this.ligaRepo.find({
       where: { estado: Not(EstadoLiga.CERRADA) },
-      relations: ['convocatoria', 'convocatoria.oposicion'],
+      relations: RELACIONES_LIGA,
     });
     for (const liga of ligas) {
       try {
@@ -169,26 +180,126 @@ export class LigaService {
   }
 
   async procesarLiga(liga: Liga, ahora = new Date()): Promise<void> {
+    // Si se borró su convocatoria, se busca otra antes de nada
+    if (!liga.convocatoria) await this.actualizarConvocatoria(liga);
+    const examen = await this.examenDeTemporada(liga);
     // Cerrar siempre lo que toque, aunque la liga esté pausada
     await this.cerrarJornadasVencidas(liga, ahora);
+    await this.cancelarPerdidas(liga, ahora);
+    await this.ajustarPorExamen(liga, examen, ahora);
     await this.cerrarMesesPendientes(liga, ahora);
     if (liga.estado !== EstadoLiga.ACTIVA) return;
     await this.sincronizarMiembros(liga);
-    await this.publicarSemana(liga, ahora);
+    await this.publicarSemana(liga, ahora, examen);
     await this.abrirJornadas(liga, ahora);
     await this.enviarUltimaLlamada(liga, ahora);
   }
 
-  /** Alta automática: todo usuario con esta convocatoria activa entra en Quinta. */
+  /* ---------- Temporadas ---------- */
+
+  /** Desde cuándo cuenta la temporada (las primeras no tienen fecha: desde que se crearon). */
+  private inicioDe(liga: Liga): Date {
+    return new Date(liga.iniciaEn ?? liga.creadoEn);
+  }
+
+  /**
+   * ⭐ Examen con el que termina la temporada: el primero de la oposición (sin contar borradores)
+   * que no sea anterior a su inicio. Un examen ya celebrado no cierra una temporada nueva.
+   */
+  async examenDeTemporada(
+    liga: Liga,
+  ): Promise<{ dia: { y: number; m: number; d: number }; convocatoriaId: string } | null> {
+    if (!liga.oposicion) return null;
+    const convs = await this.convocatoriaRepo.find({
+      where: { oposicion: { id: liga.oposicion.id }, estado: Not(EstadoConvocatoria.BORRADOR), fechaExamen: Not(IsNull()) },
+      select: { id: true, fechaExamen: true },
+    });
+    const inicio = textoFecha(partesMadrid(this.inicioDe(liga)));
+    return (
+      convs
+        .map((c) => ({ dia: partesMadrid(new Date(c.fechaExamen)), convocatoriaId: c.id }))
+        .filter((e) => textoFecha(e.dia) >= inicio)
+        .sort((a, b) => textoFecha(a.dia).localeCompare(textoFecha(b.dia)))[0] ?? null
+    );
+  }
+
+  /**
+   * ⭐ Convocatoria de la que salen el temario y la penalización: la del próximo examen y, si aún
+   * no hay fecha, la activa más reciente. Solo se cambia a una que ya tenga temas.
+   */
+  async actualizarConvocatoria(liga: Liga, examen?: { convocatoriaId: string } | null): Promise<void> {
+    if (!liga.oposicion) return;
+    const candidatas = await this.convocatoriaRepo.find({
+      where: { oposicion: { id: liga.oposicion.id }, estado: Not(EstadoConvocatoria.BORRADOR) },
+      relations: ['oposicion'],
+      order: { anyo: 'DESC', creadoEn: 'DESC' },
+    });
+    const peso = (c: Convocatoria) =>
+      c.id === examen?.convocatoriaId ? 0 : c.estado === EstadoConvocatoria.ACTIVA ? 1 : 2;
+    candidatas.sort((a, b) => peso(a) - peso(b));
+    for (const c of candidatas) {
+      if (c.id === liga.convocatoria?.id) return;
+      const temas = await this.temaRepo.count({ where: { convocatoria: { id: c.id }, activo: true } });
+      if (!temas) continue;
+      await this.ligaRepo.update(liga.id, { convocatoria: { id: c.id } as any });
+      liga.convocatoria = c;
+      return;
+    }
+  }
+
+  /**
+   * Semana del examen: las jornadas programadas se cancelan. Si el examen se aplaza a tiempo,
+   * vuelven a programarse.
+   */
+  private async ajustarPorExamen(
+    liga: Liga,
+    examen: { dia: { y: number; m: number; d: number } } | null,
+    ahora: Date,
+  ): Promise<void> {
+    const futuras = await this.jornadaRepo.find({
+      where: [
+        { liga: { id: liga.id }, estado: EstadoJornada.PROGRAMADA },
+        { liga: { id: liga.id }, estado: EstadoJornada.CANCELADA, motivoCancelacion: MOTIVO_EXAMEN, fechaApertura: MoreThan(ahora) },
+      ],
+      select: { id: true, estado: true, fechaApertura: true },
+    });
+    for (const j of futuras) {
+      const bloqueada = sinJornadaPorExamen(finDeSemanaDe(new Date(j.fechaApertura)).lunes, examen?.dia ?? null);
+      if (bloqueada && j.estado === EstadoJornada.PROGRAMADA) {
+        await this.jornadaRepo.update(
+          { id: j.id, estado: EstadoJornada.PROGRAMADA },
+          { estado: EstadoJornada.CANCELADA, motivoCancelacion: MOTIVO_EXAMEN },
+        );
+      } else if (!bloqueada && j.estado === EstadoJornada.CANCELADA) {
+        await this.jornadaRepo.update(
+          { id: j.id, estado: EstadoJornada.CANCELADA },
+          { estado: EstadoJornada.PROGRAMADA, motivoCancelacion: null, avisoLunesEnviado: false },
+        );
+      }
+    }
+  }
+
+  /** ¿Se ha anunciado ya alguna jornada de esta temporada? */
+  private async haEmpezado(ligaId: string): Promise<boolean> {
+    const n = await this.jornadaRepo.count({
+      where: [
+        { liga: { id: ligaId }, avisoLunesEnviado: true },
+        { liga: { id: ligaId }, estado: In([EstadoJornada.ABIERTA, EstadoJornada.CERRADA]) },
+      ],
+    });
+    return n > 0;
+  }
+
+  /** Alta automática: todo usuario con esta oposición activa entra en Quinta. */
   async sincronizarMiembros(liga: Liga): Promise<void> {
     await this.ligaRepo.query(
       `INSERT INTO miembros_liga ("ligaId", "usuarioId")
        SELECT $1, uo.usuario_id
        FROM usuario_oposiciones uo
        JOIN usuarios u ON u.id = uo.usuario_id AND u.activo = true
-       WHERE uo."convocatoriaActivaId" = $2 AND uo.activa = true
+       WHERE uo.oposicion_id = $2 AND uo.activa = true
        ON CONFLICT ("ligaId", "usuarioId") DO NOTHING`,
-      [liga.id, liga.convocatoria.id],
+      [liga.id, liga.oposicion?.id ?? null],
     );
   }
 
@@ -205,11 +316,22 @@ export class LigaService {
   }
 
   /** Lunes: crea la jornada del fin de semana de cada división y avisa. */
-  async publicarSemana(liga: Liga, ahora: Date): Promise<void> {
+  async publicarSemana(
+    liga: Liga,
+    ahora: Date,
+    examen: { dia: { y: number; m: number; d: number }; convocatoriaId: string } | null,
+  ): Promise<void> {
     const s = this.fechasSemana(liga, ahora);
     if (ahora < s.aviso || ahora >= s.apertura) return;
-    const fechaExamen = liga.convocatoria.fechaExamen ? new Date(liga.convocatoria.fechaExamen) : null;
-    if (fechaExamen && s.apertura > fechaExamen) return;
+    // Descanso: la primera jornada es la del primer fin de semana que abre con la temporada empezada
+    if (liga.iniciaEn && s.apertura < new Date(liga.iniciaEn)) return;
+    // Sin jornada la semana del examen, ni después
+    if (sinJornadaPorExamen(s.finde.lunes, examen?.dia ?? null)) return;
+    // El temario solo se revisa al crear la jornada, no a mitad de semana
+    const yaPublicada = await this.jornadaRepo.count({ where: { liga: { id: liga.id }, fechaApertura: s.apertura } });
+    if (!yaPublicada) await this.actualizarConvocatoria(liga, examen);
+    if (!liga.convocatoria) return;
+    const estrenaTemporada = !(await this.haEmpezado(liga.id));
 
     const divisiones = await this.divisionRepo.find({ where: { liga: { id: liga.id } }, order: { division: 'DESC' } });
     let temario: Temario | null = null;
@@ -263,7 +385,10 @@ export class LigaService {
         );
         if (marcado.affected) {
           await this.avisarDivision(liga, jornada.division, 'avisoLunes', {
-            titulo: `Próxima jornada de la Liga: ${jornada.descripcion}`,
+            titulo:
+              estrenaTemporada && liga.temporada > 1
+                ? `Empieza la temporada ${liga.temporada} de la Liga: ${jornada.descripcion}`
+                : `Próxima jornada de la Liga: ${jornada.descripcion}`,
             mensaje: `${NOMBRE_DIVISION[jornada.division]} división. Abre el viernes a las ${liga.horaApertura} y cierra el domingo a las ${liga.horaCierre}. ¡Prepárala esta semana!`,
           });
         }
@@ -324,9 +449,8 @@ export class LigaService {
     return { temas, bloques };
   }
 
-  /** Viernes: elige las preguntas de cada jornada (una sola vez) y la abre. */
-  async abrirJornadas(liga: Liga, ahora: Date): Promise<void> {
-    // Las que se quedaron sin abrir y ya pasaron, se cancelan
+  /** Las que se quedaron sin abrir y ya pasaron, se cancelan (también con la liga en pausa). */
+  private async cancelarPerdidas(liga: Liga, ahora: Date): Promise<void> {
     const perdidas = await this.jornadaRepo.find({
       where: { liga: { id: liga.id }, estado: EstadoJornada.PROGRAMADA, fechaCierre: LessThanOrEqual(ahora) },
     });
@@ -336,7 +460,10 @@ export class LigaService {
         { estado: EstadoJornada.CANCELADA, motivoCancelacion: 'No se abrió a tiempo' },
       );
     }
+  }
 
+  /** Viernes: elige las preguntas de cada jornada (una sola vez) y la abre. */
+  async abrirJornadas(liga: Liga, ahora: Date): Promise<void> {
     const pendientes = await this.jornadaRepo.find({
       where: {
         liga: { id: liga.id },
@@ -349,6 +476,7 @@ export class LigaService {
   }
 
   private async abrirJornada(liga: Liga, jornada: JornadaLiga): Promise<void> {
+    if (!liga.convocatoria) return; // en la próxima pasada ya tendrá otra
     const preguntas = await this.seleccionarPreguntas(jornada, liga.convocatoria);
     if (preguntas.length === 0) {
       await this.jornadaRepo.update(
@@ -603,7 +731,7 @@ export class LigaService {
   /** Corrección en servidor con la penalización de la convocatoria. */
   corregir(
     jornada: JornadaLiga,
-    convocatoria: Convocatoria,
+    convocatoria: Convocatoria | null,
     respuestas: (number | null)[] | undefined,
   ): Pick<ResultadoJornada, 'respuestas' | 'aciertos' | 'fallos' | 'blancos' | 'nota'> {
     const preguntas = jornada.preguntas ?? [];
@@ -617,8 +745,8 @@ export class LigaService {
       else if (r === p.correcta) aciertos++;
       else fallos++;
     });
-    const frac = parseFraccion(convocatoria.fraccionPenalizacion);
-    const fracBlanco = convocatoria.permiteBlancos === false ? parseFraccion(convocatoria.fraccionPenalizacionBlanco) : 0;
+    const frac = parseFraccion(convocatoria?.fraccionPenalizacion);
+    const fracBlanco = convocatoria?.permiteBlancos === false ? parseFraccion(convocatoria.fraccionPenalizacionBlanco) : 0;
     const total = preguntas.length;
     const nota = total > 0 ? redondear(((aciertos - fallos * frac - blancos * fracBlanco) / total) * 10, 3) : 0;
     return { respuestas: limpias, aciertos, fallos, blancos, nota };
@@ -647,13 +775,12 @@ export class LigaService {
       .where('m."ligaId" = :ligaId', { ligaId: liga.id })
       .andWhere('m.division = :division', { division })
       .andWhere(`m."${campo}" = true`)
-      // ⭐ Solo a cuentas activas que siguen en la convocatoria de esta liga (antes se avisaba también
-      // a quien había cambiado de convocatoria o había borrado la cuenta).
+      // ⭐ Solo a cuentas activas que siguen en la oposición de esta liga.
       .andWhere('u.activo = true')
       .andWhere(
         `EXISTS (SELECT 1 FROM usuario_oposiciones uo
                   WHERE uo.usuario_id = u.id AND uo.activa = true
-                    AND uo."convocatoriaActivaId" = (SELECT l."convocatoriaId" FROM ligas l WHERE l.id = m."ligaId"))`,
+                    AND uo.oposicion_id = (SELECT l."oposicionId" FROM ligas l WHERE l.id = m."ligaId"))`,
       )
       .getRawMany();
     let ids: string[] = miembros.map((m: any) => m.usuarioId);
@@ -680,19 +807,32 @@ export class LigaService {
      USUARIO
   ========================================================= */
 
-  private async ligaDelUsuario(usuarioId: string): Promise<{ liga: Liga | null; miembro: MiembroLiga | null; motivo?: string }> {
+  /**
+   * ⭐ La temporada en juego de la oposición del usuario (o la que está por empezar). Si está por
+   * empezar, `anterior` es la que acaba de terminar: es la que se enseña durante el descanso.
+   */
+  private async ligaDelUsuario(usuarioId: string): Promise<{
+    liga: Liga | null;
+    miembro: MiembroLiga | null;
+    descanso: boolean;
+    anterior: Liga | null;
+    motivo?: string;
+  }> {
+    const nada = { liga: null, miembro: null, descanso: false, anterior: null };
     const uo = await this.usuarioOposicionRepo.findOne({
       where: { usuario: { id: usuarioId } as any, activa: true },
-      relations: ['convocatoriaActiva'],
+      relations: ['oposicion'],
     });
-    const convId = uo?.convocatoriaActiva?.id;
-    if (!convId) return { liga: null, miembro: null, motivo: 'sin_convocatoria' };
+    const oposicionId = uo?.oposicion?.id;
+    if (!oposicionId) return { ...nada, motivo: 'sin_oposicion' };
 
-    const liga = await this.ligaRepo.findOne({
-      where: { convocatoria: { id: convId } },
-      relations: ['convocatoria', 'convocatoria.oposicion'],
+    const [liga, previa] = await this.ligaRepo.find({
+      where: { oposicion: { id: oposicionId } },
+      relations: RELACIONES_LIGA,
+      order: { temporada: 'DESC' },
+      take: 2,
     });
-    if (!liga) return { liga: null, miembro: null, motivo: 'sin_liga' };
+    if (!liga) return { ...nada, motivo: 'sin_liga' };
 
     let miembro = await this.miembroRepo.findOne({ where: { liga: { id: liga.id }, usuario: { id: usuarioId } } });
     if (!miembro && liga.estado !== EstadoLiga.CERRADA) {
@@ -704,7 +844,60 @@ export class LigaService {
         miembro = await this.miembroRepo.findOne({ where: { liga: { id: liga.id }, usuario: { id: usuarioId } } });
       }
     }
-    return { liga, miembro };
+    const descanso =
+      liga.estado !== EstadoLiga.CERRADA &&
+      !!liga.iniciaEn &&
+      new Date(liga.iniciaEn) > new Date() &&
+      !(await this.haEmpezado(liga.id));
+    return { liga, miembro, descanso, anterior: descanso ? (previa ?? null) : null };
+  }
+
+  /** Durante el descanso: cómo le fue al usuario en la temporada terminada y quién la ganó. */
+  private async resumenTemporada(liga: Liga, usuarioId: string) {
+    const filas = await this.filasGeneral(liga.id);
+    const yo = filas.find((f) => f.usuarioId === usuarioId) ?? null;
+    const campeones = filas.filter((f) => f.posicion === 1).slice(0, 3);
+    const usuarios = await this.usuariosPublicos(campeones.map((c) => c.usuarioId));
+    const miembro = await this.miembroRepo.findOne({ where: { liga: { id: liga.id }, usuario: { id: usuarioId } } });
+    const [mejor] = await this.ligaRepo.query(
+      `SELECT MAX(r.nota) AS nota FROM resultados_jornada r JOIN jornadas_liga j ON j.id = r."jornadaId"
+        WHERE j."ligaId" = $1 AND j.estado = 'cerrada' AND r."usuarioId" = $2 AND r."enviadoEn" IS NOT NULL`,
+      [liga.id, usuarioId],
+    );
+    // La división en la que jugó el último mes (al cerrarlo pudo ascender): es donde está en las tablas
+    const [ultimoCierre] = await this.ligaRepo.query(
+      `SELECT division FROM cierres_mes_liga WHERE "ligaId" = $1 AND "usuarioId" = $2 ORDER BY mes DESC LIMIT 1`,
+      [liga.id, usuarioId],
+    );
+    return {
+      temporada: liga.temporada,
+      ultimaDivisionJugada: ultimoCierre ? Number(ultimoCierre.division) : null,
+      participantes: filas.length,
+      division: miembro?.division ?? null,
+      nombreDivision: miembro ? NOMBRE_DIVISION[miembro.division] : null,
+      yo: yo
+        ? {
+            posicion: yo.posicion,
+            puntos: yo.puntos,
+            jornadas: yo.jornadasJugadas,
+            mejorNota: mejor?.nota != null ? Number(mejor.nota) : null,
+          }
+        : null,
+      campeones: campeones.map((c) => ({ usuario: usuarios.get(c.usuarioId) ?? { id: c.usuarioId }, puntos: c.puntos })),
+    };
+  }
+
+  /** Semana del examen (sin jornada) o examen ya hecho, a la espera de cerrar la temporada. */
+  private async faseExamen(liga: Liga, ahora: Date) {
+    if (liga.estado === EstadoLiga.CERRADA) return null;
+    const examen = await this.examenDeTemporada(liga);
+    if (!examen || !sinJornadaPorExamen(finDeSemanaDe(ahora).lunes, examen.dia)) return null;
+    const cierre = cierreTrasExamen(examen.dia);
+    return {
+      fecha: textoFecha(examen.dia),
+      pasado: textoFecha(partesMadrid(ahora)) > textoFecha(examen.dia),
+      cierraEn: cierre,
+    };
   }
 
   private jornadaPublica(j: JornadaLiga) {
@@ -742,7 +935,7 @@ export class LigaService {
 
   /** Resumen para la pantalla de la liga (alta automática si hace falta). */
   async miLiga(usuarioId: string) {
-    const { liga, miembro, motivo } = await this.ligaDelUsuario(usuarioId);
+    const { liga, miembro, motivo, descanso, anterior } = await this.ligaDelUsuario(usuarioId);
     if (!liga || !miembro) return { liga: null, motivo: motivo ?? 'sin_liga' };
 
     const ahora = new Date();
@@ -776,7 +969,11 @@ export class LigaService {
         horaCierre: liga.horaCierre,
         porcentajeAscenso: liga.porcentajeAscenso,
       },
-      convocatoria: { id: liga.convocatoria.id, anyo: liga.convocatoria.anyo },
+      convocatoria: { id: liga.convocatoria?.id ?? null, anyo: liga.convocatoria?.anyo ?? null },
+      temporada: liga.temporada,
+      // ⭐ Entre temporadas: cuándo empieza la siguiente y cómo terminó la anterior
+      descanso: descanso ? { iniciaEn: liga.iniciaEn, anterior: anterior ? await this.resumenTemporada(anterior, usuarioId) : null } : null,
+      examen: descanso ? null : await this.faseExamen(liga, ahora),
       division: miembro.division,
       nombreDivision: NOMBRE_DIVISION[miembro.division],
       avisos: { lunes: miembro.avisoLunes, viernes: miembro.avisoViernes, domingo: miembro.avisoDomingo },
@@ -1011,13 +1208,35 @@ export class LigaService {
      ADMIN (base; el módulo completo de admin es la fase C)
   ========================================================= */
 
-  async crearLiga(convocatoriaId: string) {
-    const convocatoria = await this.convocatoriaRepo.findOne({ where: { id: convocatoriaId } });
-    if (!convocatoria) throw new NotFoundException('Convocatoria no encontrada');
-    const existente = await this.ligaRepo.findOne({ where: { convocatoria: { id: convocatoriaId } } });
-    if (existente) return existente;
+  /** 'AAAA-MM-DD' → las 00:00 de ese día en Madrid. Vacío = sin fecha (empieza ya). */
+  private leerInicio(valor: unknown): Date | null {
+    if (valor == null || valor === '') return null;
+    const f = parsearFecha(String(valor));
+    if (!f || textoFecha(sumarDias(f.y, f.m, f.d, 0)) !== valor) throw new BadRequestException('Fecha de inicio no válida (AAAA-MM-DD)');
+    return fechaMadrid(f.y, f.m, f.d, '00:00');
+  }
 
-    const liga = await this.ligaRepo.save(this.ligaRepo.create({ convocatoria: { id: convocatoriaId } as any }));
+  /** Primera temporada de una oposición; las siguientes se crean solas al terminar cada una. */
+  async crearLiga(convocatoriaId: string, inicio?: string) {
+    const convocatoria = await this.convocatoriaRepo.findOne({ where: { id: convocatoriaId }, relations: ['oposicion'] });
+    if (!convocatoria) throw new NotFoundException('Convocatoria no encontrada');
+    const oposicion = convocatoria.oposicion;
+    if (!oposicion) throw new BadRequestException('Esa convocatoria no tiene oposición');
+    const iniciaEn = this.leerInicio(inicio);
+    const ultima = await this.ligaRepo.findOne({
+      where: { oposicion: { id: oposicion.id } },
+      relations: RELACIONES_LIGA,
+      order: { temporada: 'DESC' },
+    });
+    if (ultima && ultima.estado !== EstadoLiga.CERRADA) return ultima;
+    if (ultima) {
+      ultima.convocatoria = convocatoria;
+      return this.ligaRepo.manager.transaction((m) => this.crearTemporadaSiguiente(m, ultima, iniciaEn));
+    }
+
+    const liga = await this.ligaRepo.save(
+      this.ligaRepo.create({ oposicion: { id: oposicion.id } as any, convocatoria: { id: convocatoriaId } as any, iniciaEn }),
+    );
     await this.divisionRepo.save(
       DIVISIONES_POR_DEFECTO.map((d) =>
         this.divisionRepo.create({
@@ -1036,9 +1255,11 @@ export class LigaService {
 
   async listarLigas() {
     const ligas = await this.ligaRepo.find({
-      relations: ['convocatoria', 'convocatoria.oposicion'],
-      order: { creadoEn: 'DESC' },
+      relations: ['oposicion', 'convocatoria'],
+      order: { creadoEn: 'DESC', temporada: 'DESC' },
     });
+    const temporadas = new Map<string, any>();
+    for (const l of ligas) temporadas.set(l.id, await this.datosTemporada(l));
     const conteos = await this.miembroRepo
       .createQueryBuilder('m')
       .select('m."ligaId"', 'ligaId')
@@ -1047,13 +1268,17 @@ export class LigaService {
       .groupBy('m."ligaId"')
       .addGroupBy('m.division')
       .getRawMany();
+    // Por oposición y, dentro, la temporada más reciente primero
+    ligas.sort((a, b) => (a.oposicion?.nombre ?? '').localeCompare(b.oposicion?.nombre ?? '', 'es') || b.temporada - a.temporada);
     return ligas.map((l) => ({
       ...l,
+      ...temporadas.get(l.id),
+      oposicion: { id: l.oposicion?.id, nombre: l.oposicion?.nombre },
       convocatoria: {
         id: l.convocatoria?.id,
         anyo: l.convocatoria?.anyo,
         fechaExamen: l.convocatoria?.fechaExamen,
-        oposicion: { id: (l.convocatoria as any)?.oposicion?.id, nombre: (l.convocatoria as any)?.oposicion?.nombre },
+        oposicion: { id: l.oposicion?.id, nombre: l.oposicion?.nombre },
       },
       miembrosPorDivision: conteos
         .filter((c: any) => c.ligaId === l.id)
@@ -1061,11 +1286,22 @@ export class LigaService {
     }));
   }
 
+  /** Para el admin: con qué examen termina, cuándo se cerrará y si está en descanso. */
+  private async datosTemporada(liga: Liga) {
+    if (liga.estado === EstadoLiga.CERRADA) return { examen: null, cierraEn: null, haEmpezado: true };
+    const examen = await this.examenDeTemporada(liga);
+    return {
+      examen: examen ? textoFecha(examen.dia) : null,
+      cierraEn: examen ? cierreTrasExamen(examen.dia) : null,
+      haEmpezado: await this.haEmpezado(liga.id),
+    };
+  }
+
   async detalleLiga(id: string) {
-    const liga = await this.ligaRepo.findOne({ where: { id }, relations: ['convocatoria', 'convocatoria.oposicion'] });
+    const liga = await this.ligaRepo.findOne({ where: { id }, relations: RELACIONES_LIGA });
     if (!liga) throw new NotFoundException('Liga no encontrada');
     const divisiones = await this.divisionRepo.find({ where: { liga: { id } }, order: { division: 'ASC' } });
-    return { liga, divisiones };
+    return { liga, divisiones, temporada: await this.datosTemporada(liga) };
   }
 
   async actualizarLiga(id: string, body: any) {
@@ -1074,7 +1310,18 @@ export class LigaService {
     const cambios: Partial<Liga> = {};
     if (body?.estado !== undefined) {
       if (!Object.values(EstadoLiga).includes(body.estado)) throw new BadRequestException('Estado no válido');
-      cambios.estado = body.estado;
+      if (body.estado !== liga.estado) {
+        // Reabrir repartiría dos veces la copa; cerrar a mano la dejaría sin repartir
+        if (liga.estado === EstadoLiga.CERRADA) throw new BadRequestException('Una temporada terminada no se puede reabrir');
+        if (body.estado === EstadoLiga.CERRADA) throw new BadRequestException('Usa «Terminar la temporada»');
+        cambios.estado = body.estado;
+      }
+    }
+    if (body?.iniciaEn !== undefined) {
+      if (liga.estado === EstadoLiga.CERRADA || (await this.haEmpezado(id))) {
+        throw new BadRequestException('La temporada ya ha empezado: no se puede cambiar su fecha de inicio');
+      }
+      cambios.iniciaEn = this.leerInicio(body.iniciaEn);
     }
     if (body?.porcentajeAscenso !== undefined) {
       const v = Math.trunc(Number(body.porcentajeAscenso));
@@ -1149,8 +1396,10 @@ export class LigaService {
    * body: { division, viernes: 'AAAA-MM-DD', tipo, temaIds?, bloque?, numPreguntas?, segundosPorPregunta? }
    */
   async fijarJornada(ligaId: string, body: any) {
-    const liga = await this.ligaRepo.findOne({ where: { id: ligaId }, relations: ['convocatoria'] });
+    const liga = await this.ligaRepo.findOne({ where: { id: ligaId }, relations: RELACIONES_LIGA });
     if (!liga) throw new NotFoundException('Liga no encontrada');
+    if (liga.estado === EstadoLiga.CERRADA) throw new BadRequestException('Esta temporada ya ha terminado');
+    if (!liga.convocatoria) throw new BadRequestException('La liga no tiene ninguna convocatoria con temario');
     const division = Math.trunc(Number(body?.division));
     const div = await this.divisionRepo.findOne({ where: { liga: { id: ligaId }, division } });
     if (!div) throw new BadRequestException('División no válida');
@@ -1162,6 +1411,13 @@ export class LigaService {
     const sabado = sumarDias(viernes.y, viernes.m, viernes.d, 1);
     const apertura = fechaMadrid(viernes.y, viernes.m, viernes.d, liga.horaApertura);
     if (apertura <= new Date()) throw new BadRequestException('Solo se pueden fijar jornadas que aún no han abierto');
+    if (liga.iniciaEn && apertura < new Date(liga.iniciaEn)) {
+      throw new BadRequestException(`La temporada empieza el ${textoDia(new Date(liga.iniciaEn))}`);
+    }
+    const examen = await this.examenDeTemporada(liga);
+    if (sinJornadaPorExamen(finDeSemanaDe(apertura).lunes, examen?.dia ?? null)) {
+      throw new BadRequestException('Ese fin de semana no hay jornada por el examen');
+    }
 
     const temario = await this.temarioDe(liga.convocatoria.id);
     let temaIds: string[] = [];
@@ -1257,11 +1513,9 @@ export class LigaService {
 
   /** Para probar: ejecuta ya la tarea periódica de una liga. */
   async ejecutarAhora(ligaId: string) {
-    const liga = await this.ligaRepo.findOne({
-      where: { id: ligaId },
-      relations: ['convocatoria', 'convocatoria.oposicion'],
-    });
+    const liga = await this.ligaRepo.findOne({ where: { id: ligaId }, relations: RELACIONES_LIGA });
     if (!liga) throw new NotFoundException('Liga no encontrada');
+    if (liga.estado === EstadoLiga.CERRADA) throw new BadRequestException('Esta temporada ya ha terminado');
     await this.procesarLiga(liga, new Date());
     return this.listarJornadas(ligaId);
   }
@@ -1299,11 +1553,11 @@ export class LigaService {
   }
 
   /** Puntos de toda la liga, cada jornada multiplicada por el peso de su división. */
-  private async filasGeneral(ligaId: string): Promise<{ usuarioId: string; puntos: number; jornadasJugadas: number; posicion?: number }[]> {
+  private async filasGeneral(ligaId: string, manager = this.ligaRepo.manager): Promise<{ usuarioId: string; puntos: number; jornadasJugadas: number; posicion?: number }[]> {
     const casos = Object.entries(COEFICIENTE_DIVISION)
       .map(([d, c]) => `WHEN ${Number(d)} THEN ${Number(c)}`)
       .join(' ');
-    const filas = await this.ligaRepo.query(
+    const filas = await manager.query(
       `SELECT r."usuarioId" AS "usuarioId",
               COALESCE(SUM(r.puntos * (CASE r.division ${casos} ELSE 1 END)), 0) AS puntos,
               COUNT(*) AS jugadas
@@ -1333,11 +1587,15 @@ export class LigaService {
     return new Map(filas.map((u: any) => [u.id, u]));
   }
 
-  /** Cierra los meses terminados (todas sus jornadas cerradas) y, tras el examen, la temporada. */
-  async cerrarMesesPendientes(liga: Liga, ahora = new Date()): Promise<void> {
+  /**
+   * Cierra los meses terminados (todas sus jornadas cerradas) y, 48 h después del examen, la temporada.
+   * Con `terminarYa` (botón del admin) la cierra sin esperar.
+   */
+  async cerrarMesesPendientes(liga: Liga, ahora = new Date(), terminarYa = false): Promise<void> {
+    if (liga.estado === EstadoLiga.CERRADA) return;
     const mesActual = this.mesActual(ahora);
-    const fechaExamen = liga.convocatoria?.fechaExamen ? new Date(liga.convocatoria.fechaExamen) : null;
-    const examenPasado = !!fechaExamen && ahora > fechaExamen;
+    const examen = await this.examenDeTemporada(liga);
+    const examenPasado = terminarYa || (!!examen && ahora >= cierreTrasExamen(examen.dia));
 
     const meses: { mes: string }[] = await this.ligaRepo.query(
       `SELECT DISTINCT mes FROM jornadas_liga
@@ -1351,19 +1609,19 @@ export class LigaService {
         where: { liga: { id: liga.id }, mes, estado: In([EstadoJornada.PROGRAMADA, EstadoJornada.ABIERTA]) },
       });
       if (pendientes > 0) break;
-      await this.cerrarMes(liga, mes);
+      await this.cerrarMes(liga, mes, examenPasado);
     }
 
-    if (examenPasado && liga.estado !== EstadoLiga.CERRADA) {
+    if (examenPasado) {
       const pendientes = await this.jornadaRepo.count({
         where: { liga: { id: liga.id }, estado: In([EstadoJornada.PROGRAMADA, EstadoJornada.ABIERTA]) },
       });
-      if (pendientes === 0) await this.cerrarTemporada(liga);
+      if (pendientes === 0) await this.cerrarTemporada(liga, ahora, examen?.dia ?? null);
     }
   }
 
   /** Cierre de un mes: tabla final por división, ascensos (sin descensos) y copas. */
-  async cerrarMes(liga: Liga, mes: string): Promise<{ ascendidos: number; campeones: number } | null> {
+  async cerrarMes(liga: Liga, mes: string, finDeTemporada = false): Promise<{ ascendidos: number; campeones: number } | null> {
     const avisos: { usuarioId: string; titulo: string; mensaje: string; esCampeon?: boolean }[] = [];
     let totalAscendidos = 0;
     let totalCampeones = 0;
@@ -1416,7 +1674,9 @@ export class LigaService {
             avisos.push({
               usuarioId,
               titulo: `¡Has ascendido a ${NOMBRE_DIVISION[division - 1]}!`,
-              mensaje: `Terminaste ${nombreMesTexto(mes)} entre el ${liga.porcentajeAscenso} % mejor de ${NOMBRE_DIVISION[division]}. Desde la próxima jornada juegas en ${NOMBRE_DIVISION[division - 1]}.`,
+              mensaje: `Terminaste ${nombreMesTexto(mes)} entre el ${liga.porcentajeAscenso} % mejor de ${NOMBRE_DIVISION[division]}. ${
+                finDeTemporada ? 'Un buen final de temporada.' : `Desde la próxima jornada juegas en ${NOMBRE_DIVISION[division - 1]}.`
+              }`,
             });
           }
         }
@@ -1466,52 +1726,169 @@ export class LigaService {
     return { ascendidos: totalAscendidos, campeones: totalCampeones };
   }
 
-  /** Fin de temporada (tras el examen): copa al primero de la general y liga cerrada. */
-  async cerrarTemporada(liga: Liga): Promise<void> {
-    const marcado = await this.ligaRepo
-      .createQueryBuilder()
-      .update(Liga)
-      .set({ estado: EstadoLiga.CERRADA })
-      .where('id = :id AND estado <> :cerrada', { id: liga.id, cerrada: EstadoLiga.CERRADA })
-      .execute();
-    if (!marcado.affected) return;
+  /**
+   * ⭐ Fin de temporada: copa al primero de la general, liga cerrada y temporada siguiente creada,
+   * todo en la misma transacción. Después, a cada uno que jugó, su resultado y cuándo se vuelve.
+   */
+  async cerrarTemporada(
+    liga: Liga,
+    ahora = new Date(),
+    examen: { y: number; m: number; d: number } | null = null,
+  ): Promise<void> {
+    const cierre = await this.ligaRepo.manager.transaction(async (manager) => {
+      const marcado = await manager
+        .createQueryBuilder()
+        .update(Liga)
+        .set({ estado: EstadoLiga.CERRADA, cerradaEn: ahora })
+        .where('id = :id AND estado <> :cerrada', { id: liga.id, cerrada: EstadoLiga.CERRADA })
+        .execute();
+      if (!marcado.affected) return null;
+
+      const general = await this.filasGeneral(liga.id, manager);
+      const campeones = general.filter((f) => f.posicion === 1);
+      if (campeones.length) {
+        const miembros: { usuarioId: string; division: number }[] = await manager.query(
+          `SELECT "usuarioId", division FROM miembros_liga WHERE "ligaId" = $1 AND "usuarioId" = ANY($2)`,
+          [liga.id, campeones.map((c) => c.usuarioId)],
+        );
+        const divisionDe = new Map(miembros.map((m) => [m.usuarioId, Number(m.division)]));
+        await manager
+          .createQueryBuilder()
+          .insert()
+          .into(CopaLiga)
+          .values(
+            campeones.map((c) => ({
+              usuario: { id: c.usuarioId } as any,
+              liga: { id: liga.id } as any,
+              mes: null,
+              division: divisionDe.get(c.usuarioId) ?? 1,
+              tipo: TipoCopa.TEMPORADA,
+            })) as any,
+          )
+          .execute();
+      }
+
+      // Si el examen aún no ha llegado (cierre a mano), el descanso se cuenta desde hoy
+      const hoy = partesMadrid(ahora);
+      const desde = examen && textoFecha(examen) <= textoFecha(hoy) ? examen : hoy;
+      const siguiente = liga.oposicion
+        ? await this.crearTemporadaSiguiente(manager, liga, inicioSiguienteTemporada(desde, ahora))
+        : null;
+      const nuevas: { usuarioId: string; division: number }[] = siguiente
+        ? await manager.query(`SELECT "usuarioId", division FROM miembros_liga WHERE "ligaId" = $1`, [siguiente.id])
+        : [];
+      return { general, siguiente, nuevas };
+    });
+    if (!cierre) return;
+    const estabaPausada = liga.estado === EstadoLiga.PAUSADA;
     liga.estado = EstadoLiga.CERRADA;
 
-    const general = await this.filasGeneral(liga.id);
-    const campeones = general.filter((f) => f.posicion === 1);
-    if (!campeones.length) return;
-    const miembros = await this.miembroRepo.find({
-      where: { liga: { id: liga.id }, usuario: { id: In(campeones.map((c) => c.usuarioId)) } },
-      relations: ['usuario'],
-    });
-    const divisionDe = new Map(miembros.map((m) => [(m.usuario as any).id, m.division]));
-    await this.copaRepo.insert(
-      campeones.map((c) => ({
-        usuario: { id: c.usuarioId } as any,
-        liga: { id: liga.id } as any,
-        mes: null,
-        division: divisionDe.get(c.usuarioId) ?? 1,
-        tipo: TipoCopa.TEMPORADA,
-      })) as any,
+    const { general, siguiente, nuevas } = cierre;
+    this.logger.log(`Liga ${liga.id}: temporada ${liga.temporada} terminada (${general.length} jugadores)`);
+    await this.refrescarCopasUsuarios(general.filter((f) => f.posicion === 1).map((f) => f.usuarioId));
+
+    const divisionNueva = new Map(nuevas.map((m) => [m.usuarioId, Number(m.division)]));
+    for (const f of general) {
+      const campeon = f.posicion === 1;
+      const division = divisionNueva.get(f.usuarioId);
+      if (!campeon && !division) continue; // ya no prepara esta oposición
+      const puntos = f.puntos.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+      const partes = [
+        `Has terminado ${f.posicion}.º de ${general.length} en la general, con ${puntos} puntos en ${f.jornadasJugadas} ${f.jornadasJugadas === 1 ? 'jornada' : 'jornadas'}.`,
+      ];
+      if (siguiente?.iniciaEn && division && !estabaPausada) {
+        partes.push(`La temporada ${siguiente.temporada} empieza el ${textoDia(new Date(siguiente.iniciaEn))} y saldrás en ${NOMBRE_DIVISION[division]}.`);
+      }
+      try {
+        await this.notificacionService.crearVarios([f.usuarioId], {
+          tipo: TipoNotificacion.LIGA,
+          titulo: campeon ? '¡Campeón de la temporada! 🏆' : `Fin de la temporada ${liga.temporada} de la Liga`,
+          mensaje: partes.join(' '),
+          prioridad: PrioridadNotificacion.ALTA,
+          urlAccion: URL_LIGA,
+        });
+      } catch (e: any) {
+        this.logger.warn(`Aviso de fin de temporada a ${f.usuarioId}: ${e?.message ?? e}`);
+      }
+    }
+  }
+
+  /**
+   * Crea la temporada siguiente con la misma configuración: el temario vuelve a empezar y cada
+   * jugador que sigue en la oposición sale una división por debajo (como mínimo, en Quinta).
+   */
+  private async crearTemporadaSiguiente(manager: EntityManager, anterior: Liga, iniciaEn: Date | null): Promise<Liga> {
+    const nueva = await manager.save(
+      manager.create(Liga, {
+        oposicion: { id: anterior.oposicion.id } as any,
+        convocatoria: anterior.convocatoria ? ({ id: anterior.convocatoria.id } as any) : null,
+        temporada: anterior.temporada + 1,
+        iniciaEn,
+        // En pausa sigue en pausa: la decide el admin
+        estado: anterior.estado === EstadoLiga.PAUSADA ? EstadoLiga.PAUSADA : EstadoLiga.ACTIVA,
+        porcentajeAscenso: anterior.porcentajeAscenso,
+        bonusParticipacion: anterior.bonusParticipacion,
+        horaAviso: anterior.horaAviso,
+        horaApertura: anterior.horaApertura,
+        horaUltimaLlamada: anterior.horaUltimaLlamada,
+        horaCierre: anterior.horaCierre,
+      }),
     );
-    await this.refrescarCopasUsuarios(campeones.map((c) => c.usuarioId));
-    await this.notificacionService.crearVarios(
-      campeones.map((c) => c.usuarioId),
-      {
-        tipo: TipoNotificacion.LIGA,
-        titulo: '¡Campeón de la temporada! 🏆',
-        mensaje: 'Has terminado primero en la clasificación general de la Liga Oplora de tu convocatoria.',
-        prioridad: PrioridadNotificacion.ALTA,
-        urlAccion: URL_LIGA,
-      },
+    await manager.query(
+      `INSERT INTO divisiones_liga ("ligaId", division, modo, "temasPorJornada", "numPreguntas", "segundosPorPregunta", "bloqueMensual")
+       SELECT $1, division, modo, "temasPorJornada", "numPreguntas", "segundosPorPregunta", "bloqueMensual"
+         FROM divisiones_liga WHERE "ligaId" = $2`,
+      [nueva.id, anterior.id],
     );
+    await manager.query(
+      `INSERT INTO miembros_liga ("ligaId", "usuarioId", division, "avisoLunes", "avisoViernes", "avisoDomingo")
+       SELECT $1, m."usuarioId", LEAST(5, m.division + 1), m."avisoLunes", m."avisoViernes", m."avisoDomingo"
+         FROM miembros_liga m
+         JOIN usuarios u ON u.id = m."usuarioId" AND u.activo = true
+        WHERE m."ligaId" = $2
+          AND EXISTS (SELECT 1 FROM usuario_oposiciones uo
+                       WHERE uo.usuario_id = m."usuarioId" AND uo.activa = true AND uo.oposicion_id = $3)
+       ON CONFLICT ("ligaId", "usuarioId") DO NOTHING`,
+      [nueva.id, anterior.id, anterior.oposicion.id],
+    );
+    return nueva;
+  }
+
+  /** Admin: termina la temporada sin esperar al examen (copas, avisos y temporada siguiente). */
+  async terminarTemporada(id: string) {
+    const liga = await this.ligaRepo.findOne({ where: { id }, relations: RELACIONES_LIGA });
+    if (!liga) throw new NotFoundException('Liga no encontrada');
+    if (liga.estado === EstadoLiga.CERRADA) throw new BadRequestException('Esta temporada ya ha terminado');
+    if (!(await this.haEmpezado(id))) throw new BadRequestException('Esta temporada aún no ha empezado');
+    const ahora = new Date();
+    await this.cerrarJornadasVencidas(liga, ahora);
+    const abiertas = await this.jornadaRepo.count({ where: { liga: { id }, estado: EstadoJornada.ABIERTA } });
+    if (abiertas) throw new BadRequestException('Hay una jornada abierta: espera a que cierre o ciérrala antes');
+    await this.jornadaRepo.update(
+      { liga: { id }, estado: EstadoJornada.PROGRAMADA },
+      { estado: EstadoJornada.CANCELADA, motivoCancelacion: 'Fin de la temporada' },
+    );
+    await this.cerrarMesesPendientes(liga, ahora, true);
+    return this.detalleLiga(id);
+  }
+
+  /** Durante el descanso, las clasificaciones son las de la temporada que acaba de terminar. */
+  private async ligaDeClasificaciones(usuarioId: string): Promise<{ liga: Liga | null; miembro: { division: number } | null }> {
+    const { liga, miembro, anterior } = await this.ligaDelUsuario(usuarioId);
+    if (!anterior) return { liga, miembro };
+    const enAnterior = await this.miembroRepo.findOne({ where: { liga: { id: anterior.id }, usuario: { id: usuarioId } } });
+    return { liga: anterior, miembro: enAnterior ?? miembro };
   }
 
   /** Clasificación mensual de una división (por defecto, la tuya y el mes en curso). */
   async clasificacionMensual(usuarioId: string, mesPedido?: string, divisionPedida?: number) {
-    const { liga, miembro } = await this.ligaDelUsuario(usuarioId);
+    const { liga, miembro } = await this.ligaDeClasificaciones(usuarioId);
     if (!liga || !miembro) throw new NotFoundException('No participas en ninguna liga');
-    const mes = mesPedido && /^\d{4}-\d{2}$/.test(mesPedido) ? mesPedido : this.mesActual();
+    const terminada = liga.estado === EstadoLiga.CERRADA;
+    const mes =
+      mesPedido && /^\d{4}-\d{2}$/.test(mesPedido)
+        ? mesPedido
+        : ((terminada && liga.ultimoMesCerrado) || this.mesActual());
     const division =
       divisionPedida && divisionPedida >= 1 && divisionPedida <= 5 ? Math.trunc(divisionPedida) : miembro.division;
 
@@ -1562,7 +1939,7 @@ export class LigaService {
 
   /** Clasificación general de la liga (todas las divisiones, con su peso). */
   async clasificacionGeneral(usuarioId: string) {
-    const { liga } = await this.ligaDelUsuario(usuarioId);
+    const { liga } = await this.ligaDeClasificaciones(usuarioId);
     if (!liga) throw new NotFoundException('No participas en ninguna liga');
     const filas = await this.filasGeneral(liga.id);
     const ids = filas.map((f) => f.usuarioId);
@@ -1576,6 +1953,7 @@ export class LigaService {
     return {
       coeficientes: COEFICIENTE_DIVISION,
       cerrada: liga.estado === EstadoLiga.CERRADA,
+      temporada: liga.temporada,
       filas: filas.map((f) => ({
         posicion: f.posicion,
         usuario: usuarios.get(f.usuarioId) ?? { id: f.usuarioId },
@@ -1622,7 +2000,7 @@ export class LigaService {
   async palmares(usuarioId: string) {
     const copas = await this.copaRepo.find({
       where: { usuario: { id: usuarioId } },
-      relations: ['liga', 'liga.convocatoria', 'liga.convocatoria.oposicion'],
+      relations: ['liga', 'liga.oposicion', 'liga.convocatoria'],
       order: { creadoEn: 'DESC' },
     });
     const mensuales = copas.filter((c) => c.tipo === TipoCopa.MENSUAL);
@@ -1644,8 +2022,9 @@ export class LigaService {
         color: c.tipo === TipoCopa.TEMPORADA ? 'temporada' : COLOR_COPA[c.division],
         convocatoria: {
           anyo: (c.liga as any)?.convocatoria?.anyo ?? null,
-          oposicion: (c.liga as any)?.convocatoria?.oposicion?.nombre ?? null,
+          oposicion: c.liga?.oposicion?.nombre ?? null,
         },
+        temporada: c.liga?.temporada ?? null,
         fecha: c.creadoEn,
       })),
     };
