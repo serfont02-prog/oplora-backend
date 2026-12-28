@@ -135,6 +135,19 @@ export class TestController {
      REPASO INTELIGENTE
   ========================================================= */
 
+  // Inicio: primeros pasos de quien empieza y días sin estudiar
+  @Get('inicio/:oposicionId')
+  @UseGuards(JwtAuthGuard)
+  datosInicio(@Param('oposicionId') oposicionId: string, @Request() req: any) {
+    return this.testService.getDatosInicio(req.user.id, oposicionId);
+  }
+
+  @Post('inicio/ocultar-pasos')
+  @UseGuards(JwtAuthGuard)
+  ocultarPasos(@Request() req: any) {
+    return this.testService.ocultarPrimerosPasos(req.user.id);
+  }
+
   // Cuántas preguntas tocan hoy y cuándo toca la próxima
   @Get('repaso-inteligente/:oposicionId')
   @UseGuards(JwtAuthGuard)

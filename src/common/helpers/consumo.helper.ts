@@ -61,7 +61,8 @@ export async function registrarDiaDeEstudio(manager: { query: (sql: string, para
        "rachaActual" = ${nueva},
        "rachaMaxima" = GREATEST(COALESCE("rachaMaxima", 0), ${nueva}),
        "ultimoDiaRacha" = $2::date,
-       "ultimaActividad" = $4
+       "ultimaActividad" = $4,
+       estado = 'activo'
      WHERE id = $1`,
     [usuarioId, hoy, ayer, new Date()],
   );

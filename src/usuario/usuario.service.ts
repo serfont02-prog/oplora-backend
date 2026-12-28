@@ -506,7 +506,7 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
     const PERSONALES = new Set([
       'notas_articulo', 'subrayados_articulo', 'subrayados_apunte', 'apuntes_usuario', 'progreso_lectura',
       'notificaciones', 'contactos_recientes', 'preferencias_widget', 'invitaciones', 'tickets_soporte',
-      'interes_temario_papel', 'sesiones_tema', 'sesiones_test', 'repasos_fc', 'usuario_convocatoria_historial',
+      'interes_temario_papel', 'sesiones_tema', 'sesiones_test', 'repasos_fc', 'usuario_convocatoria_historial', 'avisos_error',
     ]);
 
     await this.repo.manager.transaction(async (m) => {

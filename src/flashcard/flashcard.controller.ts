@@ -86,13 +86,13 @@ export class FlashcardController {
 }
 
   @Get('articulo/:articuloId')
-  findByArticulo(@Param('articuloId') articuloId: string, @Query('oposicionId') oposicionId: string, @Request() req: any) {
-    return this.service.findByArticulo(articuloId, oposicionId, req.user.id);
+  async findByArticulo(@Param('articuloId') articuloId: string, @Query('oposicionId') oposicionId: string, @Request() req: any) {
+    return this.service.conPlazos(req.user.id, await this.service.findByArticulo(articuloId, oposicionId, req.user.id));
   }
 
   @Get('tema/:temaId')
-  findByTema(@Param('temaId') temaId: string, @Request() req: any) {
-    return this.service.findByTema(temaId, req.user.id);
+  async findByTema(@Param('temaId') temaId: string, @Request() req: any) {
+    return this.service.conPlazos(req.user.id, await this.service.findByTema(temaId, req.user.id));
   }
 
   // ⭐ Quitado GET /flashcards/oposicion/:id: devolvía el banco entero con respuestas a
@@ -111,13 +111,14 @@ export class FlashcardController {
 
   // ⭐ Solo repasos que tocan hoy (opcionalmente de un tema). Las nuevas van por tema.
   @Get('pendientes/:oposicionId')
-getPendientes(
+async getPendientes(
   @Param('oposicionId') oposicionId: string,
   @Query('limite') limite: string,
   @Query('temaId') temaId: string,
   @Request() req: any
 ) {
-  return this.service.getPendientesRepaso(req.user.id, oposicionId, limite ? Number(limite) : 10, temaId || undefined);
+  const lista = await this.service.getPendientesRepaso(req.user.id, oposicionId, limite ? Number(limite) : 10, temaId || undefined);
+  return this.service.conPlazos(req.user.id, lista);
 }
 
   /** Resumen por tema de la convocatoria: total, vistas, dominadas, por repasar; y nuevas de hoy. */
@@ -128,8 +129,8 @@ getPendientes(
 
   /** Las N primeras tarjetas sin ver de un tema. */
   @Get('tema/:temaId/nuevas')
-  nuevasDeTema(@Param('temaId') temaId: string, @Query('limite') limite: string, @Request() req: any) {
-    return this.service.nuevasDeTema(req.user.id, temaId, limite ? Number(limite) : 10);
+  async nuevasDeTema(@Param('temaId') temaId: string, @Query('limite') limite: string, @Request() req: any) {
+    return this.service.conPlazos(req.user.id, await this.service.nuevasDeTema(req.user.id, temaId, limite ? Number(limite) : 10));
   }
 
   @Post('respuesta')

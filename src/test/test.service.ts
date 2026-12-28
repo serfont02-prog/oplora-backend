@@ -17,6 +17,8 @@ import { OposicionLey } from '../ley/oposicion-ley.entity';
 import { resetearConsumosSiEsNuevoDia, registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 import { ConfiguracionService } from '../config/configuracion.service';
 import { UsuarioOposicion } from '../usuario/usuario-oposicion.entity';
+import { sqlDeTema, sqlVisible } from '../flashcard/flashcard.service';
+import { citasDeArticulos } from '../common/helpers/cita.helper';
 import { calcularRepaso, ordenarRepaso, sinBlancosFinales, PreguntaEnRepaso, RespuestaHistorial } from './repaso.helper';
 
 /**
@@ -535,14 +537,31 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
       const j = Math.floor(Math.random() * (i + 1));
       [idsDisponibles[i], idsDisponibles[j]] = [idsDisponibles[j], idsDisponibles[i]];
     }
-    const idsSeleccionados = idsDisponibles.slice(0, numPreguntas);
+    // ⭐ Primero las que no ha visto nunca y, cuando se acaban, las que hace más tiempo que no ve
+    // (antes se repetían al azar aunque quedaran muchas sin ver). En los simulacros, los duelos y el
+    // primer reto siguen siendo al azar.
+    if (usuarioId && !sinLimite && modo !== 'simulacro' && modo !== 'primer_reto' && idsDisponibles.length > numPreguntas) {
+      const vista = new Map<string, number>();
+      for (const h of await this.historialDeRespuestas(usuarioId, oposicionId)) vista.set(h.preguntaId, h.fecha.getTime());
+      idsDisponibles.sort((a: string, b: string) => (vista.get(a) ?? 0) - (vista.get(b) ?? 0));
+    }
+    const idsSeleccionados: string[] = idsDisponibles.slice(0, numPreguntas);
+    // Se mezclan otra vez para que las nuevas no salgan siempre delante
+    for (let i = idsSeleccionados.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idsSeleccionados[i], idsSeleccionados[j]] = [idsSeleccionados[j], idsSeleccionados[i]];
+    }
 
-    const preguntas = idsSeleccionados.length
+    const encontradas = idsSeleccionados.length
       ? await this.preguntaRepo.find({
           where: { id: In(idsSeleccionados) },
           relations: ['temas', 'articulos'],
         })
       : [];
+
+    const porId = new Map(encontradas.map((p) => [p.id, p]));
+    const preguntas = idsSeleccionados.map((id) => porId.get(id)).filter((p): p is PreguntaTest => !!p);
+    const citas = await citasDeArticulos(this.preguntaRepo.manager, preguntas.map((p) => p.articulos?.[0]?.id));
 
     return preguntas.map((p) => {
       // El recorte de opciones (4→N) solo aplica a preguntas vinculadas a
@@ -556,7 +575,7 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
         opciones,
         correcta,
         explicacion: p.explicacion ?? '',
-        articulo: p.articulos?.[0] ? `Art. ${p.articulos[0].numero}` : undefined,
+        articulo: citas.get(p.articulos?.[0]?.id as string),
         articuloId: p.articulos?.[0]?.id ?? null,
         temaId: p.temas?.[0]?.id ?? null,
         fuente: 'banco',
@@ -1552,6 +1571,7 @@ async generarRepasoInteligente(usuarioId: string, oposicionId: string, numPregun
     }),
   ]);
   const porId = new Map(encontradas.map((p) => [p.id, p]));
+  const citas = await citasDeArticulos(this.preguntaRepo.manager, encontradas.map((p) => p.articulos?.[0]?.id));
   const preguntas = ids
     .map((id) => porId.get(id))
     .filter((p): p is PreguntaTest => !!p)
@@ -1563,13 +1583,76 @@ async generarRepasoInteligente(usuarioId: string, oposicionId: string, numPregun
         opciones,
         correcta,
         explicacion: p.explicacion ?? '',
-        articulo: p.articulos?.[0] ? `Art. ${p.articulos[0].numero}` : undefined,
+        articulo: citas.get(p.articulos?.[0]?.id as string),
         articuloId: p.articulos?.[0]?.id ?? null,
         temaId: p.temas?.[0]?.id ?? null,
         fuente: 'repaso_inteligente',
       } as any;
     });
   return { preguntas, ...resumen };
+}
+
+/* =========================================================
+   ⭐ INICIO (dic 2026): un solo Inicio para todos. Los primeros pasos se
+   calculan con lo que el usuario ha hecho; solo se guarda si los cierra.
+========================================================= */
+async getDatosInicio(usuarioId: string, oposicionId: string) {
+  if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+  const m = this.usuarioRepo.manager;
+  const [d] = await m.query(
+    `SELECT u."creadoEn" AS alta, u."ultimaActividad" AS actividad,
+            (SELECT MAX(s."ultimaVisita") FROM sesiones_tema s WHERE s."usuarioId" = u.id) AS "ultimoTema",
+            EXISTS (SELECT 1 FROM resultados_test r WHERE r."usuarioId" = u.id) AS test,
+            EXISTS (SELECT 1 FROM repasos_fc r WHERE r."usuarioId" = u.id AND r."ultimaVista" IS NOT NULL) AS flashcards,
+            EXISTS (SELECT 1 FROM preferencias_widget p WHERE p."usuarioId" = u.id AND p.ubicacion = 'primeros_pasos') AS oculto
+       FROM usuarios u WHERE u.id = $1`,
+    [usuarioId],
+  );
+  if (!d) throw new NotFoundException('Usuario no encontrado');
+
+  // Leer temas también es estudiar
+  const fechas = [d.actividad, d.ultimoTema].filter(Boolean).map((f: any) => new Date(f).getTime());
+  const dias = (a: string) => Math.round((Date.parse(diaMadrid()) - Date.parse(a)) / 86_400_000);
+  const diasSinEstudiar = fechas.length ? Math.max(0, dias(diaMadrid(Math.max(...fechas)))) : null;
+
+  return { primerosPasos: await this.primerosPasos(usuarioId, oposicionId, d, dias(diaMadrid(d.alta))), diasSinEstudiar };
+}
+
+private async primerosPasos(usuarioId: string, oposicionId: string, d: any, diasDesdeAlta: number) {
+  const hechos = { tema: !!d.ultimoTema, test: !!d.test, flashcards: !!d.flashcards };
+  const nada = !hechos.tema && !hechos.test && !hechos.flashcards;
+  // A quien ya lleva tiempo usando la app no se le enseñan
+  if (d.oculto || (hechos.tema && hechos.test && hechos.flashcards) || (!nada && diasDesdeAlta > 30)) return null;
+  const temaId = await temaGratisDe(this.usuarioRepo.manager, usuarioId, oposicionId); // el Tema 1, gratis para todos
+  if (!temaId) return null;
+  const [tema, { total: preguntas }, [{ n: tarjetas }]] = await Promise.all([
+    this.temaRepo.findOne({ where: { id: temaId } }),
+    this.contarPreguntasDisponibles(oposicionId, temaId, undefined, undefined, undefined, usuarioId),
+    this.usuarioRepo.manager.query(
+      `SELECT COUNT(*)::int AS n FROM flashcards f
+         JOIN temas t ON t.id = $1 JOIN convocatorias c ON c.id = t."convocatoriaId"
+        WHERE ${sqlDeTema('f', '$1')} AND ${sqlVisible('f', 'c."oposicionId"', 'c.id')}`,
+      [temaId],
+    ),
+  ]);
+  // Solo los pasos que se pueden hacer: puede que el tema aún no tenga preguntas o tarjetas
+  const pasos = [
+    { clave: 'tema', hecho: hechos.tema },
+    ...(preguntas > 0 || hechos.test ? [{ clave: 'test', hecho: hechos.test }] : []),
+    ...(tarjetas > 0 || hechos.flashcards ? [{ clave: 'flashcards', hecho: hechos.flashcards }] : []),
+  ];
+  if (!tema || pasos.every((p) => p.hecho)) return null;
+  return { temaId, temaNumero: tema.numero, pasos };
+}
+
+async ocultarPrimerosPasos(usuarioId: string) {
+  await this.usuarioRepo.manager.query(
+    `INSERT INTO preferencias_widget (ubicacion, variante, "usuarioId")
+     SELECT 'primeros_pasos', 'oculto', $1
+      WHERE NOT EXISTS (SELECT 1 FROM preferencias_widget WHERE "usuarioId" = $1 AND ubicacion = 'primeros_pasos')`,
+    [usuarioId],
+  );
+  return { ok: true };
 }
 
 /* =========================================================

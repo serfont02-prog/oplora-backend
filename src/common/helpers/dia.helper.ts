@@ -26,3 +26,8 @@ export function inicioDiaMadridDesplazado(dias: number, fecha: Date = new Date()
   const c = sumarDias(p.y, p.m, p.d, dias);
   return fechaMadrid(c.y, c.m, c.d, '00:00');
 }
+
+/** Días de calendario (en España) que van de `desde` a `hasta`. */
+export function diasEntreMadrid(desde: Date, hasta: Date): number {
+  return Math.round((Date.parse(diaMadrid(hasta)) - Date.parse(diaMadrid(desde))) / 86_400_000);
+}

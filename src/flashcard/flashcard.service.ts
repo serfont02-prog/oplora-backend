@@ -1,7 +1,8 @@
 import { CacheMemoria } from '../common/helpers/cache-memoria';
 import { accesoDeUsuario, errorSuscripcion, estaInscrito, exigirTemaPermitido, temaGratisDe, datosTema } from '../common/helpers/acceso.helper';
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
-import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid } from '../common/helpers/dia.helper';
+import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid, diasEntreMadrid } from '../common/helpers/dia.helper';
+import { plazosDe, siguienteRepaso, PlazosFC } from './calendario-fc.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
 import { partesMadrid, diaSemanaDe } from '../liga/liga-fechas.util';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -37,12 +38,12 @@ function sqlConvDe(op: string, usuario?: string): string {
   if (!usuario) return vigente;
   return `COALESCE((SELECT uo."convocatoriaActivaId" FROM usuario_oposiciones uo WHERE uo.usuario_id = ${usuario} AND uo.oposicion_id = ${op} LIMIT 1), ${vigente})`;
 }
-function sqlVisible(a: string, op: string, conv: string = sqlConvDe(op)): string {
+export function sqlVisible(a: string, op: string, conv: string = sqlConvDe(op)): string {
   return `(${a}.activa = true AND ${a}.estado = 'validada' AND ${a}."usuarioId" IS NULL AND ((${a}."temaId" IS NULL AND ${a}."oposicionId" = ${op}) OR (${a}."temaId" IS NOT NULL AND EXISTS (SELECT 1 FROM temas vt WHERE vt.id = ${a}."temaId" AND vt."convocatoriaId" = ${conv}))))`;
 }
 // Una flashcard es de un tema si lo tiene asignado. Las que no tienen tema (solo oposición y
 // artículo) cuentan en los temas que incluyen ese artículo. `tema`: expresión SQL.
-function sqlDeTema(a: string, tema: string): string {
+export function sqlDeTema(a: string, tema: string): string {
   return `(${a}."temaId" = ${tema} OR (${a}."temaId" IS NULL AND ${a}."articuloId" IS NOT NULL AND EXISTS (SELECT 1 FROM temas_normativa tn WHERE tn."temaId" = ${tema} AND tn."articuloId" = ${a}."articuloId")))`;
 }
 
@@ -596,7 +597,7 @@ export class FlashcardService {
         `WITH tfc AS (${this.sqlFlashcardsPorTema})
          SELECT tfc."temaId",
                 COUNT(*)::int AS total,
-                COUNT(r.id)::int AS vistas,
+                COUNT(r."ultimaVista")::int AS vistas,
                 (COUNT(*) FILTER (WHERE r.estado = 'dominada'))::int AS dominadas,
                 (COUNT(*) FILTER (WHERE r."proximoRepaso" <= $3))::int AS "porRepasar"
            FROM tfc
@@ -627,7 +628,7 @@ export class FlashcardService {
          JOIN temas t ON t.id = $1
          JOIN convocatorias c ON c.id = t."convocatoriaId"
         WHERE ${sqlDeTema('f', '$1')} AND ${sqlVisible('f', 'c."oposicionId"', 'c.id')}
-          AND NOT EXISTS (SELECT 1 FROM repasos_fc r WHERE r."flashcardId" = f.id AND r."usuarioId" = $2)
+          AND NOT EXISTS (SELECT 1 FROM repasos_fc r WHERE r."flashcardId" = f.id AND r."usuarioId" = $2 AND r."ultimaVista" IS NOT NULL)
         ORDER BY f."creadoEn" ASC, f.id ASC
         LIMIT $3`,
       [temaId, usuarioId, tope],
@@ -710,31 +711,19 @@ async registrarRespuesta(
     }
 
     repaso.tiempoMedioRespuesta = Math.round(((Number(repaso.tiempoMedioRespuesta) || 0) + tiempo) / 2);
+    // ⭐ También cuenta como nueva la que se programó sin haberla visto nunca
+    if (!repaso.primeraVez && !repaso.ultimaVista) repaso.primeraVez = ahora;
     repaso.ultimaVista = ahora;
-    if (!repaso.primeraVez && !estadoAnterior) repaso.primeraVez = ahora;
 
     if (!(adelantada && correcta)) {
-      const { nuevoIntervalo, nuevasRepeticiones, nuevoEF } = this.calcularSM2(
-        calificacion,
-        repaso.repeticiones,
-        repaso.intervalo,
-        repaso.factorFacilidad,
-      );
-
-      repaso.intervalo = nuevoIntervalo;
-      repaso.repeticiones = nuevasRepeticiones;
-      repaso.factorFacilidad = nuevoEF;
-
-      if (nuevoEF >= 2.3 && nuevasRepeticiones >= 2) {
-        repaso.estado = EstadoFC.DOMINADA;
-      } else if (nuevoEF >= 1.8 && nuevasRepeticiones >= 1) {
-        repaso.estado = EstadoFC.DUDOSA;
-      } else {
-        repaso.estado = EstadoFC.NO_DOMINADA;
-      }
+      const r = siguienteRepaso(calificacion, repaso);
+      repaso.intervalo = r.intervalo;
+      repaso.repeticiones = r.repeticiones;
+      repaso.factorFacilidad = r.factorFacilidad;
+      repaso.estado = r.estado;
 
       // 00:00 (hora de España) del día que toca
-      repaso.proximoRepaso = inicioDiaMadridDesplazado(nuevoIntervalo, ahora);
+      repaso.proximoRepaso = inicioDiaMadridDesplazado(r.intervalo, ahora);
     }
 
     const repasoGuardado = await manager.save(RepasoFC, repaso);
@@ -759,6 +748,7 @@ async registrarRespuesta(
       }
     }
 
+    (repasoGuardado as any).plazos = plazosDe(repasoGuardado, ahora, (d) => diasEntreMadrid(ahora, d));
     return repasoGuardado;
   };
 
@@ -823,44 +813,24 @@ private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manage
   };
 }
 
-  private calcularSM2(
-  calificacion: number, // 0-5
-  repeticiones: number,
-  intervalo: number,
-  factorFacilidad: number,
-): { nuevoIntervalo: number; nuevasRepeticiones: number; nuevoEF: number } {
-
-  let nuevoEF = factorFacilidad + (0.1 - (5 - calificacion) * (0.08 + (5 - calificacion) * 0.02));
-  nuevoEF = Math.max(1.3, nuevoEF);
-
-  if (calificacion < 3) {
-    return {
-      nuevoIntervalo: 1,
-      nuevasRepeticiones: 0,
-      nuevoEF,
-    };
+  /**
+   * ⭐ Añade a cada tarjeta `plazos`: a cuántos días la manda cada respuesta. Así los botones dicen
+   * el plazo real (antes «Bien» prometía «varios días» y «Fácil» «semanas», y volvían mañana).
+   */
+  async conPlazos<T extends { id: string }>(usuarioId: string, tarjetas: T[]): Promise<(T & { plazos: PlazosFC })[]> {
+    if (!tarjetas.length) return [];
+    const filas: any[] = await this.repasoRepo
+      .createQueryBuilder('r')
+      .select(['r."flashcardId" AS "fcId"', 'r.repeticiones AS repeticiones', 'r.intervalo AS intervalo'])
+      .addSelect('r."factorFacilidad"', 'factorFacilidad')
+      .addSelect('r."ultimaVista"', 'ultimaVista')
+      .addSelect('r."proximoRepaso"', 'proximoRepaso')
+      .where('r."usuarioId" = :usuarioId AND r."flashcardId" IN (:...ids)', { usuarioId, ids: tarjetas.map((t) => t.id) })
+      .getRawMany();
+    const porId = new Map(filas.map((f) => [f.fcId, f]));
+    const ahora = new Date();
+    return tarjetas.map((t) => ({ ...t, plazos: plazosDe(porId.get(t.id), ahora, (d) => diasEntreMadrid(ahora, d)) }));
   }
-
-  let nuevoIntervalo: number;
-  if (repeticiones === 0) {
-    nuevoIntervalo = 1;
-  } else if (repeticiones === 1) {
-    nuevoIntervalo = 6;
-  } else {
-    nuevoIntervalo = Math.round(intervalo * nuevoEF);
-  }
-
-  // ⭐ Sin tope, el intervalo crecía sin límite (factorFacilidad compuesto), llevando a repasos
-  // programados a años vista. Se limita a un máximo razonable de 365 días.
-  nuevoIntervalo = Math.min(nuevoIntervalo, 365);
-
-  return {
-    nuevoIntervalo,
-    nuevasRepeticiones: repeticiones + 1,
-    nuevoEF,
-  };
-}
-
 
   // ─── SUGERENCIA REPASO POR FALLOS EN TEST ────────────────
 
@@ -1081,6 +1051,7 @@ async getEstadisticasFCTema(
     .createQueryBuilder('r')
     .innerJoin('r.flashcard', 'fc')
     .where('r."usuarioId" = :usuarioId', { usuarioId })
+    .andWhere('r."ultimaVista" IS NOT NULL')
     .andWhere(sqlVisible('fc', ':opoId', sqlConvDe(':opoId', ':usuarioId')), { opoId: oposicionId })
     .andWhere(sqlDeTema('fc', ':temaId'), { temaId })
     .getMany();
@@ -1473,6 +1444,7 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
     .select('r.estado', 'estado')
     .addSelect('COUNT(*)', 'n')
     .where('r."usuarioId" = :usuarioId', { usuarioId })
+    .andWhere('r."ultimaVista" IS NOT NULL') // programada sin abrirla = sin ver
     .andWhere(`r."flashcardId" IN (${sub.getQuery()})`)
     .setParameters(sub.getParameters())
     .groupBy('r.estado')

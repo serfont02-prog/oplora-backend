@@ -30,6 +30,7 @@
   import { TemarioPapelModule } from './temario-papel/temario-papel.module';
   import { InicioDueloModule } from './duelo/inicio-duelo.module';
   import { PagoModule } from './pago/pago.module';
+  import { AvisoErrorModule } from './aviso-error/aviso-error.module';
 
 
 @Module({
@@ -93,6 +94,7 @@ InvitacionModule,
 TemarioPapelModule,
 InicioDueloModule,
 PagoModule,
+AvisoErrorModule,
   ],
   providers: [
     {

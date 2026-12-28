@@ -1183,6 +1183,7 @@ export class LigaService {
       resultado: this.resultadoPublico(resultado),
       preguntas: (jornada.preguntas ?? []).map((p, i) => ({
         id: p.id,
+        origen: p.origen, // los avisos de error solo valen para las de test
         enunciado: p.enunciado,
         opciones: p.opciones,
         imagenUrl: p.imagenUrl ?? null,
