@@ -27,13 +27,13 @@ export class LigaController {
   }
 
   @Post('jornadas/:id/progreso')
-  progreso(@Param('id') id: string, @Body('respuestas') respuestas: any, @Request() req: any) {
-    return this.service.guardarProgreso(req.user.id, id, respuestas);
+  progreso(@Param('id') id: string, @Body('respuestas') respuestas: any, @Body('cambios') cambios: any, @Request() req: any) {
+    return this.service.guardarProgreso(req.user.id, id, respuestas, cambios);
   }
 
   @Post('jornadas/:id/enviar')
-  enviar(@Param('id') id: string, @Body('respuestas') respuestas: any, @Request() req: any) {
-    return this.service.enviar(req.user.id, id, respuestas);
+  enviar(@Param('id') id: string, @Body('respuestas') respuestas: any, @Body('cambios') cambios: any, @Request() req: any) {
+    return this.service.enviar(req.user.id, id, respuestas, cambios);
   }
 
   @Get('jornadas/:id/clasificacion')

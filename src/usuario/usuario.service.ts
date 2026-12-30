@@ -1,3 +1,5 @@
+import { NotaArticulo } from '../normativa/nota-articulo.entity';
+import { sqlArticulosDeTemas } from '../test/test.service';
 import { DIAS_PRUEBA, estadoAcceso } from '../common/helpers/acceso.helper';
 import { estadoCambioOposicion, consumoCambioOposicion } from '../common/helpers/cambio-oposicion.helper';
 import { invalidarCacheUsuario } from '../auth/jwt.strategy';
@@ -24,6 +26,14 @@ import { ProgresoLectura } from '../apunte-oplora/progreso-lectura.entity'; // a
 import { ApunteUsuario } from '../apunte-usuario/apunte-usuario.entity';
 import { Tema } from '../tema/tema.entity';
 import { ResultadoTest } from '../test/resultado-test.entity';
+
+// Nombres para la exportación (antes salían las etiquetas internas)
+const TIPOS_TEST: Record<string, string> = {
+  rapido: 'Test general', tema: 'Test por temas', ley: 'Test por ley', bloque: 'Test por bloque', repaso: 'Repaso inteligente',
+  primer_reto: 'Primer reto', simulacro_oficial: 'Simulacro oficial', simulacro_generado: 'Simulacro OPLORA', simulacro: 'Simulacro',
+};
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ESTADOS_FC: Record<string, string> = { dominada: 'dominadas', dudosa: 'dudosas', no_dominada: 'falladas' };
 
 // ⭐ Reconoce JPG, PNG y WEBP por sus primeros bytes (la "firma" del archivo).
 function tipoImagenReal(b: Buffer): { mime: string; ext: string } | null {
@@ -174,7 +184,7 @@ export class UsuarioService {
       where: { oposicion: { id: oposicionId } },
       order: { anyo: 'DESC' },
     });
-    const convocatoriaActiva = convocatorias.find((c) => c.estado === 'activa') ?? convocatorias[0];
+    const convocatoriaActiva = convocatorias.find((c) => c.estado === 'activa') ?? convocatorias.find((c) => c.estado !== 'borrador') ?? convocatorias[0];
 
     if (convocatoriaActiva) {
       await this.usuarioOposicionRepo.update(
@@ -211,10 +221,24 @@ async exportarProgreso(usuarioId: string, oposicionId: string): Promise<string> 
     .createQueryBuilder('r')
     .select('r.estado', 'estado')
     .addSelect('COUNT(*)', 'total')
-    .where('r."usuarioId" = :u', { u: usuarioId })
+    .where('r."usuarioId" = :u AND r."ultimaVista" IS NOT NULL', { u: usuarioId })
     .groupBy('r.estado')
     .getRawMany()
     .catch(() => [] as any[]);
+
+  // Un test por temas lleva los temas en sus preguntas (la columna salía vacía)
+  const numeroTema = new Map(
+    (await this.usuarioRepo.manager.query(
+      `SELECT t.id, t.numero FROM temas t JOIN convocatorias c ON c.id = t."convocatoriaId" WHERE c."oposicionId" = $1`,
+      [oposicionId],
+    )).map((t: any) => [t.id, Number(t.numero)]),
+  );
+  const temasDe = (r: any): string => {
+    if (r.tema) return `Tema ${r.tema.numero ?? ''} ${r.tema.titulo ?? ''}`.trim();
+    const ns = [...new Set((Array.isArray(r.detallePreguntas) ? r.detallePreguntas : []).map((d: any) => numeroTema.get(d?.temaId)).filter(Boolean))] as number[];
+    if (!ns.length) return '';
+    return ns.length > 5 ? `${ns.length} temas` : `${ns.length === 1 ? 'Tema' : 'Temas'} ${ns.sort((a, b) => a - b).join(', ')}`;
+  };
 
   const celda = (v: any) => {
     const t = v == null ? '' : String(v);
@@ -235,16 +259,15 @@ async exportarProgreso(usuarioId: string, oposicionId: string): Promise<string> 
   lineas.push(fila('Preguntas respondidas', totalPreg));
   lineas.push(fila('Aciertos', totalOk));
   lineas.push(fila('% de acierto', totalPreg ? Math.round((totalOk / totalPreg) * 1000) / 10 : 0));
-  for (const r of repasos) lineas.push(fila(`Flashcards (${r.estado})`, Number(r.total)));
+  for (const r of repasos) lineas.push(fila(`Flashcards ${ESTADOS_FC[r.estado] ?? r.estado}`, Number(r.total)));
   lineas.push('');
   lineas.push(fila('Fecha', 'Tipo', 'Tema', 'Preguntas', 'Aciertos', '% acierto', 'Tiempo (s)'));
   for (const r of resultados) {
-    const tema = (r as any).tema;
     lineas.push(
       fila(
         fecha(r.creadoEn),
-        r.tipoTest ?? '',
-        tema ? `Tema ${tema.numero ?? ''} ${tema.titulo ?? ''}`.trim() : '',
+        TIPOS_TEST[r.tipoTest] ?? r.tipoTest ?? '',
+        temasDe(r),
         r.totalPreguntas,
         r.correctas,
         Math.round((r.porcentaje ?? 0) * 10) / 10,
@@ -595,6 +618,7 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
   id: string,
   objetivo: string,
 ) {
+  if (typeof objetivo !== 'string' || !objetivo.trim() || objetivo.length > 200) throw new BadRequestException('Objetivo no válido');
   await this.repo.update(id, { objetivo });
 
   return this.findById(id);
@@ -602,6 +626,7 @@ async marcarOnboardingEntrenamiento(usuarioId: string) {
 
   
   async actualizarCompromiso(id: string, compromiso: boolean) {
+  if (typeof compromiso !== 'boolean') throw new BadRequestException('Valor no válido');
   await this.repo.update(id, { compromiso });
   return this.findById(id);
 }
@@ -797,19 +822,24 @@ async getConvocatoriasDisponibles(usuarioId: string, oposicionId: string) {
 
   return {
     actual: uo?.convocatoriaActiva ?? null,
-    disponibles: todasLasConvocatorias.filter((c) => c.anyo >= anyoMinimo),
+    // ⭐ Sin los borradores (al copiar una convocatoria ya se podía elegir antes de tenerla lista)
+    disponibles: todasLasConvocatorias.filter((c) => c.anyo >= anyoMinimo && (c.estado !== 'borrador' || c.id === uo?.convocatoriaActiva?.id)),
   };
 }
 
   async cambiarConvocatoria(usuarioId: string, oposicionId: string, convocatoriaNuevaId: string): Promise<void> {
+  if (!ES_UUID.test(String(oposicionId ?? '')) || !ES_UUID.test(String(convocatoriaNuevaId ?? ''))) {
+    throw new BadRequestException('Convocatoria no válida');
+  }
   const uo = await this.usuarioOposicionRepo.findOne({
     where: { usuario: { id: usuarioId }, oposicion: { id: oposicionId } },
     relations: ['convocatoriaActiva'],
   });
   if (!uo) throw new NotFoundException('No estás vinculado a esta oposición');
 
-  const nueva = await this.convocatoriaRepo.findOne({ where: { id: convocatoriaNuevaId } });
-  if (!nueva) throw new NotFoundException('Convocatoria no encontrada');
+  // ⭐ De ESTA oposición: antes valía la de cualquier otra y se accedía a todo su contenido
+  const nueva = await this.convocatoriaRepo.findOne({ where: { id: convocatoriaNuevaId, oposicion: { id: oposicionId } as any } });
+  if (!nueva || nueva.estado === 'borrador') throw new NotFoundException('Convocatoria no encontrada');
 
   // Verificar límite: no puede ir a un año anterior al mínimo visitado
   const historial = await this.historialRepo.find({
@@ -818,6 +848,8 @@ async getConvocatoriasDisponibles(usuarioId: string, oposicionId: string) {
   });
   const anyosVisitados = historial.map((h) => h.convocatoria.anyo);
   const anyoMinimo = anyosVisitados.length > 0 ? Math.min(...anyosVisitados) : (uo.convocatoriaActiva?.anyo ?? 0);
+
+  if (uo.convocatoriaActiva?.id === nueva.id) return;
 
   if (nueva.anyo < anyoMinimo) {
     throw new BadRequestException('No puedes volver a una convocatoria anterior a la primera que visitaste');
@@ -862,7 +894,9 @@ private async migrarProgreso(usuarioId: string, oposicionId: string, origenId: s
     }
 
     for (const temaOrigen of temasOrigen) {
-      const temaDestino = temasDestino.find((t) => t.claveEstable === temaOrigen.claveEstable);
+      const temaDestino = temaOrigen.claveEstable
+        ? temasDestino.find((t) => t.claveEstable === temaOrigen.claveEstable)
+        : temasDestino.find((t) => t.numero === temaOrigen.numero);
       if (!temaDestino) continue; // el tema ya no existe en la nueva convocatoria
 
       // --- Flashcards: emparejar por texto de pregunta ---
@@ -918,7 +952,25 @@ private async migrarProgreso(usuarioId: string, oposicionId: string, origenId: s
         }
       }
 
-      // --- Notas personales del usuario: se reapuntan directamente al nuevo tema ---
+      // --- Notas del tema y su repaso programado: pasan al tema nuevo. ⭐ Antes se copiaban las de
+      // todos los usuarios al copiar la convocatoria: llegaban viejas y el repaso salía dos veces ---
+      const notas = await manager.find(NotaArticulo, {
+        where: { usuario: { id: usuarioId } as any, tema: { id: temaOrigen.id } as any },
+        order: { actualizadoEn: 'DESC' },
+      });
+      if (notas.length) {
+        const yaHay = await manager.findOne(NotaArticulo, {
+          where: { usuario: { id: usuarioId } as any, tema: { id: temaDestino.id } as any },
+          order: { actualizadoEn: 'DESC' },
+        });
+        if (!yaHay) {
+          await manager.update(NotaArticulo, notas[0].id, { tema: { id: temaDestino.id } as any });
+        } else if (new Date(notas[0].actualizadoEn) > new Date(yaHay.actualizadoEn)) {
+          await manager.update(NotaArticulo, yaHay.id, { contenido: notas[0].contenido, fechaRepaso: notas[0].fechaRepaso });
+        }
+      }
+
+      // --- Apuntes subidos por el usuario: se reapuntan directamente al nuevo tema ---
       await manager.update(
         ApunteUsuario,
         { usuario: { id: usuarioId } as any, tema: { id: temaOrigen.id } as any },
@@ -988,8 +1040,12 @@ async resetearProgreso(
     lectura?: boolean;
     historialTests?: boolean;
     notas?: boolean;
+    subrayados?: boolean;
+    psicotecnicos?: boolean;
   },
 ): Promise<void> {
+  if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+  conservar = conservar && typeof conservar === 'object' ? conservar : {};
   const uo = await this.usuarioOposicionRepo.findOne({
     where: { usuario: { id: usuarioId } as any, oposicion: { id: oposicionId } as any },
     relations: ['convocatoriaActiva'],
@@ -1013,6 +1069,32 @@ async resetearProgreso(
       // ⭐ También se borra el último día de racha: si no, al estudiar ese mismo día seguía en 0
       await manager.update(Usuario, usuarioId, { rachaActual: 0, ultimoDiaRacha: null as any });
       // rachaMaxima se mantiene como récord histórico, no se resetea nunca
+    }
+
+    // ⭐ Solo lo de ESTA oposición: lo de otra que tenga dormida se conserva. Una ley puede estar en
+    // las dos; lo que cuelga de un artículo se queda si también entra en la otra.
+    const temasDe = (cond: string) => `SELECT t.id FROM temas t JOIN convocatorias c ON c.id = t."convocatoriaId" WHERE c."oposicionId" ${cond}`;
+    const OTRAS = `IN (SELECT oposicion_id FROM usuario_oposiciones WHERE usuario_id = $1 AND oposicion_id <> $2)`;
+    const articulosDeOtras = sqlArticulosDeTemas(temasDe(OTRAS));
+    if (conservar.subrayados === false) {
+      await manager.query(`DELETE FROM subrayados_articulo WHERE "usuarioId" = $1 AND "articuloId" NOT IN (${articulosDeOtras})`, [usuarioId, oposicionId]);
+      await manager.query(
+        `DELETE FROM subrayados_apunte WHERE "usuarioId" = $1 AND "apunteId" IN (
+           SELECT a.id FROM apuntes_oplora a WHERE a."oposicionId" = $2 OR a."temaId" IN (${temasDe('= $2')}))`,
+        [usuarioId, oposicionId],
+      );
+    }
+    if (!conservar.notas) {
+      await manager.query(`DELETE FROM notas_articulo WHERE "usuarioId" = $1 AND "temaId" IN (${temasDe('= $2')})`, [usuarioId, oposicionId]);
+      await manager.query(`DELETE FROM notas_articulo WHERE "usuarioId" = $1 AND "articuloId" IS NOT NULL AND "articuloId" NOT IN (${articulosDeOtras})`, [usuarioId, oposicionId]);
+    }
+    // Los duelos y las jornadas de la Liga no se borran, pero dejan de contar para el repaso inteligente
+    if (!conservar.historialTests) await manager.update(UsuarioOposicion, uo.id, { historialDesde: new Date() });
+    if (conservar.psicotecnicos === false) {
+      await manager.query(
+        `DELETE FROM resultados_psicotecnicos WHERE "usuarioId" = $1 AND ("oposicionId" = $2 OR "oposicionId" IS NULL)`,
+        [usuarioId, oposicionId],
+      );
     }
 
     const temas = await manager.find(Tema, { where: { convocatoria: { id: convocatoriaId } as any } });

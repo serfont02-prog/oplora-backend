@@ -1,5 +1,5 @@
 import { CacheMemoria } from '../common/helpers/cache-memoria';
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { borrarTemas } from '../common/helpers/borrado.helper';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, Brackets } from 'typeorm';
@@ -29,8 +29,14 @@ import { registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 
 
 
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Tiempo empleado en un simulacro (lo mide la app): nunca negativo ni más de un día
+const segundosValidos = (s: unknown) => Math.min(86_400, Math.max(0, Math.trunc(Number(s)) || 0));
+
 @Injectable()
 export class TemaService {
+  private readonly logger = new Logger('TemaService');
   private supabase = createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_KEY!,
@@ -635,13 +641,18 @@ async corregirSimulacroGenerado(
   preguntaIds: string[],
   respuestas: { preguntaId: string; opcionElegida: number | null }[],
   sesionId?: string,
+  tiempoSegundos?: number,
 ) {
+  if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+  // ⭐ Todo en una transacción: si falla algo al corregir, la sesión no se gasta y se puede reintentar
+  return this.resultadoTestRepo.manager.transaction(async (manager) => {
   // ⭐ Se corrige contra la sesión registrada al generar el simulacro: solo cuentan
   // las preguntas servidas, y con el índice correcto en el orden de opciones que vio
   // el usuario. Antes se comparaba con el orden original de la pregunta, así que con
   // 3 opciones barajadas (Policía Nacional) los aciertos salían casi al azar.
-  const sesion = await this.testService.consumirSesion(usuarioId, 'simulacro_generado', sesionId, preguntaIds);
+  const sesion = await this.testService.consumirSesion(usuarioId, 'simulacro_generado', sesionId, preguntaIds, manager);
   const correctaPorId = new Map(sesion.preguntas.map((p) => [p.id, p.correcta]));
+  const opcionesPorId = new Map(sesion.preguntas.map((p) => [p.id, p.opciones])); // para revisarlo más adelante
   const listaRespuestas = Array.isArray(respuestas) ? respuestas : [];
 
   const uo = await this.usuarioOposicionRepo.findOne({
@@ -674,7 +685,7 @@ async corregirSimulacroGenerado(
     // el repaso inteligente y el progreso del tema no lo cuenten todo como fallos.
     if (!respuesta || typeof respuesta.opcionElegida !== 'number') {
       blancos++;
-      detalle.push({ preguntaId: pregunta.id, estado: 'blanco', enBlanco: true, correcta: false, indiceCorrecta });
+      detalle.push({ preguntaId: pregunta.id, estado: 'blanco', enBlanco: true, correcta: false, indiceCorrecta, opciones: opcionesPorId.get(pregunta.id) });
       continue;
     }
 
@@ -691,23 +702,25 @@ async corregirSimulacroGenerado(
       correcta: esCorrecta,
       indiceSeleccionada: respuesta.opcionElegida,
       indiceCorrecta,
+      opciones: opcionesPorId.get(pregunta.id),
     });
   }
 
   const puntosBrutos = correctas - incorrectas * fraccion - blancos * fraccionBlanco;
-  const notaSobreDiez = preguntas.length > 0 ? (puntosBrutos / preguntas.length) * 10 : 0;
+  const notaSobreDiez = preguntas.length > 0 ? Math.max(0, (puntosBrutos / preguntas.length) * 10) : 0; // nunca por debajo de 0
   const notaMinima = convocatoria?.notaMinimaAprobado ?? 5;
   const aprobarias = notaSobreDiez >= notaMinima;
 
   // ⭐ Auditoría M4: un simulacro contestado cuenta para la racha (antes no contaba)
-  if (correctas + incorrectas > 0) await registrarDiaDeEstudio(this.resultadoTestRepo.manager, usuarioId);
-  await this.resultadoTestRepo.save(this.resultadoTestRepo.create({
+  if (correctas + incorrectas > 0) await registrarDiaDeEstudio(manager, usuarioId);
+  await manager.save(ResultadoTest, manager.create(ResultadoTest, {
     usuario: { id: usuarioId } as any,
     oposicion: { id: oposicionId } as any,
     totalPreguntas: preguntas.length,
     correctas,
     porcentaje: preguntas.length > 0 ? Math.round((correctas / preguntas.length) * 100) : 0,
     tipoTest: 'simulacro_generado',
+    tiempoSegundos: segundosValidos(tiempoSegundos),
     detallePreguntas: detalle,
   } as any));
 
@@ -722,6 +735,7 @@ async corregirSimulacroGenerado(
     // ⭐ Para revisar el examen al terminar (índices en el orden en que se sirvieron).
     revision: detalle.map((d) => ({ ...d, explicacion: preguntas.find((p) => p.id === d.preguntaId)?.explicacion ?? null })),
   };
+  });
 }
 
 async generarSimulacroOplora(usuarioId: string, oposicionId: string, ejercicioNumero: number, rol?: string) {
@@ -774,7 +788,7 @@ async generarSimulacroOplora(usuarioId: string, oposicionId: string, ejercicioNu
   };
 }
 
-async corregirSimulacro(usuarioId: string, examenId: string, respuestas: { preguntaId: string; opcionElegida: number | null }[], rol?: string) {
+async corregirSimulacro(usuarioId: string, examenId: string, respuestas: { preguntaId: string; opcionElegida: number | null }[], rol?: string, tiempoSegundos?: number) {
   // ⭐ Misma comprobación de plan que al pedir las preguntas.
   await this.exigirSimulacros(usuarioId, rol);
   // ⭐ Se carga también la oposición de la convocatoria: antes no venía y el resultado
@@ -811,7 +825,7 @@ async corregirSimulacro(usuarioId: string, examenId: string, respuestas: { pregu
     // llevaba `estado` y el repaso inteligente y el progreso lo contaban todo como fallos.
     if (!respuesta || typeof respuesta.opcionElegida !== 'number') {
       blancos++;
-      detalle.push({ preguntaId: pregunta.id, estado: 'blanco', enBlanco: true, correcta: false, indiceCorrecta: pregunta.correcta });
+      detalle.push({ preguntaId: pregunta.id, estado: 'blanco', enBlanco: true, correcta: false, indiceCorrecta: pregunta.correcta, opciones: pregunta.opciones });
       continue;
     }
 
@@ -828,26 +842,41 @@ async corregirSimulacro(usuarioId: string, examenId: string, respuestas: { pregu
       correcta: esCorrecta,
       indiceSeleccionada: respuesta.opcionElegida,
       indiceCorrecta: pregunta.correcta,
+      opciones: pregunta.opciones,
     });
   }
 
   const puntosBrutos = correctas - incorrectas * fraccion - blancos * fraccionBlanco;
-  const notaSobreDiez = preguntas.length > 0 ? (puntosBrutos / preguntas.length) * 10 : 0;
+  const notaSobreDiez = preguntas.length > 0 ? Math.max(0, (puntosBrutos / preguntas.length) * 10) : 0; // nunca por debajo de 0
   const notaMinima = examen.convocatoria.notaMinimaAprobado ?? 5;
   const aprobarias = notaSobreDiez >= notaMinima;
 
   // ⭐ Auditoría M4: un simulacro contestado cuenta para la racha (antes no contaba)
   if (correctas + incorrectas > 0) await registrarDiaDeEstudio(this.resultadoTestRepo.manager, usuarioId);
   // Guardar resultado histórico
-  await this.resultadoTestRepo.save(this.resultadoTestRepo.create({
+  // ⭐ No tiene sesión: el mismo examen entregado otra vez en menos de un minuto es un doble toque o
+  // un reintento (antes se guardaba repetido)
+  const guardado = await this.resultadoTestRepo.manager.transaction(async (m) => {
+  await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`oficial:${usuarioId}:${examenId}`]);
+  const [repetido] = await m.query(
+    `SELECT 1 FROM resultados_test WHERE "usuarioId" = $1 AND "tipoTest" = 'simulacro_oficial'
+        AND "creadoEn" > now() - interval '60 seconds' AND "detallePreguntas"->0->>'preguntaId' = $2 LIMIT 1`,
+    [usuarioId, detalle[0]?.preguntaId ?? null],
+  );
+  if (repetido) return false;
+  await m.save(ResultadoTest, m.create(ResultadoTest, {
     usuario: { id: usuarioId } as any,
     oposicion: { id: (examen.convocatoria as any).oposicion?.id } as any,
     totalPreguntas: preguntas.length,
     correctas,
     porcentaje: preguntas.length > 0 ? Math.round((correctas / preguntas.length) * 100) : 0,
     tipoTest: 'simulacro_oficial',
+    tiempoSegundos: segundosValidos(tiempoSegundos),
     detallePreguntas: detalle,
   } as any));
+  return true;
+  });
+  if (!guardado) this.logger.log(`Examen oficial ${examenId} repetido en menos de un minuto: no se guarda otra vez`);
 
   return {
     totalPreguntas: preguntas.length,

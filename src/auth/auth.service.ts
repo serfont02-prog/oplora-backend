@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsuarioService } from '../usuario/usuario.service';
 import { VerificacionEmailService } from '../usuario/verificacion-email.service';
+import { PasswordResetService } from '../usuario/password-reset.service';
 import * as bcrypt from 'bcrypt';
 import { VERSION_CONDICIONES } from '../common/legal';
 
@@ -15,6 +16,7 @@ export class AuthService {
     private readonly usuarioService: UsuarioService,
     private readonly jwtService: JwtService,
     private readonly verificacionEmail: VerificacionEmailService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   async registro(datos: {
@@ -75,6 +77,19 @@ export class AuthService {
     const usuario = await this.usuarioService.findById(id);
     if (!usuario) throw new UnauthorizedException();
     return this.sanitizar(usuario);
+  }
+
+  async cambiarPassword(id: string, actual: string, nueva: string): Promise<{ token: string }> {
+    await this.passwordReset.cambiarPassword(id, actual, nueva);
+    const usuario = await this.usuarioService.findById(id);
+    if (!usuario) throw new UnauthorizedException();
+    return { token: this.generarToken(usuario) };
+  }
+
+  async nickLibre(nick: string): Promise<{ libre: boolean }> {
+    const n = String(nick ?? '').toLowerCase().trim();
+    if (!/^[a-z0-9_]{3,10}$/.test(n)) return { libre: false };
+    return { libre: !(await this.usuarioService.findByNick(n)) };
   }
 
   private generarToken(usuario: any) {

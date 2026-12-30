@@ -28,7 +28,14 @@ export class InvitacionService {
    * enviar nada. No devuelve el email de nadie.
    */
   async estado(remitenteId: string, destino: string, oposicionId?: string) {
-    const d = (destino ?? '').trim().toLowerCase();
+    const real: any = await this.estadoReal(remitenteId, destino, oposicionId);
+    // ⭐ Con un email no se dice si tiene cuenta ni quién es (con un nick sí: el nick ya es público)
+    const esEmail = EMAIL_RE.test(String(destino ?? '').trim());
+    return esEmail && real.motivo !== 'tu_mismo' ? { puedeInvitar: true, tipo: 'app' } : real;
+  }
+
+  private async estadoReal(remitenteId: string, destino: string, oposicionId?: string) {
+    const d = String(destino ?? '').trim().toLowerCase();
     if (!d) return { puedeInvitar: false, motivo: 'vacio' };
     let usuario = await this.usuarioRepo.findOne({ where: { nick: d } });
     if (!usuario) usuario = await this.usuarioRepo.findOne({ where: { email: d } });
@@ -51,8 +58,11 @@ export class InvitacionService {
   }
 
   async enviar(remitenteId: string, datos: { destino: string; oposicionId?: string; motivo?: string; mensaje?: string }) {
-    const destino = (datos.destino ?? '').trim().toLowerCase();
-    const est: any = await this.estado(remitenteId, destino, datos.oposicionId);
+    const destino = String(datos.destino ?? '').trim().toLowerCase();
+    const est: any = await this.estadoReal(remitenteId, destino, datos.oposicionId);
+    const esEmail = EMAIL_RE.test(destino);
+    // Por email, a quien ya usa OPLORA se le escribe igual (y al que invita no se le dice que tiene cuenta)
+    if (esEmail && ['ya_tiene_cuenta', 'ya_esta'].includes(est.motivo)) { est.puedeInvitar = true; est.tipo = 'amigo'; }
     if (!est.puedeInvitar) {
       const textos: Record<string, string> = {
         vacio: 'Escribe un email.',
@@ -90,7 +100,7 @@ export class InvitacionService {
     const conv: any = mio?.convocatoriaActiva;
     const nombreRemitente = remitente.nick ? `@${remitente.nick}` : (remitente.nombre ?? 'Un opositor');
     const base = urlWeb();
-    const mensaje = (datos.mensaje ?? '').slice(0, 300).trim();
+    const mensaje = String(datos.mensaje ?? '').slice(0, 300).trim();
     const esReto = datos.motivo === 'reto';
 
     let asunto: string;
@@ -104,6 +114,12 @@ export class InvitacionService {
       cuerpo = `${esc(nombreRemitente)} está preparando ${oposicion ? `<strong>${esc(oposicion.nombre)}</strong>` : 'su oposición'} con OPLORA y quiere que ${esReto ? 'os midáis en un duelo de test' : 'prepares la oposición con él o ella'}. Crea tu cuenta gratis para empezar.`;
       boton = 'Crear mi cuenta';
       url = `${base}/app/registro${remitente.nick ? `?ref=${encodeURIComponent(remitente.nick)}` : ''}`;
+    } else if (est.tipo === 'amigo') {
+      asunto = esReto ? `${nombreRemitente} quiere retarte en OPLORA` : `${nombreRemitente} te busca en OPLORA`;
+      titulo = esReto ? 'Te quieren retar' : 'Estudiad juntos';
+      cuerpo = `${esc(nombreRemitente)} está preparando ${oposicion ? `<strong>${esc(oposicion.nombre)}</strong>` : 'su oposición'} con OPLORA y quiere medirse contigo. Ya tienes cuenta: entra en Retos y lánzale un duelo con su nick.`;
+      boton = 'Ir a Retos';
+      url = `${base}/app/retos`;
     } else if (est.tipo === 'oposicion') {
       asunto = `${nombreRemitente} te invita a preparar ${oposicion?.nombre ?? 'su oposición'}`;
       titulo = 'Una oposición nueva para ti';
@@ -143,7 +159,7 @@ export class InvitacionService {
       oposicion: datos.oposicionId ? ({ id: datos.oposicionId } as any) : null,
     }));
 
-    return { enviada: true, tipo: est.tipo };
+    return { enviada: true, tipo: esEmail ? 'app' : est.tipo };
   }
 
   async misInvitaciones(remitenteId: string) {
@@ -152,7 +168,6 @@ export class InvitacionService {
     return lista.map((i) => ({
       id: i.id,
       email: i.emailDestino.replace(/^(.).*(@.*)$/, '$1***$2'),
-      tipo: i.tipo,
       creadoEn: i.creadoEn,
     }));
   }

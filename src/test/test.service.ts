@@ -1,10 +1,10 @@
 import { CacheMemoria } from '../common/helpers/cache-memoria';
 import { MAX_PREGUNTAS_POR_TEST } from '../config/plan-limits';
-import { accesoDeUsuario, estadoAcceso, errorSuscripcion, temaGratisDe } from '../common/helpers/acceso.helper';
+import { accesoDeUsuario, estadoAcceso, errorSuscripcion, estaInscrito, temaGratisDe } from '../common/helpers/acceso.helper';
 import { InjectRepository } from '@nestjs/typeorm';
 import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid } from '../common/helpers/dia.helper';
 import { Repository, In, Brackets } from 'typeorm';
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { SesionTest } from './sesion-test.entity';
 import { ResultadoTest } from './resultado-test.entity';
 import { Usuario } from '../usuario/usuario.entity';
@@ -19,7 +19,11 @@ import { ConfiguracionService } from '../config/configuracion.service';
 import { UsuarioOposicion } from '../usuario/usuario-oposicion.entity';
 import { sqlDeTema, sqlVisible } from '../flashcard/flashcard.service';
 import { citasDeArticulos } from '../common/helpers/cita.helper';
+import { preguntasEnJuego } from '../duelo/duelo.helper';
 import { calcularRepaso, ordenarRepaso, sinBlancosFinales, PreguntaEnRepaso, RespuestaHistorial } from './repaso.helper';
+
+// Tiempo que un test servido se puede terminar: se puede dejar a medias y seguir otro día
+export const CADUCIDAD_SESION = 72 * 60 * 60 * 1000;
 
 /**
  * Recorta el pool de opciones de una pregunta al número de opciones que use la
@@ -118,6 +122,9 @@ function claveDuplicado(enunciado: string, opciones: any): string {
   const n = (v: any) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   return `${n(enunciado)}§${JSON.stringify((Array.isArray(opciones) ? opciones : []).map(n))}`;
 }
+
+/** 409 que la app reconoce: el test ya está guardado (p. ej. se perdió la respuesta al entregar). */
+export const yaEntregado = () => new ConflictException({ statusCode: 409, motivo: 'ya_entregado', message: 'Este test ya está entregado' });
 
 // ⭐ Topes de seguridad (ver generarTest y listarPreguntasBanco).
 const MAX_PREGUNTAS_TEST = 100;
@@ -348,6 +355,16 @@ export class TestService {
 
 
 
+  // ⭐ Un capítulo o un título suelto, también solo si está en el temario de esta oposición
+  if (!versionLeyId && (capituloId || tituloId)) {
+    query = query.andWhere(
+      `articulo.id IN (${sqlArticulosDeTemas(
+        `SELECT tm_ct.id FROM temas tm_ct JOIN convocatorias cv_ct ON cv_ct.id = tm_ct."convocatoriaId" WHERE cv_ct."oposicionId" = :oposicionIdCt`,
+      )})`,
+      { oposicionIdCt: oposicionId },
+    );
+  }
+
   /* =========================================================
        TEST GENERAL OPOSICION
     ========================================================= */
@@ -427,6 +444,20 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
      GENERAR TEST
   ========================================================= */
 
+  /** ⭐ Solo se sirve contenido de la oposición que prepara (antes, con acceso completo, valía cualquiera). */
+  private async exigirDeSuOposicion(usuarioId: string, oposicionId: string, temaIds: (string | undefined | null)[] = []) {
+    const m = this.usuarioRepo.manager;
+    if (!(await estaInscrito(m, usuarioId, oposicionId))) throw new ForbiddenException('No estás preparando esta oposición');
+    const ids = [...new Set(temaIds.filter((t): t is string => !!t))];
+    if (!ids.length) return;
+    if (ids.length > 500 || ids.some((t) => !ES_UUID.test(t))) throw new BadRequestException('Tema no válido');
+    const [f] = await m.query(
+      `SELECT COUNT(*)::int AS n FROM temas t JOIN convocatorias c ON c.id = t."convocatoriaId" WHERE t.id = ANY($1::uuid[]) AND c."oposicionId" = $2`,
+      [ids, oposicionId],
+    );
+    if (f.n !== ids.length) throw new ForbiddenException('Ese tema no es de tu oposición');
+  }
+
   async generarTest(
     oposicionId: string,
     numPreguntas = 10,
@@ -474,8 +505,11 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
     // ⭐ Sin acceso completo (acabada la prueba y sin pagar) solo se sirve el Tema 1 de la
     // oposición: un test general pasa a ser del Tema 1, y no hay simulacros ni tests por ley.
     // Se aplica también al crear duelos (sinLimite), que pasan por aquí con el retador.
+    if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+    if (temasIds != null) temasIds = (Array.isArray(temasIds) ? temasIds : [temasIds]).map(String);
     if (usuarioId) {
       const acceso = await accesoDeUsuario(this.usuarioRepo.manager, usuarioId);
+      if (acceso.motivo !== 'admin') await this.exigirDeSuOposicion(usuarioId, oposicionId, [temaId, ...(temasIds ?? [])]);
       if (!acceso.completo) {
         if (modo === 'simulacro' || versionLeyId || capituloId || tituloId) throw errorSuscripcion();
         const temaGratis = await temaGratisDe(this.usuarioRepo.manager, usuarioId, oposicionId);
@@ -530,7 +564,9 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
       .select('pregunta.id', 'id')
       .distinct(true)
       .getRawMany();
-    const idsDisponibles = filasId.map((f: any) => f.id);
+    // ⭐ Sin las que está jugando en la Liga o en un duelo: aquí van con su solución
+    const enJuego = usuarioId && !sinLimite ? await preguntasEnJuego(this.usuarioRepo.manager, usuarioId) : new Set<string>();
+    const idsDisponibles = filasId.map((f: any) => f.id).filter((id: string) => !enJuego.has(id));
 
     // Fisher-Yates
     for (let i = idsDisponibles.length - 1; i > 0; i--) {
@@ -601,6 +637,12 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
     usuarioId?: string,
     temasIds?: string[],
   ): Promise<{ total: number }> {
+    // ⭐ Sin acceso completo el test sale solo del Tema 1: se cuenta lo mismo que se va a servir
+    // (antes prometía las de todo el temario y luego salían menos)
+    if (usuarioId && !temaId && !temasIds?.length && !(await accesoDeUsuario(this.usuarioRepo.manager, usuarioId)).completo) {
+      temaId = (await temaGratisDe(this.usuarioRepo.manager, usuarioId, oposicionId)) ?? undefined;
+      if (!temaId) return { total: 0 };
+    }
     const { query } = await this.construirQueryPreguntas(
       oposicionId,
       temaId,
@@ -670,7 +712,8 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
         modo: modo ?? null,
         preguntas: preguntas
           .filter((p) => p?.id)
-          .map((p) => ({ id: p.id, correcta: p.correcta })),
+          // Con las opciones tal como se sirvieron, para poder revisar el test más adelante
+          .map((p) => ({ id: p.id, correcta: p.correcta, opciones: p.opciones })),
       }),
     );
     for (const p of preguntas) p.sesionId = sesion.id;
@@ -688,12 +731,16 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
     modo: string,
     sesionId?: string | null,
     preguntaIds?: string[],
+    // ⭐ Con la misma transacción que guarda el resultado: si algo falla, el simulacro no se pierde
+    manager = this.sesionRepo.manager,
   ): Promise<SesionTest> {
+    const sesiones = manager.getRepository(SesionTest);
+    if (sesionId && !ES_UUID.test(String(sesionId))) throw new BadRequestException('Sesión no válida');
     let sesion: SesionTest | null = null;
     if (sesionId) {
-      sesion = await this.sesionRepo.findOne({ where: { id: sesionId, usuario: { id: usuarioId } as any } });
+      sesion = await sesiones.findOne({ where: { id: sesionId, usuario: { id: usuarioId } as any } });
     } else {
-      const recientes = await this.sesionRepo.find({
+      const recientes = await sesiones.find({
         where: { usuario: { id: usuarioId } as any, modo, usada: false },
         order: { creadoEn: 'DESC' },
         take: 5,
@@ -704,17 +751,17 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
         null;
     }
     if (!sesion) throw new BadRequestException('No se encontró este test. Vuelve a generarlo.');
-    if (sesion.usada) throw new BadRequestException('Este test ya se ha corregido');
-    if (Date.now() - new Date(sesion.creadoEn).getTime() > 12 * 60 * 60 * 1000) {
+    if (sesion.usada) throw yaEntregado();
+    if (Date.now() - new Date(sesion.creadoEn).getTime() > CADUCIDAD_SESION) {
       throw new BadRequestException('El test ha caducado. Genera uno nuevo.');
     }
-    const marcado = await this.sesionRepo
+    const marcado = await sesiones
       .createQueryBuilder()
       .update(SesionTest)
       .set({ usada: true })
       .where('id = :id AND usada = false', { id: sesion.id })
       .execute();
-    if (!marcado.affected) throw new BadRequestException('Este test ya se ha corregido');
+    if (!marcado.affected) throw yaEntregado();
     return sesion;
   }
 
@@ -753,15 +800,15 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
      cada una, comparando con el índice correcto en el orden que vio. Antes se
      aceptaba cualquier lista de preguntaId (repetidas, sin tope): una sola
      petición podía dar miles de puntos. */
-  if (!datos.sesionId) {
+  if (!datos.sesionId || !ES_UUID.test(String(datos.sesionId))) {
     throw new BadRequestException('Falta la sesión del test. Vuelve a empezar el test.');
   }
   const sesion = await this.sesionRepo.findOne({
     where: { id: datos.sesionId, usuario: { id: datos.usuarioId } as any },
   });
   if (!sesion) throw new BadRequestException('Sesión de test no válida');
-  if (sesion.usada) throw new BadRequestException('Este test ya se ha guardado');
-  const CADUCIDAD_SESION_MS = 12 * 60 * 60 * 1000;
+  if (sesion.usada) throw yaEntregado();
+  const CADUCIDAD_SESION_MS = CADUCIDAD_SESION;
   if (Date.now() - new Date(sesion.creadoEn).getTime() > CADUCIDAD_SESION_MS) {
     throw new BadRequestException('El test ha caducado. Empieza uno nuevo.');
   }
@@ -771,7 +818,7 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
   datos.tipoTest = sesion.modo ?? 'rapido';
   datos.oposicionId = sesion.oposicionId ?? datos.oposicionId;
   if (!ES_UUID.test(String(datos.oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
-  datos.tiempoSegundos = Math.max(0, Math.trunc(Number(datos.tiempoSegundos)) || 0);
+  datos.tiempoSegundos = Math.min(30 * 86_400, Math.max(0, Math.trunc(Number(datos.tiempoSegundos)) || 0));
 
   // Primera respuesta enviada para cada pregunta de la sesión (las demás se ignoran)
   const respuestaPorId = new Map<string, any>();
@@ -792,19 +839,21 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
     const real = mapaPreguntas.get(sp.id);
     const indice = typeof d.indiceSeleccionada === 'number' ? d.indiceSeleccionada : null;
     const enBlanco = !!d.enBlanco || indice === null;
+    // ⭐ Solo los campos que hacen falta (antes se guardaba todo lo que mandara la app, sin tope)
     return {
-      ...d,
       preguntaId: sp.id,
-      enunciado: real?.enunciado ?? d.enunciado ?? '',
+      enunciado: real?.enunciado ?? String(d.enunciado ?? '').slice(0, 3000),
+      explicacion: real?.explicacion ?? (d.explicacion ? String(d.explicacion).slice(0, 5000) : undefined),
       indiceSeleccionada: enBlanco ? null : indice,
       indiceCorrecta: sp.correcta,
+      opciones: sp.opciones ?? real?.opciones,
       enBlanco,
-      correcta: !enBlanco && !!real && indice === sp.correcta,
+      correcta: !enBlanco && indice === sp.correcta, // aunque la pregunta se haya borrado mientras tanto
       // Todos los temas y artículos de la pregunta (antes solo el primero, y lo mandaba la app)
       temaIds: (real?.temas ?? []).map((t: any) => t.id),
       articuloIds: (real?.articulos ?? []).map((a: any) => a.id),
-      temaId: real?.temas?.[0]?.id ?? d.temaId ?? null,
-      articuloId: real?.articulos?.[0]?.id ?? d.articuloId ?? null,
+      temaId: real?.temas?.[0]?.id ?? null,
+      articuloId: real?.articulos?.[0]?.id ?? null,
     };
   });
 
@@ -836,7 +885,7 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
       .set({ usada: true })
       .where('id = :id AND usada = false', { id: sesion.id })
       .execute();
-    if (!marcado.affected) throw new BadRequestException('Este test ya se ha guardado');
+    if (!marcado.affected) throw yaEntregado();
 
     const resultado = manager.create(ResultadoTest, {
       totalPreguntas: totalPreguntasVerificado,
@@ -844,7 +893,7 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
       porcentaje,
       tipoTest: datos.tipoTest,
       tiempoSegundos: datos.tiempoSegundos,
-      detallePreguntas: detalleVerificado,
+      detallePreguntas: detalleVerificado as any,
       usuario: { id: datos.usuarioId } as any,
       oposicion: { id: datos.oposicionId } as any,
       tema: datos.temaId ? { id: datos.temaId } as any : undefined,
@@ -903,7 +952,10 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
       badgeNivel: string;
     } | null = null;
 
-    if (datos.tipoTest !== 'primer_reto') {
+    // ⭐ A menos de un segundo por pregunta no se ha leído nada: el test cuenta, pero no da puntos
+    const contestadas = detalleVerificado.filter((d) => !d.enBlanco).length;
+    const aToda = contestadas >= 5 && Date.now() - new Date(sesion.creadoEn).getTime() < contestadas * 1000;
+    if (datos.tipoTest !== 'primer_reto' && !aToda) {
       gamificacion = await this.actualizarPuntos(
         datos.usuarioId,
         datos.oposicionId, // ⭐ nuevo
@@ -968,13 +1020,11 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
   if (puntosGanados === 0) return null;
 
   const nivelAnterior = usuarioOposicion.nivel;
-  const nuevosPuntos = usuarioOposicion.puntos + puntosGanados;
+  // ⭐ Suma en la base de datos: leyendo y escribiendo el total, dos a la vez perdían puntos
+  await usuarioOposicionRepo.increment({ id: usuarioOposicion.id }, 'puntos', puntosGanados);
+  const nuevosPuntos = (await usuarioOposicionRepo.findOne({ where: { id: usuarioOposicion.id }, select: { id: true, puntos: true } }))!.puntos;
   const nuevoNivel = await this.configuracionService.calcularNivelPorPuntos(nuevosPuntos);
-
-  await usuarioOposicionRepo.update(usuarioOposicion.id, {
-    puntos: nuevosPuntos,
-    nivel: nuevoNivel,
-  });
+  await usuarioOposicionRepo.update(usuarioOposicion.id, { nivel: nuevoNivel });
 
   const nivelesEstudio = await this.configuracionService.getNivelesEstudio();
   const infoNivel = nivelesEstudio.find((n: any) => n.nivel === nuevoNivel);
@@ -993,6 +1043,62 @@ if (!temaId && (!temasIds || temasIds.length === 0) && !versionLeyId && !tituloI
   /* =========================================================
      PROGRESO
   ========================================================= */
+
+/* =========================================================
+   ⭐ TESTS HECHOS: lista y revisión de cualquier test o simulacro (antes solo se podía
+   revisar el último, y los simulacros solo al terminarlos).
+========================================================= */
+async getHistorial(usuarioId: string, oposicionId: string, pagina = 1) {
+  if (!ES_UUID.test(String(oposicionId ?? ''))) throw new BadRequestException('Oposición no válida');
+  const porPagina = 20;
+  const p = Math.max(1, Math.trunc(Number(pagina)) || 1);
+  const filas: any[] = await this.resultadoRepo.query(
+    `SELECT r.id, r."tipoTest", r."totalPreguntas", r.correctas, r.porcentaje, r."tiempoSegundos", r."creadoEn",
+            (SELECT COUNT(*) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r."detallePreguntas") = 'array' THEN r."detallePreguntas" ELSE '[]'::jsonb END) d
+              WHERE (d->>'enBlanco')::boolean)::int AS blancos,
+            (SELECT array_agg(DISTINCT t.numero ORDER BY t.numero) FROM temas t
+              WHERE t.id::text IN (SELECT d->>'temaId' FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r."detallePreguntas") = 'array' THEN r."detallePreguntas" ELSE '[]'::jsonb END) d)) AS temas
+       FROM resultados_test r
+      WHERE r."usuarioId" = $1 AND r."oposicionId" = $2
+      ORDER BY r."creadoEn" DESC, r.id
+      LIMIT ${porPagina + 1} OFFSET ${(p - 1) * porPagina}`,
+    [usuarioId, oposicionId],
+  );
+  return { tests: filas.slice(0, porPagina), hayMas: filas.length > porPagina };
+}
+
+async getHistorialDetalle(usuarioId: string, resultadoId: string) {
+  if (!ES_UUID.test(String(resultadoId ?? ''))) throw new NotFoundException('Test no encontrado');
+  const r = await this.resultadoRepo.findOne({ where: { id: resultadoId, usuario: { id: usuarioId } as any } });
+  if (!r) throw new NotFoundException('Test no encontrado');
+  const detalle: any[] = Array.isArray(r.detallePreguntas) ? r.detallePreguntas : [];
+  const ids = [...new Set(detalle.map((d) => d?.preguntaId).filter((id) => ES_UUID.test(String(id ?? ''))))];
+  const reales = ids.length ? await this.preguntaRepo.find({ where: { id: In(ids) }, relations: ['articulos'] }) : [];
+  const porId = new Map(reales.map((q) => [q.id, q]));
+  const citas = await citasDeArticulos(this.preguntaRepo.manager, reales.map((q) => q.articulos?.[0]?.id));
+  const preguntas = detalle.map((d) => {
+    const q = porId.get(d.preguntaId);
+    // En los simulacros antiguos no se guardó el orden de las opciones: solo se enseña la correcta
+    const opciones: string[] | null = Array.isArray(d.opciones) && d.opciones.length ? d.opciones : null;
+    return {
+      preguntaId: q?.id ?? null, // null si la pregunta ya no existe
+      enunciado: q?.enunciado ?? d.enunciado ?? 'Esta pregunta ya no está en el banco',
+      opciones,
+      indiceCorrecta: opciones ? d.indiceCorrecta ?? null : null,
+      indiceSeleccionada: opciones ? d.indiceSeleccionada ?? null : null,
+      textoCorrecta: opciones?.[d.indiceCorrecta] ?? q?.opciones?.[q.correcta] ?? null,
+      correcta: !!d.correcta && !d.enBlanco,
+      enBlanco: !!d.enBlanco,
+      anulada: d.estado === 'anulada',
+      explicacion: q?.explicacion ?? d.explicacion ?? null,
+      articulo: citas.get(q?.articulos?.[0]?.id as string) ?? null,
+    };
+  });
+  return {
+    id: r.id, tipoTest: r.tipoTest, totalPreguntas: r.totalPreguntas, correctas: r.correctas,
+    porcentaje: r.porcentaje, tiempoSegundos: r.tiempoSegundos, creadoEn: r.creadoEn, preguntas,
+  };
+}
 
 async getUltimoResultado(usuarioId: string) {
   // ⭐ Solo de la oposición activa (antes podía salir un test de otra oposición)
@@ -1189,8 +1295,10 @@ return {
   const inicioSemana = new Date(ahora); inicioSemana.setDate(ahora.getDate() - 7);
   const inicioMes = new Date(ahora); inicioMes.setDate(ahora.getDate() - 30);
 
+  // ⭐ Solo las dos columnas que se suman (antes se leían todos los tests con sus respuestas)
   const resultados = await this.resultadoRepo.find({
     where: { usuario: { id: usuarioId }, oposicion: { id: oposicionId } },
+    select: { id: true, totalPreguntas: true, correctas: true, creadoEn: true },
   });
 
   const calcular = (desde: Date | null) => {
@@ -1467,6 +1575,11 @@ private async historialDeRespuestas(usuarioId: string, oposicionId: string): Pro
     ),
   ]);
 
+  // ⭐ Tras reiniciar el progreso no cuentan los duelos ni las jornadas de antes (no se borran)
+  const [uo] = await q.query(`SELECT "historialDesde" FROM usuario_oposiciones WHERE usuario_id = $1 AND oposicion_id = $2 LIMIT 1`, [usuarioId, oposicionId]);
+  const desde = uo?.historialDesde ? new Date(uo.historialDesde) : null;
+  const trasReinicio = (filas: any[]) => (desde ? filas.filter((f) => new Date(f.fecha) > desde) : filas);
+
   const historial: RespuestaHistorial[] = [];
   const anadir = (filas: any[], conTiempo: (f: any) => boolean) => {
     const grupos = new Map<string, any[]>();
@@ -1487,8 +1600,8 @@ private async historialDeRespuestas(usuarioId: string, oposicionId: string): Pro
     }
   };
   anadir(tests, (f) => String(f.tipo ?? '').startsWith('simulacro'));
-  anadir(liga, () => true);
-  anadir(duelos, () => false);
+  anadir(trasReinicio(liga), () => true);
+  anadir(trasReinicio(duelos), () => false);
   return historial.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
 }
 
@@ -1557,10 +1670,13 @@ async generarRepasoInteligente(usuarioId: string, oposicionId: string, numPregun
     throw new ForbiddenException(JSON.stringify({ motivo: verificacion.motivo, limite: verificacion.limite }));
   }
 
+  if ((await accesoDeUsuario(this.usuarioRepo.manager, usuarioId)).motivo !== 'admin') await this.exigirDeSuOposicion(usuarioId, oposicionId);
+
   const enRepaso = await this.repasoDe(usuarioId, oposicionId);
   const resumen = this.resumenRepaso(enRepaso);
   const hoy = diaMadrid();
-  const ids = ordenarRepaso(enRepaso.filter((p) => p.toca <= hoy)).slice(0, numPreguntas).map((p) => p.id);
+  const enJuego = await preguntasEnJuego(this.usuarioRepo.manager, usuarioId); // no se sirven mientras las juega
+  const ids = ordenarRepaso(enRepaso.filter((p) => p.toca <= hoy && !enJuego.has(p.id))).slice(0, numPreguntas).map((p) => p.id);
   if (!ids.length) return { preguntas: [] as Pregunta[], ...resumen };
 
   const [encontradas, uo] = await Promise.all([

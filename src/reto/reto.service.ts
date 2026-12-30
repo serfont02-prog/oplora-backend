@@ -1,6 +1,9 @@
+import { accesoDeUsuario, errorSuscripcion, temaGratisDe } from '../common/helpers/acceso.helper';
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
+import { exigirCupoDuelos, exigirDueloSinEmpezar, quitarAvisoDuelo } from '../duelo/duelo.helper';
+import { enSerie } from '../common/helpers/en-serie.helper';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not, IsNull } from 'typeorm';
 import { Reto, TipoReto, EstadoReto } from './reto.entity';
@@ -162,7 +165,11 @@ export class RetoService {
 
   // ─── RETO ENTRE USUARIOS ─────────────────────────────────
 
-async crearRetoUsuario(
+crearRetoUsuario(retadorId: string, ...resto: any[]): Promise<Reto> {
+  return enSerie(`duelo:${retadorId}`, () => (this as any).crearDueloSinCola(retadorId, ...resto));
+}
+
+private async crearDueloSinCola(
   retadorId: string,
   retadoNickOEmail: string,
   oposicionId: string,
@@ -205,6 +212,17 @@ async crearRetoUsuario(
     throw new BadRequestException(`${retado.nick ?? retado.nombre} está en una convocatoria distinta a la tuya`);
   }
 
+  await exigirCupoDuelos(this.retoRepo.manager, retadorId, retado.id);
+
+  // ⭐ Sin acceso completo, los duelos que crea son del Tema 1 y así se anuncian (antes ponía
+  // «Toda la oposición» y solo salían preguntas del Tema 1). Igual que en flashcards.
+  if (!(await accesoDeUsuario(this.usuarioRepo.manager, retadorId)).completo) {
+    if (versionLeyId) throw errorSuscripcion();
+    const temaGratis = await temaGratisDe(this.usuarioRepo.manager, retadorId, oposicionId);
+    if (!temaGratis || (temaId && temaId !== temaGratis)) throw errorSuscripcion('tema_bloqueado');
+    temaId = temaGratis;
+  }
+
   // ⭐ Límite razonable: evita retos absurdamente largos/costosos por un valor manipulado del cliente
   const numPreguntasFinal = Math.min(Math.max(Math.trunc(numPreguntas) || 10, 1), 30);
 
@@ -229,7 +247,7 @@ async crearRetoUsuario(
   nivelRequerido: 1,
   preguntas,
   fechaFin,
-  mensaje: mensaje?.trim().slice(0, 140) || undefined,
+  mensaje: String(mensaje ?? '').trim().slice(0, 140) || undefined,
   creador: { id: retadorId } as any,
   oposicion: { id: oposicionId } as any,
   tema: temaId ? { id: temaId } as any : undefined,
@@ -474,6 +492,7 @@ async completarReto(
       await this.notificacionService.crear({
         usuarioId: u.id,
         tipo: TipoNotificacion.RETO_RESULTADO,
+        urlAccion: `/app/retos/${reto.id}`,
         titulo: '¡Empate en el reto! 🤝',
         mensaje: `Habéis empatado con un ${fmtNota(notaDe(mejor))} sobre 10`,
         prioridad: PrioridadNotificacion.MEDIA,
@@ -492,6 +511,7 @@ async completarReto(
       await this.notificacionService.crear({
         usuarioId: usuario.id,
         tipo: TipoNotificacion.RETO_RESULTADO,
+        urlAccion: `/app/retos/${reto.id}`,
         titulo: '¡Has ganado el reto! 🏆',
         mensaje: rivalUsuario
           ? `Has ganado a ${rivalUsuario.nick ?? rivalUsuario.nombre} con un ${fmtNota(notaDe(p))} sobre 10`
@@ -504,6 +524,7 @@ async completarReto(
       await this.notificacionService.crear({
         usuarioId: usuario.id,
         tipo: TipoNotificacion.RETO_RESULTADO,
+        urlAccion: `/app/retos/${reto.id}`,
         titulo: 'Reto finalizado',
         mensaje: ganador
           ? `${ganador.nick ?? ganador.nombre} ha ganado con un ${fmtNota(notaDe(mejor))} sobre 10. ¡Sigue practicando!`
@@ -797,8 +818,12 @@ async eliminarRetoUsuario(retoId: string, usuarioId: string): Promise<void> {
     throw new BadRequestException('Este reto ya se ha completado y no se puede cancelar');
   }
 
+  if (reto.participaciones.some((p) => p.completado)) throw new BadRequestException('Tu rival ya lo ha jugado: no se puede cancelar');
+  await exigirDueloSinEmpezar(this.retoRepo.manager, 'test', retoId);
+
   await this.participacionRepo.delete({ reto: { id: retoId } as any });
   await this.retoRepo.delete(retoId);
+  await quitarAvisoDuelo(this.retoRepo.manager, `/app/retos/${retoId}`);
 }
 
 // En reto.service.ts:

@@ -34,6 +34,10 @@ export class UsuarioOposicion {
   @Column({ default: 1 })
   nivel: number;
 
+  // ⭐ Última vez que reinició el progreso borrando los tests: el repaso inteligente no mira más atrás
+  @Column({ type: 'timestamptz', nullable: true })
+  historialDesde: Date | null;
+
   @Column({ nullable: true })
   nivelExperiencia: number; // 1=Principiante, 2=Intermedio, 3=Avanzado — declarado por el usuario en onboarding
 }

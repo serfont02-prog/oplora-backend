@@ -140,6 +140,8 @@ export function cupoAscenso(activos: number, porcentaje: number): number {
   return Math.max(1, Math.ceil((activos * porcentaje) / 100 - 1e-9));
 }
 
+const esCambios = (c: unknown): c is Record<string, number | null> => !!c && typeof c === 'object' && !Array.isArray(c);
+
 @Injectable()
 export class LigaService {
   private readonly logger = new Logger('LigaService');
@@ -748,7 +750,8 @@ export class LigaService {
     const frac = parseFraccion(convocatoria?.fraccionPenalizacion);
     const fracBlanco = convocatoria?.permiteBlancos === false ? parseFraccion(convocatoria.fraccionPenalizacionBlanco) : 0;
     const total = preguntas.length;
-    const nota = total > 0 ? redondear(((aciertos - fallos * frac - blancos * fracBlanco) / total) * 10, 3) : 0;
+    // ⭐ Nunca por debajo de 0, como en los tests y los duelos
+    const nota = total > 0 ? Math.max(0, redondear(((aciertos - fallos * frac - blancos * fracBlanco) / total) * 10, 3)) : 0;
     return { respuestas: limpias, aciertos, fallos, blancos, nota };
   }
 
@@ -1059,13 +1062,36 @@ export class LigaService {
     );
   }
 
+  /**
+   * ⭐ Solo lo que ha cambiado ({ nº de pregunta: opción o null }), sobre lo ya guardado: con dos
+   * móviles abiertos, uno mandaba su lista antigua entera y borraba lo contestado en el otro.
+   */
+  private combinar(jornada: JornadaLiga, guardadas: (number | null)[] | undefined, cambios: Record<string, number | null>): (number | null)[] {
+    const lista = this.limpiarRespuestas(jornada, guardadas);
+    for (const [i, v] of Object.entries(cambios)) {
+      const n = Number(i);
+      if (Number.isInteger(n) && n >= 0 && n < lista.length) lista[n] = v as any;
+    }
+    return this.limpiarRespuestas(jornada, lista);
+  }
+
   /** Guarda las respuestas sobre la marcha (para retomar si se cierra la app). */
-  async guardarProgreso(usuarioId: string, jornadaId: string, respuestas: (number | null)[]) {
+  async guardarProgreso(usuarioId: string, jornadaId: string, respuestas: (number | null)[], cambios?: Record<string, number | null>) {
     const { jornada } = await this.jornadaParaJugar(usuarioId, jornadaId);
     const resultado = await this.resultadoRepo.findOne({ where: { jornada: { id: jornada.id }, usuario: { id: usuarioId } } });
     if (!resultado || resultado.enviadoEn) throw new BadRequestException('No hay partida en curso');
     if (Date.now() > this.finPartida(jornada, resultado) + MARGEN_ENVIO_MS) {
       throw new BadRequestException('Se ha agotado el tiempo');
+    }
+    if (esCambios(cambios)) {
+      const guardadas = await this.resultadoRepo.manager.transaction(async (m) => {
+        const r = await m.findOne(ResultadoJornada, { where: { id: resultado.id, enviadoEn: IsNull() }, lock: { mode: 'pessimistic_write' } });
+        if (!r) throw new BadRequestException('No hay partida en curso');
+        const lista = this.combinar(jornada, r.respuestas, cambios);
+        await m.update(ResultadoJornada, r.id, { respuestas: lista as any });
+        return lista;
+      });
+      return { ok: true, respuestas: guardadas };
     }
     await this.resultadoRepo.update(
       { id: resultado.id, enviadoEn: IsNull() },
@@ -1074,7 +1100,7 @@ export class LigaService {
     return { ok: true };
   }
 
-  async enviar(usuarioId: string, jornadaId: string, respuestas: (number | null)[]) {
+  async enviar(usuarioId: string, jornadaId: string, respuestas: (number | null)[], cambios?: Record<string, number | null>) {
     const { jornada } = await this.jornadaParaJugar(usuarioId, jornadaId);
     if (jornada.estado !== EstadoJornada.ABIERTA) throw new BadRequestException('La jornada ya ha cerrado');
     const resultado = await this.resultadoRepo.findOne({ where: { jornada: { id: jornada.id }, usuario: { id: usuarioId } } });
@@ -1083,6 +1109,7 @@ export class LigaService {
 
     // Fuera de plazo: cuenta lo que tuviera guardado, no lo que llegue ahora
     const tarde = Date.now() > this.finPartida(jornada, resultado) + MARGEN_ENVIO_MS;
+    if (esCambios(cambios)) respuestas = this.combinar(jornada, resultado.respuestas, cambios);
     const final = await this.finalizar(jornada, resultado, tarde ? resultado.respuestas : respuestas, tarde);
     await registrarDiaDeEstudio(this.resultadoRepo.manager, usuarioId); // ⭐ cuenta para la racha
     return final;

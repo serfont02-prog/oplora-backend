@@ -213,6 +213,19 @@ export class TestController {
     }
 
 
+  // ⭐ Tests y simulacros hechos, y revisión de uno
+  @Get('historial/:oposicionId')
+  @UseGuards(JwtAuthGuard)
+  historial(@Param('oposicionId') oposicionId: string, @Query('pagina') pagina: string, @Request() req: any) {
+    return this.testService.getHistorial(req.user.id, oposicionId, Number(pagina));
+  }
+
+  @Get('historial-detalle/:resultadoId')
+  @UseGuards(JwtAuthGuard)
+  historialDetalle(@Param('resultadoId') resultadoId: string, @Request() req: any) {
+    return this.testService.getHistorialDetalle(req.user.id, resultadoId);
+  }
+
   @Get('ultimo-resultado')
   @UseGuards(JwtAuthGuard)
   getUltimoResultado(@Request() req: any) {

@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { json } from 'express';
+import { ErroresBdFilter } from './common/filters/errores-bd.filter';
 import { SanitizarRespuestaInterceptor } from './common/interceptors/sanitizar-respuesta.interceptor';
 
 async function bootstrap() {
@@ -33,6 +34,7 @@ async function bootstrap() {
     transform: true,
   }));
   // ⭐ Quita de todas las respuestas los secretos y los datos privados de otros usuarios.
+  app.useGlobalFilters(new ErroresBdFilter());
   app.useGlobalInterceptors(new SanitizarRespuestaInterceptor());
   // ⭐ Aumenta el límite de payload JSON y guarda el cuerpo tal cual llegó (req.rawBody): el
   // webhook de Stripe necesita el texto original para comprobar la firma.

@@ -28,7 +28,7 @@ export class SesionTest {
 
   // [{ id, correcta }] — `correcta` es el índice en las opciones TAL COMO se sirvieron.
   @Column({ type: 'jsonb' })
-  preguntas: { id: string; correcta: number }[];
+  preguntas: { id: string; correcta: number; opciones?: string[] }[];
 
   @Column({ default: false })
   usada: boolean;

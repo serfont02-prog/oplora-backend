@@ -3,6 +3,8 @@ import { Injectable, BadRequestException, NotFoundException, ForbiddenException 
 import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid } from '../common/helpers/dia.helper';
 import { registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
+import { exigirCupoDuelos, exigirDueloSinEmpezar, quitarAvisoDuelo } from '../duelo/duelo.helper';
+import { enSerie } from '../common/helpers/en-serie.helper';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, IsNull } from 'typeorm';
 import { PsicotecnicoConfigOposicion } from './psicotecnico-config-oposicion.entity';
@@ -22,6 +24,14 @@ import {
   SUBTIPOS_SUGERIDOS,
   DIFICULTADES_DEFECTO,
 } from './psicotecnico-tipo.enum';
+
+// Preguntas (alias p) de un duelo psicotécnico que el usuario ha empezado y no ha terminado
+const SQL_EN_DUELO_EMPEZADO = `
+  SELECT 1 FROM inicios_duelo i JOIN retos_psicotecnicos r ON r.id = i."retoId" AND r.estado IN ('activo', 'pendiente')
+   WHERE i.tipo = 'psico' AND i."usuarioId" = :usuarioEnJuego AND i."iniciadoEn" > now() - interval '3 hours'
+     AND r.preguntas @> jsonb_build_array(jsonb_build_object('id', p.id))
+     AND NOT EXISTS (SELECT 1 FROM resultados_reto_psicotecnico x
+                      WHERE x."retoPsicotecnicoId" = r.id AND x."usuarioId" = :usuarioEnJuego AND x.completado = true)`;
 
 /**
  * Recorta el pool de opciones de una PreguntaPsicotecnica al número de
@@ -276,6 +286,9 @@ export class PsicotecnicoService {
     if (datos.subtipo) qb.andWhere('p.subtipo = :subtipo', { subtipo: datos.subtipo });
     if (datos.dificultad) qb.andWhere('p.dificultad = :dificultad', { dificultad: datos.dificultad });
 
+    // ⭐ Sin las de un duelo que está jugando: aquí se sabría la solución
+    qb.andWhere(`NOT EXISTS (${SQL_EN_DUELO_EMPEZADO})`, { usuarioEnJuego: datos.usuarioId });
+
     const preguntas = await qb.orderBy('RANDOM()').take(numPreguntas).getMany();
 
     if (preguntas.length === 0) {
@@ -287,7 +300,7 @@ export class PsicotecnicoService {
     // No se envía `correcta` al cliente: se corrige en el servidor al guardar el resultado.
     return preguntas.map((p) => {
       const { opciones } = recortarOpcionesPsicotecnico(p.opciones, p.correcta, numOpcionesPsicotecnicoActiva);
-      const { correcta, ...resto } = p;
+      const { correcta, explicacion, ...resto } = p; // la explicación también da pistas: llega con la solución
       return { ...resto, opciones };
     });
   }
@@ -315,7 +328,7 @@ export class PsicotecnicoService {
       throw new ForbiddenException('Esta pregunta está en un duelo pendiente');
     }
     const correctaTexto = pregunta.opciones?.[pregunta.correcta] ?? null;
-    return { correctaTexto };
+    return { correctaTexto, explicacion: pregunta.explicacion ?? null };
   }
 
   private async estaEnDueloPendiente(preguntaId: string, usuarioId: string): Promise<boolean> {
@@ -414,7 +427,21 @@ export class PsicotecnicoService {
     // ⭐ Lista vacía, mal formada o con ids que no son UUID: 400 en vez de error 500
     if (!Array.isArray(datos.respuestas)) throw new BadRequestException('Respuestas no válidas');
     const esId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    datos.respuestas = datos.respuestas.filter((r) => r && esId.test(String(r.preguntaId))).slice(0, 300);
+    // ⭐ Cada pregunta, una sola vez: enviando la misma con cada opción se averiguaba la correcta.
+    // Tampoco cuentan las de un duelo que se está jugando.
+    const vistas = new Set<string>();
+    datos.respuestas = datos.respuestas
+      .filter((r) => r && esId.test(String(r.preguntaId)) && !vistas.has(r.preguntaId) && !!vistas.add(r.preguntaId))
+      .slice(0, 100);
+    if (vistas.size) {
+      const enJuego: { id: string }[] = await this.preguntaRepo.query(
+        `SELECT p.id FROM preguntas_psicotecnicas p WHERE p.id = ANY($2::uuid[]) AND EXISTS (${SQL_EN_DUELO_EMPEZADO.replace(/:usuarioEnJuego/g, '$1')})`,
+        [datos.usuarioId, [...vistas]],
+      );
+      const fuera = new Set(enJuego.map((x) => x.id));
+      datos.respuestas = datos.respuestas.filter((r) => !fuera.has(r.preguntaId));
+    }
+    datos.tiempoSegundos = Math.min(86_400, Math.max(0, Math.trunc(Number(datos.tiempoSegundos)) || 0));
     const ids = datos.respuestas.map((r) => r.preguntaId);
     const preguntas = ids.length ? await this.preguntaRepo.find({ where: { id: In(ids) } }) : [];
     const mapaPreguntas = new Map(preguntas.map((p) => [p.id, p]));
@@ -733,7 +760,11 @@ export class PsicotecnicoService {
      crearDueloFC / completarRetoFC / cerrarDuelo / getMisRetosFC)
   ========================================================= */
 
-  async crearDueloPsicotecnico(
+  crearDueloPsicotecnico(retadorId: string, ...resto: any[]): Promise<RetoPsicotecnico> {
+    return enSerie(`duelo:${retadorId}`, () => (this as any).crearDueloSinCola(retadorId, ...resto));
+  }
+
+  private async crearDueloSinCola(
     retadorId: string,
     retadoNickOEmail: string,
     oposicionId: string,
@@ -778,7 +809,10 @@ export class PsicotecnicoService {
       throw new BadRequestException(`${retado.nick ?? retado.nombre} está en una convocatoria distinta a la tuya`);
     }
 
-    const convocatoriaResuelta = convocatoriaId ?? convocatoriaRetador;
+    await exigirCupoDuelos(this.preguntaRepo.manager, retadorId, retado.id);
+
+    // ⭐ La convocatoria es la de los dos (antes se aceptaba la que mandara la app)
+    const convocatoriaResuelta = convocatoriaRetador;
 
     // Nº de opciones de la convocatoria (igual que generarPreguntas), para
     // aplicar el mismo recorte a las preguntas congeladas del duelo.
@@ -822,8 +856,9 @@ export class PsicotecnicoService {
       return { id: p.id, enunciado: p.enunciado, imagenUrl: p.imagenUrl ?? null, opciones };
     });
 
+    const mensajeLimpio = String(mensaje ?? '').trim().slice(0, 140) || null;
     // ⭐ Plazo configurable (antes fijo a 48h): mismo criterio que crearRetoUsuario de test.
-    const horasPlazoFinal = horasPlazo && horasPlazo > 0 ? Math.min(horasPlazo, 24 * 14) : 48;
+    const horasPlazoFinal = Number(horasPlazo) > 0 ? Math.min(Math.trunc(Number(horasPlazo)) || 48, 24 * 14) : 48;
     const fechaFin = new Date();
     fechaFin.setHours(fechaFin.getHours() + horasPlazoFinal);
 
@@ -832,7 +867,7 @@ export class PsicotecnicoService {
         tipo,
         preguntas: preguntasCongeladas,
         fechaFin,
-        mensaje: mensaje?.trim().slice(0, 140) || null,
+        mensaje: mensajeLimpio,
         retador: { id: retadorId } as any,
         retado: { id: retado.id } as any,
         oposicion: { id: oposicionId } as any,
@@ -843,7 +878,7 @@ export class PsicotecnicoService {
       usuarioId: retado.id,
       tipo: TipoNotificacion.RETO_RECIBIDO,
       titulo: '🧠 ¡Nuevo duelo psicotécnico!',
-      mensaje: `${retador.nick ?? retador.nombre} te ha retado a un duelo psicotécnico${mensaje?.trim() ? `: "${mensaje.trim().slice(0, 140)}"` : ''}`,
+      mensaje: `${retador.nick ?? retador.nombre} te ha retado a un duelo psicotécnico${mensajeLimpio ? `: "${mensajeLimpio}"` : ''}`,
       prioridad: PrioridadNotificacion.MEDIA,
       urlAccion: `/app/retos/psico/${reto.id}`,
     });
@@ -1066,6 +1101,7 @@ export class PsicotecnicoService {
         await this.notificacionService.crear({
           usuarioId: (r.usuario as any).id,
           tipo: TipoNotificacion.RETO_RESULTADO,
+          urlAccion: `/app/retos/psico/${reto.id}`,
           titulo: '¡Empate en el duelo psicotécnico! 🤝',
           mensaje: `Habéis empatado con ${mejor.aciertos} aciertos`,
           prioridad: PrioridadNotificacion.MEDIA,
@@ -1082,6 +1118,7 @@ export class PsicotecnicoService {
         await this.notificacionService.crear({
           usuarioId: usuario.id,
           tipo: TipoNotificacion.RETO_RESULTADO,
+          urlAccion: `/app/retos/psico/${reto.id}`,
           titulo: '¡Has ganado el duelo psicotécnico! 🧠',
           mensaje: rival
             ? `Has ganado a ${rival.nick ?? rival.nombre} con ${r.aciertos} aciertos`
@@ -1093,6 +1130,7 @@ export class PsicotecnicoService {
         await this.notificacionService.crear({
           usuarioId: usuario.id,
           tipo: TipoNotificacion.RETO_RESULTADO,
+          urlAccion: `/app/retos/psico/${reto.id}`,
           titulo: 'Duelo psicotécnico finalizado',
           mensaje: `${ganador.nick ?? ganador.nombre} ha ganado el duelo con ${mejor.aciertos} aciertos`,
           prioridad: PrioridadNotificacion.MEDIA,
@@ -1121,8 +1159,12 @@ export class PsicotecnicoService {
       throw new BadRequestException('Este reto ya se ha completado y no se puede cancelar');
     }
 
+    if (reto.resultados?.some((r) => r.completado)) throw new BadRequestException('Tu rival ya lo ha jugado: no se puede cancelar');
+    await exigirDueloSinEmpezar(this.preguntaRepo.manager, 'psico', retoId);
+
     await this.resultadoRetoRepo.delete({ retoPsicotecnico: { id: retoId } as any });
     await this.retoPsicotecnicoRepo.delete(retoId);
+    await quitarAvisoDuelo(this.preguntaRepo.manager, `/app/retos/psico/${retoId}`);
   }
 
   async getMisRetosPsicotecnico(usuarioId: string): Promise<RetoPsicotecnico[]> {

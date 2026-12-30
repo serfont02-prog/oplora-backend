@@ -73,9 +73,10 @@ corregirSimulacroGenerado(
   @Body('preguntaIds') preguntaIds: string[],
   @Body('respuestas') respuestas: any[],
   @Body('sesionId') sesionId: string,
+  @Body('tiempoSegundos') tiempoSegundos: number,
   @Request() req: any,
 ) {
-  return this.service.corregirSimulacroGenerado(req.user.id, oposicionId, preguntaIds, respuestas, sesionId);
+  return this.service.corregirSimulacroGenerado(req.user.id, oposicionId, preguntaIds, respuestas, sesionId, tiempoSegundos);
 }
 
   @Get('examenes/:id/preguntas')
@@ -135,9 +136,10 @@ getProgresoCompletoConvocatoria(
   corregirSimulacro(
     @Param('id') id: string,
     @Body('respuestas') respuestas: any[],
+    @Body('tiempoSegundos') tiempoSegundos: number,
     @Request() req: any,
   ) {
-    return this.service.corregirSimulacro(req.user.id, id, respuestas, req.user?.rol);
+    return this.service.corregirSimulacro(req.user.id, id, respuestas, req.user?.rol, tiempoSegundos);
   }
 
   @Delete('examenes/:id')

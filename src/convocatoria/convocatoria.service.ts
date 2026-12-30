@@ -88,6 +88,7 @@ export class ConvocatoriaService {
   for (const conv of pendientes) {
     const origenId = (conv as any).convocatoriaOrigenId;
     if (!origenId) continue;
+    if ((conv as any).estado === 'borrador') continue; // todavía no se puede elegir: se avisará al publicarla
 
     // ⭐ Solo a quien prepara AHORA esa oposición (inscripción activa y cuenta activa). Antes
     // llegaba también a quien la tuvo inscrita pero estaba con otra (p. ej. Policía Nacional),
@@ -288,7 +289,6 @@ async copiarConvocatoria(id: string): Promise<Convocatoria> {
     const temaNormativaRepo = m.getRepository(TemaNormativa);
     const flashcardRepo = m.getRepository(Flashcard);
     const apunteOploraRepo = m.getRepository(ApunteOplora);
-    const notaRepo = m.getRepository(NotaArticulo);
     const psicotecnicoConfigRepo = m.getRepository(PsicotecnicoConfigOposicion);
 
     const original = await convocatoriaRepo.findOne({
@@ -317,6 +317,9 @@ async copiarConvocatoria(id: string): Promise<Convocatoria> {
       fasesAdicionales: original.fasesAdicionales,
       puestos: original.puestos,
       bloquesTemario: original.bloquesTemario,
+      numOpcionesTest: original.numOpcionesTest, // ⭐ sin esto, Policía Nacional pasaba de 3 a 4 opciones
+      numOpcionesPsicotecnico: original.numOpcionesPsicotecnico,
+      tienePsicotecnicos: original.tienePsicotecnicos,
       fechaConvocatoria: undefined,
       numeroSolicitudes: undefined,
       numeroPresentados: undefined,
@@ -428,21 +431,8 @@ async copiarConvocatoria(id: string): Promise<Convocatoria> {
       }
     }
 
-    // Copiar datos de usuarios — notas de temas
-    for (const [temaViejoId, temaNuevoId] of Object.entries(mapaTemasViejoNuevo)) {
-      const notas = await notaRepo.find({
-        where: { tema: { id: temaViejoId } } as any,
-        relations: ['usuario'],
-      });
-      for (const nota of notas) {
-        await notaRepo.save(notaRepo.create({
-          contenido: nota.contenido,
-          fechaRepaso: nota.fechaRepaso,
-          usuario: { id: (nota.usuario as any).id } as any,
-          tema: { id: temaNuevoId } as any,
-        }));
-      }
-    }
+    // ⭐ Las notas de los usuarios NO se copian aquí: pasan al tema nuevo cuando cada uno se cambia
+    // (usuario.service#migrarProgreso). Copiarlas todas duplicaba los repasos y llegaban sin actualizar.
 
     // Copiar overrides de psicotécnicos específicos de esta convocatoria (si los hay).
     // La config "por defecto" de la oposición (convocatoria = null) ya se aplica sola a

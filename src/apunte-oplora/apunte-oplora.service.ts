@@ -1,5 +1,5 @@
-import { accesoDeUsuario, errorSuscripcion, TEMA_GRATIS } from '../common/helpers/acceso.helper';
-import { Injectable, NotFoundException, BadRequestException, forwardRef  } from '@nestjs/common';
+import { accesoDeUsuario, errorSuscripcion, estaInscrito, TEMA_GRATIS } from '../common/helpers/acceso.helper';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, forwardRef  } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, Not } from 'typeorm';
 import { ApunteOplora } from './apunte-oplora.entity';
@@ -11,6 +11,12 @@ import { extraerLineasPDF } from './pdf-extractor';
 import { clasificarDocumento } from './pdf-classifier';
 import { NormativaService } from '../normativa/normativa.service';
 import { sanitizarNombreArchivo } from '../common/helpers/sanitizar-nombre-archivo.helper';
+
+// Lo que se envía en las listas de apuntes: todo menos el contenido
+const CAMPOS_LISTA = {
+  id: true, titulo: true, descripcion: true, urlArchivo: true, tipo: true, orden: true, activo: true,
+  versionLeyId: true, paginas: true, tamanoBytes: true, versionParser: true, creadoEn: true,
+} as const;
 
 
 @Injectable()
@@ -145,9 +151,12 @@ if (tipo === 'pdf') {
   return this.repo.save(apunte);
 }
 
-  async findByTema(temaId: string): Promise<ApunteOplora[]> {
+  async findByTema(temaId: string, conContenido = false): Promise<ApunteOplora[]> {
     return this.repo.find({
       where: { tema: { id: temaId }, activo: true },
+      // ⭐ Sin el contenido: esta lista la recibe cualquiera y con ella se podían descargar enteros
+      // los apuntes de pago. El contenido solo se da al abrir uno (findOne + exigirAccesoApunte).
+      ...(conContenido ? {} : { select: CAMPOS_LISTA }),
       order: { orden: 'ASC', creadoEn: 'ASC' },
     });
   }
@@ -232,15 +241,22 @@ if (tipo === 'pdf') {
    */
   async exigirAccesoApunte(usuarioId: string, apunte: ApunteOplora): Promise<void> {
     const acceso = await accesoDeUsuario(this.repo.manager, usuarioId);
+    // ⭐ Solo los de la oposición que prepara (antes valía cualquier id)
+    const opo = (apunte as any).tema?.convocatoria?.oposicion?.id ?? (apunte as any).oposicion?.id;
+    if (acceso.motivo !== 'admin' && opo && !(await estaInscrito(this.repo.manager, usuarioId, opo))) {
+      throw new ForbiddenException('Este apunte es de otra oposición');
+    }
     if (acceso.completo) return;
     const numero = (apunte as any).tema?.numero;
     if (numero === TEMA_GRATIS) return;
     throw errorSuscripcion(numero ? 'tema_bloqueado' : 'requiere_suscripcion');
   }
 
-  async findByOposicion(oposicionId: string): Promise<ApunteOplora[]> {
+  async findByOposicion(oposicionId: string, conContenido = false): Promise<ApunteOplora[]> {
   return this.repo.find({
     where: { oposicion: { id: oposicionId }, activo: true },
+    relations: ['tema'], // para el candado de los que no son del Tema 1
+    ...(conContenido ? {} : { select: { ...CAMPOS_LISTA, tema: { id: true, numero: true } } as any }),
     order: { orden: 'ASC' },
   });
 }
@@ -258,28 +274,33 @@ async guardarProgreso(usuarioId: string, apunteId: string, porcentaje: number) {
   const apunte = await this.repo.findOne({ where: { id: apunteId } });
   if (!apunte) throw new NotFoundException('Apunte no encontrado');
 
-  let progreso = await this.progresoRepo.findOne({
-    where: { usuario: { id: usuarioId }, apunte: { id: apunteId } },
-  });
-
-  if (progreso) {
+  // ⭐ De uno en uno por usuario y apunte: dos guardados a la vez creaban dos filas
+  return this.progresoRepo.manager.transaction(async (m) => {
+    await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lectura:${usuarioId}:${apunteId}`]);
+    const progreso = await m.findOne(ProgresoLectura, {
+      where: { usuario: { id: usuarioId } as any, apunte: { id: apunteId } as any },
+      order: { porcentaje: 'DESC' },
+    });
+    if (!progreso) {
+      return m.save(ProgresoLectura, m.create(ProgresoLectura, {
+        porcentaje,
+        usuario: { id: usuarioId } as any,
+        apunte: { id: apunteId } as any,
+      }));
+    }
     // Solo actualiza si el nuevo % es mayor (no retroceder progreso)
     if (porcentaje > progreso.porcentaje) {
-      await this.progresoRepo.update(progreso.id, { porcentaje });
+      await m.update(ProgresoLectura, progreso.id, { porcentaje });
+      progreso.porcentaje = porcentaje;
     }
-    return this.progresoRepo.findOne({ where: { id: progreso.id } });
-  }
-
-  return this.progresoRepo.save(this.progresoRepo.create({
-    porcentaje,
-    usuario: { id: usuarioId } as any,
-    apunte: { id: apunteId } as any,
-  }));
+    return progreso;
+  });
 }
 
 async getProgreso(usuarioId: string, apunteId: string) {
   const progreso = await this.progresoRepo.findOne({
     where: { usuario: { id: usuarioId }, apunte: { id: apunteId } },
+    order: { porcentaje: 'DESC' },
   });
   return { porcentaje: progreso?.porcentaje ?? 0 };
 }
@@ -299,11 +320,17 @@ async crearSubrayado(
   textoSeleccionado: string,
   color: string = 'amarillo',
 ) {
+  // ⭐ Misma comprobación que en los artículos (se guardaba cualquier cosa)
+  const ini = Math.trunc(Number(inicio));
+  const final = Math.trunc(Number(fin));
+  if (!Number.isFinite(ini) || !Number.isFinite(final) || ini < 0 || final <= ini || final > 5_000_000) {
+    throw new BadRequestException('Selección no válida');
+  }
   return this.subrayadoRepo.save(this.subrayadoRepo.create({
-    inicio,
-    fin,
-    textoSeleccionado,
-    color,
+    inicio: ini,
+    fin: final,
+    textoSeleccionado: String(textoSeleccionado ?? '').slice(0, 20000),
+    color: typeof color === 'string' && /^[a-z]{1,20}$/i.test(color) ? color : 'amarillo',
     usuario: { id: usuarioId } as any,
     apunte: { id: apunteId } as any,
   }));

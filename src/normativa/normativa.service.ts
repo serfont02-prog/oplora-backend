@@ -35,11 +35,28 @@ function inicioDiaUTC(ymd: string, dias = 0): Date {
  * día anterior).
  */
 function normalizarFechaRepaso(fecha: string | Date): Date {
+  if (typeof fecha !== 'string' && !(fecha instanceof Date)) throw new BadRequestException('Fecha no válida');
   const s = typeof fecha === 'string' ? fecha : fecha.toISOString();
   const ymd = s.slice(0, 10);
   const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d, 12));
+  const dia = new Date(Date.UTC(y, m - 1, d, 12));
+  // ⭐ «2026-02-31» se guardaba como 3 de marzo y «ayer» daba error 500
+  if (Number.isNaN(dia.getTime()) || dia.toISOString().slice(0, 10) !== ymd) throw new BadRequestException('Fecha no válida');
+  const dias = (dia.getTime() - Date.now()) / 86_400_000;
+  if (dias < -2 || dias > 730) throw new BadRequestException('Elige una fecha de los próximos dos años');
+  return dia;
 }
+
+const MAX_NOTA = 50_000;
+const textoNota = (t: unknown) => {
+  const s = typeof t === 'string' ? t : t == null ? '' : String(t);
+  if (s.length > MAX_NOTA) throw new BadRequestException('La nota es demasiado larga');
+  return s;
+};
+
+// El tema (alias c = su convocatoria) es de la convocatoria que tiene elegida el usuario, si tiene una
+const SQL_CONVOCATORIA_DEL_USUARIO = `NOT EXISTS (SELECT 1 FROM usuario_oposiciones uoc
+  WHERE uoc.usuario_id = u.id AND uoc.oposicion_id = c."oposicionId" AND uoc."convocatoriaActivaId" IS NOT NULL AND uoc."convocatoriaActivaId" <> c.id)`;
 
 @Injectable()
 export class NormativaService {
@@ -268,19 +285,21 @@ async getNota(usuarioId: string, articuloId: string): Promise<NotaArticulo | nul
   });
 }
 
-async guardarNota(usuarioId: string, articuloId: string, contenido: string): Promise<NotaArticulo> {
-  let nota = await this.notaRepo.findOne({
-    where: { usuario: { id: usuarioId }, articulo: { id: articuloId } },
+guardarNota(usuarioId: string, articuloId: string, contenido: string): Promise<NotaArticulo> {
+  return this.guardarEnNota(usuarioId, { articulo: { id: articuloId } }, { contenido: textoNota(contenido) });
+}
+
+/** ⭐ Crea o actualiza una nota, de una en una por usuario y destino (a la vez se creaban repetidas). */
+private guardarEnNota(usuarioId: string, destino: any, datos: { contenido?: string; fechaRepaso?: Date }): Promise<NotaArticulo> {
+  return this.notaRepo.manager.transaction(async (m) => {
+    await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`nota:${usuarioId}:${JSON.stringify(destino)}`]);
+    const nota = await m.findOne(NotaArticulo, { where: { usuario: { id: usuarioId }, ...destino }, order: { actualizadoEn: 'DESC' } });
+    if (!nota) {
+      return m.save(NotaArticulo, m.create(NotaArticulo, { contenido: '', ...datos, ...destino, usuario: { id: usuarioId } as any }) as any) as any;
+    }
+    await m.update(NotaArticulo, nota.id, datos);
+    return (await m.findOne(NotaArticulo, { where: { id: nota.id } }))!;
   });
-  if (nota) {
-    await this.notaRepo.update(nota.id, { contenido });
-    return this.notaRepo.findOne({ where: { id: nota.id } }) as Promise<NotaArticulo>;
-  }
-  return this.notaRepo.save(this.notaRepo.create({
-    contenido,
-    usuario: { id: usuarioId } as any,
-    articulo: { id: articuloId } as any,
-  }));
 }
 
 async getSubrayados(usuarioId: string, articuloId: string): Promise<SubrayadoArticulo[]> {
@@ -376,45 +395,23 @@ async buscarArticulos(versionLeyId: string, q: string): Promise<Articulo[]> {
 async getNotaTema(usuarioId: string, temaId: string): Promise<NotaArticulo | null> {
   return this.notaRepo.findOne({
     where: { usuario: { id: usuarioId }, tema: { id: temaId } } as any,
+    order: { actualizadoEn: 'DESC' },
   });
 }
 
-async guardarNotaTema(usuarioId: string, temaId: string, contenido: string): Promise<NotaArticulo> {
-  let nota = await this.notaRepo.findOne({
-    where: { usuario: { id: usuarioId }, tema: { id: temaId } } as any,
-  });
-  if (nota) {
-    await this.notaRepo.update(nota.id, { contenido });
-    return this.notaRepo.findOne({ where: { id: nota.id } }) as Promise<NotaArticulo>;
-  }
-  return this.notaRepo.save(this.notaRepo.create({
-    contenido,
-    usuario: { id: usuarioId } as any,
-    tema: { id: temaId } as any,
-  }));
+guardarNotaTema(usuarioId: string, temaId: string, contenido: string): Promise<NotaArticulo> {
+  return this.guardarEnNota(usuarioId, { tema: { id: temaId } }, { contenido: textoNota(contenido) });
 }
 
 async programarRepasoTema(usuarioId: string, temaId: string, fecha: string | null): Promise<{ fechaRepaso: Date | null }> {
-  let nota = await this.notaRepo.findOne({
-    where: { usuario: { id: usuarioId }, tema: { id: temaId } } as any,
-  });
-
   // ⭐ fecha = null → quitar el repaso (antes "Eliminar" solo lo borraba de la pantalla)
   if (!fecha) {
-    if (nota) await this.notaRepo.update(nota.id, { fechaRepaso: null as any });
+    await this.notaRepo.update({ usuario: { id: usuarioId }, tema: { id: temaId } } as any, { fechaRepaso: null as any });
     return { fechaRepaso: null };
   }
 
-  if (!nota) {
-    nota = await this.notaRepo.save(this.notaRepo.create({
-      usuario: { id: usuarioId } as any,
-      tema: { id: temaId } as any,
-      contenido: '',
-    }));
-  }
-
   const fechaRepaso = normalizarFechaRepaso(fecha);
-  await this.notaRepo.update(nota.id, { fechaRepaso });
+  await this.guardarEnNota(usuarioId, { tema: { id: temaId } }, { fechaRepaso });
   // ⭐ Antes se creaba aquí mismo la notificación "Tienes programado repasar…", así que llegaba el
   // día en que se programaba y no el día del repaso. Ahora la envía avisarRepasosDelDia().
   return { fechaRepaso };
@@ -439,6 +436,8 @@ async getRepasosPendientes(usuarioId: string, oposicionId?: string): Promise<any
     .orderBy('n.fechaRepaso', 'ASC')
     .addOrderBy('t.numero', 'ASC');
   if (oposicionId) qb.andWhere('o.id = :oposicionId', { oposicionId });
+  // ⭐ Solo los temas de la convocatoria con la que está (al cambiarse salían también los de la otra)
+  qb.andWhere(SQL_CONVOCATORIA_DEL_USUARIO.replace('u.id', 'n."usuarioId"'));
   const notas = await qb.getMany();
   const inicioHoy = inicioDiaUTC(hoy).getTime();
   return notas.map((n: any) => ({
@@ -469,6 +468,7 @@ async avisarRepasosDelDia(): Promise<void> {
       .andWhere('n.fechaRepaso < :hasta', { hasta: inicioDiaUTC(hoy, 1) })
       // ⭐ Solo repasos de la oposición que prepara ahora (las dormidas no avisan)
       .andWhere(`EXISTS (SELECT 1 FROM usuario_oposiciones uo WHERE uo.usuario_id = u.id AND uo.oposicion_id = o.id AND uo.activa = true)`)
+      .andWhere(SQL_CONVOCATORIA_DEL_USUARIO)
       .getMany();
 
     const porUsuario = new Map<string, any[]>();

@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './usuario.entity';
+import { exigirPasswordValida } from '../common/helpers/password.helper';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { invalidarCacheUsuario } from '../auth/jwt.strategy';
@@ -68,14 +69,28 @@ export class PasswordResetService {
     return new Date() < new Date(usuario.resetPasswordExpira);
   }
 
+  /** ⭐ Cambiar la contraseña desde el Perfil: pide la actual y cierra las demás sesiones. */
+  async cambiarPassword(usuarioId: string, actual: string, nueva: string): Promise<void> {
+    exigirPasswordValida(nueva);
+    const usuario = await this.repo.findOne({ where: { id: usuarioId }, select: { id: true, password: true } });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    // 400 y no 401: un 401 hace que la app cierre la sesión
+    if (typeof actual !== 'string' || !(await bcrypt.compare(actual, usuario.password))) {
+      throw new BadRequestException('La contraseña actual no es correcta');
+    }
+    if (actual === nueva) throw new BadRequestException('La contraseña nueva tiene que ser distinta de la actual');
+    await this.repo.update(usuarioId, {
+      password: await bcrypt.hash(nueva, 10),
+      resetPasswordToken: null,
+      resetPasswordExpira: null,
+      passwordCambiadaEn: new Date(),
+    });
+    invalidarCacheUsuario(usuarioId);
+  }
+
   async resetearPassword(token: string, nuevaPassword: string): Promise<void> {
     if (!token) throw new BadRequestException('Token inválido');
-    if (typeof nuevaPassword !== 'string' || nuevaPassword.length < 8) {
-      throw new BadRequestException('La contraseña debe tener al menos 8 caracteres');
-    }
-    if (nuevaPassword.length > 72) {
-      throw new BadRequestException('La contraseña no puede tener más de 72 caracteres');
-    }
+    exigirPasswordValida(nuevaPassword);
     const usuario = await this.repo.findOne({
       where: { resetPasswordToken: hashToken(token) },
       select: { id: true, resetPasswordExpira: true },

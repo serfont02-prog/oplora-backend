@@ -31,12 +31,12 @@ export class ApunteOploraController {
 
   @Get('oposicion/:oposicionId')
   async findByOposicion(@Param('oposicionId') oposicionId: string, @Request() req: any) {
-    return sinArchivo(await this.service.findByOposicion(oposicionId), req);
+    return sinArchivo(await this.service.findByOposicion(oposicionId, req.user.rol === 'admin'), req);
   }
 
   @Get('tema/:temaId')
   async findByTema(@Param('temaId') temaId: string, @Request() req: any) {
-    return sinArchivo(await this.service.findByTema(temaId), req);
+    return sinArchivo(await this.service.findByTema(temaId, req.user.rol === 'admin'), req);
   }
 
   @Get(':id')

@@ -4,6 +4,8 @@ import { Injectable, NotFoundException, BadRequestException, ForbiddenException 
 import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid, diasEntreMadrid } from '../common/helpers/dia.helper';
 import { plazosDe, siguienteRepaso, PlazosFC } from './calendario-fc.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
+import { exigirCupoDuelos, exigirDueloSinEmpezar, quitarAvisoDuelo } from '../duelo/duelo.helper';
+import { enSerie } from '../common/helpers/en-serie.helper';
 import { partesMadrid, diaSemanaDe } from '../liga/liga-fechas.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Brackets, In, EntityManager } from 'typeorm';
@@ -907,7 +909,11 @@ private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manage
 
   // ⭐ Quitado crearRetoDiarioFC: los retos diarios se retiraron y nadie lo llamaba.
 
-  async crearDueloFC(
+  crearDueloFC(retadorId: string, ...resto: any[]): Promise<RetoFC> {
+    return enSerie(`duelo:${retadorId}`, () => (this as any).crearDueloSinCola(retadorId, ...resto));
+  }
+
+  private async crearDueloSinCola(
     retadorId: string,
     retadoNickOEmail: string,
     oposicionId: string,
@@ -961,16 +967,18 @@ private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manage
       throw new BadRequestException(`${retado.nick ?? retado.nombre} está en una convocatoria distinta a la tuya`);
     }
 
+    await exigirCupoDuelos(this.fcRepo.manager, retadorId, retado.id);
+
     // ⭐ Tope de nº de tarjetas (igual que el clamp 1-30 de los retos de test).
     const numFCFinal = Math.min(Math.max(Math.trunc(numFC) || 5, 1), 30);
     const flashcards = await this.findParaDuelo(oposicionId, numFCFinal, temaId, versionLeyId);
     if (flashcards.length === 0) throw new BadRequestException('No hay flashcards de duelo disponibles');
 
     // ⭐ Plazo configurable (antes fijo a 48h): mismo criterio que crearRetoUsuario de test.
-    const horasPlazoFinal = horasPlazo && horasPlazo > 0 ? Math.min(horasPlazo, 24 * 14) : 48;
+    const horasPlazoFinal = Number(horasPlazo) > 0 ? Math.min(Math.trunc(Number(horasPlazo)) || 48, 24 * 14) : 48;
     const fechaFin = new Date();
     fechaFin.setHours(fechaFin.getHours() + horasPlazoFinal);
-    const mensajeLimpio = mensaje?.trim().slice(0, 140) || null;
+    const mensajeLimpio = String(mensaje ?? '').trim().slice(0, 140) || null;
 
     const reto = await this.retoFcRepo.save(this.retoFcRepo.create({
       tipo: TipoRetoFC.DUELO,
@@ -1022,8 +1030,12 @@ private async darPuntosPorDominar(usuarioId: string, flashcardId: string, manage
       throw new BadRequestException('Este reto ya se ha completado y no se puede cancelar');
     }
 
+    if (reto.resultados?.some((r) => r.completado)) throw new BadRequestException('Tu rival ya lo ha jugado: no se puede cancelar');
+    await exigirDueloSinEmpezar(this.fcRepo.manager, 'fc', retoId);
+
     await this.resultadoRepo.delete({ retoFc: { id: retoId } as any });
     await this.retoFcRepo.delete(retoId);
+    await quitarAvisoDuelo(this.fcRepo.manager, `/app/retos/fc/${retoId}`);
   }
 
 private static readonly cacheTotalTema = new CacheMemoria<number>(5 * 60_000);
@@ -1117,6 +1129,8 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
     usuarioId: string,
     respuestas: { flashcardId: string; respuesta?: boolean; correcta?: boolean; tiempoRespuesta: number }[],
   ): Promise<ResultadoRetoFC> {
+    if (!Array.isArray(respuestas)) throw new BadRequestException('Faltan las respuestas');
+    respuestas = respuestas.filter((r) => r && typeof r === 'object');
     const reto = await this.retoFcRepo.findOne({
       where: { id: retoId },
       // ⭐ `flashcards` es una columna (jsonb), no una relación: pedirla aquí hacía fallar la consulta
@@ -1292,7 +1306,8 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
         await this.notificacionService.crear({
           usuarioId: (r.usuario as any).id,
           tipo: TipoNotificacion.RETO_RESULTADO,
-          titulo: '¡Empate en el duelo de FC! 🤝',
+          urlAccion: `/app/retos/fc/${reto.id}`,
+          titulo: '¡Empate en el duelo de flashcards! 🤝',
           mensaje: `Habéis empatado con ${mejor.aciertos} aciertos`,
           prioridad: PrioridadNotificacion.MEDIA,
         });
@@ -1311,7 +1326,8 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
         await this.notificacionService.crear({
           usuarioId: usuario.id,
           tipo: TipoNotificacion.RETO_RESULTADO,
-          titulo: '¡Has ganado el duelo de FC! 🃏',
+          urlAccion: `/app/retos/fc/${reto.id}`,
+          titulo: '¡Has ganado el duelo de flashcards! 🃏',
           mensaje: rival
             ? `Has ganado a ${rival.nick ?? rival.nombre} con ${r.aciertos} aciertos`
             : `Has terminado con ${r.aciertos} aciertos`,
@@ -1324,7 +1340,8 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
         await this.notificacionService.crear({
           usuarioId: usuario.id,
           tipo: TipoNotificacion.RETO_RESULTADO,
-          titulo: 'Duelo de FC finalizado',
+          urlAccion: `/app/retos/fc/${reto.id}`,
+          titulo: 'Duelo de flashcards terminado',
           mensaje: `${ganador.nick ?? ganador.nombre} ha ganado el duelo con ${mejor.aciertos} aciertos`,
           prioridad: PrioridadNotificacion.MEDIA,
         });
