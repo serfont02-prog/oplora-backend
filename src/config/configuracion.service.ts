@@ -33,12 +33,15 @@ const DEFAULTS = {
       apuntes: true,
     },
   },
+  // ⭐ Los mismos que en frontend/src/lib/niveles.ts
   niveles_estudio: [
-    { nivel: 1, nombre: 'Opositor', puntosMin: 0, puntosMax: 100, badge: '🌱' },
-    { nivel: 2, nombre: 'Estudiante', puntosMin: 101, puntosMax: 300, badge: '📚' },
-    { nivel: 3, nombre: 'Preparado', puntosMin: 301, puntosMax: 700, badge: '⚡' },
-    { nivel: 4, nombre: 'Experto', puntosMin: 701, puntosMax: 1500, badge: '🎯' },
-    { nivel: 5, nombre: 'Élite', puntosMin: 1501, puntosMax: null, badge: '🏆' },
+    { nivel: 1, nombre: 'Aspirante', puntosMin: 0, puntosMax: 199, badge: '🌱' },
+    { nivel: 2, nombre: 'En marcha', puntosMin: 200, puntosMax: 799, badge: '🚀' },
+    { nivel: 3, nombre: 'Con ritmo', puntosMin: 800, puntosMax: 2499, badge: '⚡' },
+    { nivel: 4, nombre: 'Constante', puntosMin: 2500, puntosMax: 5999, badge: '🎯' },
+    { nivel: 5, nombre: 'Imparable', puntosMin: 6000, puntosMax: 11999, badge: '🔥' },
+    { nivel: 6, nombre: 'Élite', puntosMin: 12000, puntosMax: 24999, badge: '🏅' },
+    { nivel: 7, nombre: 'Leyenda', puntosMin: 25000, puntosMax: null, badge: '🏆' },
   ],
   puntos_acciones: {
     preguntaCorrecta: 2,
