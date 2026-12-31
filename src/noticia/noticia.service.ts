@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException, forwardRef, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 import { Noticia, TipoNoticia, OrigenNoticia, PrioridadNoticia } from './noticia.entity';
 import { CreateNoticiaDto, UpdateNoticiaDto, FiltrosNoticiaAdmin, FiltrosFeedNoticia } from './noticia.dto';
 import { DocumentoConvocatoria } from '../convocatoria/documento-convocatoria.entity';
@@ -12,9 +12,19 @@ import { Capitulo } from '../normativa/capitulo.entity';
 import { Titulo } from '../normativa/titulo.entity';
 import { UsuarioOposicion } from '../usuario/usuario-oposicion.entity';
 import { NotificacionService } from '../notificacion/notificacion.service';
+import { ampliar, CambiosLey, contenidoDe, resumenDe, vinetasDe } from './cambios-ley.util';
 
 // Código de error de Postgres para violación de constraint UNIQUE.
 const PG_UNIQUE_VIOLATION = '23505';
+
+/** Qué noticia ha salido de un cambio en una ley, para enseñárselo al admin. */
+export interface NoticiaDeCambio {
+  noticiaId: string;
+  oposicion: string;
+  anyo: number;
+  temas: number[]; // temas de esa convocatoria vinculados a lo que ha cambiado
+  ampliada: boolean; // true: se ha añadido a una noticia que ya estaba pendiente de publicar
+}
 
 @Injectable()
 export class NoticiaService {
@@ -47,6 +57,9 @@ export class NoticiaService {
     const qb = this.noticiaRepo
       .createQueryBuilder('n')
       .leftJoinAndSelect('n.convocatoria', 'convocatoria')
+      // ⭐ De qué oposición es la convocatoria: con varias, «Convocatoria 2026» no bastaba
+      .leftJoin('convocatoria.oposicion', 'convOposicion')
+      .addSelect(['convOposicion.id', 'convOposicion.nombre'])
       .leftJoinAndSelect('n.oposicion', 'oposicion')
       .leftJoinAndSelect('n.ley', 'ley')
       .leftJoinAndSelect('n.versionLey', 'versionLey')
@@ -75,6 +88,8 @@ export class NoticiaService {
     return this.noticiaRepo
       .createQueryBuilder('n')
       .leftJoinAndSelect('n.convocatoria', 'convocatoria')
+      .leftJoin('convocatoria.oposicion', 'convOposicion')
+      .addSelect(['convOposicion.id', 'convOposicion.nombre'])
       .leftJoinAndSelect('n.oposicion', 'oposicion')
       .leftJoinAndSelect('n.ley', 'ley')
       .leftJoinAndSelect('n.versionLey', 'versionLey')
@@ -171,7 +186,8 @@ export class NoticiaService {
   /**
    * Al publicarse una noticia (por primera vez), calcula qué usuarios deben
    * ser notificados según el ámbito de la noticia y dispara
-   * NotificacionService.notificarNuevaNoticia. Idempotente gracias a
+   * NotificacionService.notificarNuevaNoticia (o notificarCambioNormativo si es
+   * legislativa: la controla «Cambios en la normativa»). Idempotente gracias a
    * `notificacionEnviada`: si la noticia se despublica y se vuelve a publicar,
    * no se duplican notificaciones.
    */
@@ -219,7 +235,11 @@ export class NoticiaService {
     if (usuarioIds.length === 0) return;
 
     const urlAccion = oposicionIdParaUrl ? `/app/oposicion/${oposicionIdParaUrl}/noticias` : undefined;
-    await this.notificacionService.notificarNuevaNoticia(usuarioIds, noticia.titulo, urlAccion);
+    if (noticia.tipo === TipoNoticia.LEGISLATIVA) {
+      await this.notificacionService.notificarCambioNormativo(usuarioIds, noticia.titulo, noticia.resumen, urlAccion);
+    } else {
+      await this.notificacionService.notificarNuevaNoticia(usuarioIds, noticia.titulo, urlAccion);
+    }
   }
 
   async despublicar(id: string): Promise<Noticia> {
@@ -484,5 +504,113 @@ export class NoticiaService {
     }
 
     return creadas;
+  }
+
+  /**
+   * ⭐ Cambia el texto de una ley que ya estaba en la app («Actualizar desde JSON» o al editar un
+   * artículo o una disposición): crea una noticia EN BORRADOR por cada convocatoria que usa la ley,
+   * con la lista de lo que cambia. El admin la revisa y, al publicarla, sale el aviso a los usuarios.
+   *
+   * - Si ya hay una noticia de esa ley pendiente de publicar, se amplía en vez de crear otra.
+   * - No llevan `versionLey`: el índice único convocatoria + versión solo deja una por versión, y una
+   *   misma versión se actualiza muchas veces.
+   * - Convocatorias: las activas y las cerradas que alguien sigue preparando.
+   */
+  async registrarCambiosDeLey(versionLeyId: string, cambios: CambiosLey): Promise<NoticiaDeCambio[]> {
+    const vinetas = vinetasDe(cambios);
+    if (!vinetas.length) return [];
+
+    const version = await this.versionLeyRepo.findOne({
+      where: { id: versionLeyId },
+      relations: ['ley'],
+      select: { id: true, activa: true, referenciaBoe: true, ley: { id: true, nombre: true } },
+    });
+    // Las versiones antiguas no se estudian: corregirlas no es una novedad para nadie
+    if (!version?.ley || !version.activa) return [];
+    const leyId = version.ley.id;
+
+    const convocatorias: { id: string; anyo: number; oposicion: string; temas: number[] | null }[] = await this.noticiaRepo.query(
+      `WITH v AS (SELECT id FROM versiones_ley WHERE "leyId" = $1),
+            t AS (SELECT id FROM titulos WHERE "versionLeyId" IN (SELECT id FROM v)),
+            c AS (SELECT id, "tituloRefId" FROM capitulos WHERE "tituloRefId" IN (SELECT id FROM t)),
+            s AS (SELECT id, "capituloId" FROM secciones WHERE "capituloId" IN (SELECT id FROM c)),
+            a AS (SELECT id, numero, "tituloRefId", "capituloId", "seccionId" FROM articulos
+                   WHERE "tituloRefId" IN (SELECT id FROM t) OR "capituloId" IN (SELECT id FROM c) OR "seccionId" IN (SELECT id FROM s)),
+            -- Título y capítulo de cada artículo que cambia, cuelgue de donde cuelgue
+            cambiados AS (SELECT a.id, COALESCE(a."capituloId", s."capituloId") AS cap,
+                                 COALESCE(a."tituloRefId", c1."tituloRefId", c2."tituloRefId") AS tit
+                            FROM a LEFT JOIN s ON s.id = a."seccionId"
+                                   LEFT JOIN c c1 ON c1.id = a."capituloId"
+                                   LEFT JOIN c c2 ON c2.id = s."capituloId"
+                           WHERE a.id = ANY($2::uuid[])),
+            enlaces AS (
+              SELECT te."convocatoriaId" AS conv, te.numero AS tema,
+                     (tn."versionLeyId" IS NOT NULL
+                       OR an.numero = ANY($3::text[])
+                       OR tn."capituloId" IN (SELECT cap FROM cambiados)
+                       OR tn."tituloId" IN (SELECT tit FROM cambiados)) AS afectado
+                FROM temas_normativa tn
+                JOIN temas te ON te.id = tn."temaId"
+                LEFT JOIN a an ON an.id = tn."articuloId"
+               WHERE an.id IS NOT NULL OR tn."versionLeyId" IN (SELECT id FROM v)
+                  OR tn."tituloId" IN (SELECT id FROM t) OR tn."capituloId" IN (SELECT id FROM c))
+       SELECT co.id, co.anyo, o.nombre AS oposicion,
+              (SELECT array_agg(DISTINCT e.tema ORDER BY e.tema) FROM enlaces e WHERE e.conv = co.id AND e.afectado) AS temas
+         FROM convocatorias co
+         JOIN oposiciones o ON o.id = co."oposicionId"
+        WHERE (co.id IN (SELECT conv FROM enlaces)
+               OR co."oposicionId" IN (SELECT "oposicionId" FROM oposiciones_leyes WHERE "leyId" = $1))
+          AND (co.estado = 'activa'
+               OR (co.estado = 'cerrada' AND EXISTS (
+                     SELECT 1 FROM usuario_oposiciones uo WHERE uo."convocatoriaActivaId" = co.id AND uo.activa)))
+        ORDER BY o.nombre, co.anyo DESC`,
+      [leyId, cambios.articulos.map((a) => a.id), cambios.articulos.map((a) => a.numero).filter(Boolean)],
+    );
+    if (!convocatorias.length) {
+      this.logger.log(`Cambios en ${version.ley.nombre}: ninguna convocatoria en uso tiene esta ley; no se crea noticia`);
+      return [];
+    }
+
+    const boe = /BOE-A-\d{4}-\d+/.exec(version.referenciaBoe ?? '')?.[0];
+
+    return this.noticiaRepo.manager.transaction(async (m) => {
+      // De una en una por ley: dos ediciones seguidas no deben crear dos noticias
+      await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`noticia-ley:${leyId}`]);
+      const res: NoticiaDeCambio[] = [];
+      for (const conv of convocatorias) {
+        const temas = (conv.temas ?? []).map(Number);
+        const pendiente = await m.findOne(Noticia, {
+          where: {
+            ley: { id: leyId } as any,
+            convocatoria: { id: conv.id } as any,
+            versionLey: IsNull() as any,
+            origen: OrigenNoticia.CAMBIO_NORMATIVA,
+            publicada: false,
+            notificacionEnviada: false, // si ya se avisó y luego se ocultó, los cambios nuevos van aparte
+          },
+          order: { creadoEn: 'DESC' },
+        });
+        if (pendiente) {
+          await m.update(Noticia, pendiente.id, ampliar(pendiente, vinetas, temas));
+          res.push({ noticiaId: pendiente.id, oposicion: conv.oposicion, anyo: conv.anyo, temas, ampliada: true });
+          continue;
+        }
+        const nueva = await m.save(m.create(Noticia, {
+          tipo: TipoNoticia.LEGISLATIVA,
+          origen: OrigenNoticia.CAMBIO_NORMATIVA,
+          titulo: `Actualización normativa: ${version.ley.nombre}`,
+          resumen: resumenDe(vinetas),
+          contenido: contenidoDe(vinetas, temas),
+          urlOrigen: boe ? `https://www.boe.es/buscar/act.php?id=${boe}` : null,
+          ley: { id: leyId } as any,
+          convocatoria: { id: conv.id } as any,
+          publicada: false,
+          automatica: true,
+          fechaPublicacion: null, // se pone la del día en que se publique
+        }));
+        res.push({ noticiaId: nueva.id, oposicion: conv.oposicion, anyo: conv.anyo, temas, ampliada: false });
+      }
+      return res;
+    });
   }
 }

@@ -185,18 +185,16 @@ export class NotificacionService {
   });
 }
 
-  async notificarCambioNormativo(usuarioIds: string[], leyNombre: string, resumen: string, versionLeyId?: string): Promise<void> {
-  for (const usuarioId of usuarioIds) {
-    await this.crear({
-      usuarioId,
+  /** Se publica una noticia legislativa: ha cambiado una ley del temario. */
+  async notificarCambioNormativo(usuarioIds: string[], noticiaTitulo: string, resumen?: string | null, urlAccion?: string): Promise<void> {
+    await this.crearVarios(usuarioIds, {
       tipo: TipoNotificacion.CAMBIO_NORMATIVO,
-      titulo: 'Cambio en normativa de tu temario',
-      mensaje: `${leyNombre}: ${resumen}`,
+      titulo: 'Cambia una ley de tu temario',
+      mensaje: resumen?.trim() ? `${noticiaTitulo.trim().replace(/\.$/, '')}. ${resumen.trim()}` : noticiaTitulo,
       prioridad: PrioridadNotificacion.ALTA,
-      urlAccion: versionLeyId ? `/app/ley/${versionLeyId}` : undefined,
+      urlAccion,
     });
   }
-}
 
   async notificarRetoDiario(usuarioIds: string[]): Promise<void> {
     for (const usuarioId of usuarioIds) {

@@ -9,6 +9,8 @@ import { Seccion } from '../normativa/seccion.entity';
 import { Capitulo } from '../normativa/capitulo.entity';
 import { Titulo } from '../normativa/titulo.entity';
 import { claveArticulo, normalizarContenido, relocalizarFragmento } from './texto-legal.util';
+import { NoticiaDeCambio, NoticiaService } from '../noticia/noticia.service';
+import { CambiosLey, mismoTexto } from '../noticia/cambios-ley.util';
 
 type NodoJson = { numero?: string | null; nombre?: string | null };
 interface ArticuloJson { numero: string; titulo?: string | null; contenido: string; ruta?: string; nodos?: { titulo?: NodoJson; capitulo?: NodoJson; seccion?: NodoJson } }
@@ -34,6 +36,9 @@ export interface ResultadoActualizacion {
   // ⭐ Títulos, capítulos y secciones cuyo número o nombre cambia (p. ej. "2.ª" «bis De la…» → "2.ª bis" «De la…»)
   estructura: { aCambiar: number; cambios: string[] };
   muestras: { numero: string; antes: string; despues: string }[];
+  // ⭐ Solo al aplicar: noticias en borrador creadas (o ampliadas) para revisar y publicar.
+  // null = los cambios se han guardado, pero la noticia no se pudo crear.
+  noticias?: NoticiaDeCambio[] | null;
 }
 
 /**
@@ -58,6 +63,7 @@ export class SincronizacionTextoService {
     private readonly disposicionRepo: Repository<Disposicion>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly noticiaService: NoticiaService,
   ) {}
 
   async actualizarDesdeJson(versionId: string, estructura: EstructuraJson, aplicar = false): Promise<ResultadoActualizacion> {
@@ -89,6 +95,8 @@ export class SincronizacionTextoService {
     const porClave = new Map<string, ArticuloJson>();
     for (const a of articulosJson) porClave.set(claveArticulo(a.numero), a);
 
+    // ⭐ Lo que irá en la noticia (sin los cambios que solo son de espacios, comillas o guiones)
+    const novedades: CambiosLey = { articulos: [], disposiciones: [] };
     const cambiosArt: { id: string; contenido?: string; titulo?: string }[] = [];
     const clavesBd = new Set<string>();
     for (const art of articulosBd) {
@@ -106,6 +114,10 @@ export class SincronizacionTextoService {
       if (cambio.contenido === undefined && cambio.titulo === undefined) { r.articulos.sinCambios++; continue; }
       r.articulos.aCambiar++;
       cambiosArt.push(cambio);
+      if ((cambio.contenido !== undefined && !mismoTexto(cambio.contenido, art.contenido))
+        || (cambio.titulo !== undefined && !mismoTexto(cambio.titulo, art.titulo))) {
+        novedades.articulos.push({ id: art.id, numero: art.numero });
+      }
       if (cambio.contenido !== undefined && r.muestras.length < 5) {
         r.muestras.push({ numero: art.numero, antes: art.contenido, despues: contenido });
       }
@@ -128,9 +140,15 @@ export class SincronizacionTextoService {
       dispJsonClaves.add(clave);
       const existente = dispBd.get(clave);
       const contenido = normalizarContenido(d.contenido);
-      if (!existente) { nuevasDisp.push({ ...d, contenido }); r.disposiciones.nuevas++; continue; }
+      if (!existente) {
+        nuevasDisp.push({ ...d, contenido });
+        r.disposiciones.nuevas++;
+        novedades.disposiciones.push({ categoria: d.categoria, etiqueta: d.etiqueta, estado: 'nuevo' });
+        continue;
+      }
       if (contenido === existente.contenido) { r.disposiciones.sinCambios++; continue; }
       cambiosDisp.push({ id: existente.id, contenido });
+      if (!mismoTexto(contenido, existente.contenido)) novedades.disposiciones.push({ categoria: d.categoria, etiqueta: d.etiqueta });
       r.disposiciones.aCambiar++;
     }
     for (const d of disposicionesBd) {
@@ -153,7 +171,7 @@ export class SincronizacionTextoService {
         await m.createQueryBuilder().update(Articulo).set({ orden: () => 'orden + 1' })
           .where(`"${campo}Id" = :id AND orden >= :pos`, { id, pos }).execute();
         for (const ref of n.vecinos) if (ref.contenedor.campo === campo && ref.contenedor.id === id && ref.orden >= pos) ref.orden++;
-        await m.save(m.create(Articulo, {
+        const creado: any = await m.save(m.create(Articulo, {
           orden: pos,
           numero: n.json.numero,
           titulo: (n.json.titulo ?? '').trim() || undefined,
@@ -163,6 +181,7 @@ export class SincronizacionTextoService {
           [campo]: { id } as any,
         } as any));
         n.propio.orden = pos;
+        novedades.articulos.push({ id: creado.id, numero: n.json.numero, estado: 'nuevo' });
       }
       for (const c of cambiosEstructura) await m.update(c.entidad as any, c.id, { numero: c.numero, nombre: c.nombre });
       for (const c of cambiosDisp) await m.update(Disposicion, c.id, { contenido: c.contenido });
@@ -182,6 +201,14 @@ export class SincronizacionTextoService {
       `Actualizar desde JSON ${version.ley?.nombre ?? ''} v${version.version}: ` +
         `${r.articulos.aCambiar} artículos (${r.articulos.creados.length} nuevos), ${r.estructura.aCambiar} títulos/capítulos/secciones y ${r.disposiciones.aCambiar + r.disposiciones.nuevas} disposiciones`,
     );
+
+    // Fuera de la transacción: si la noticia falla, la ley se queda actualizada igualmente
+    try {
+      r.noticias = await this.noticiaService.registrarCambiosDeLey(versionId, novedades);
+    } catch (e: any) {
+      this.logger.error(`No se pudo crear la noticia del cambio de ley (versión ${versionId}): ${e?.message}`);
+      r.noticias = null;
+    }
     return r;
   }
 

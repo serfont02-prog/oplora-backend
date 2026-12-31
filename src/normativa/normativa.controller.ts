@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Param, Body, UseGuards, Request, Query, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, UseGuards, Request, Query, Patch, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Brackets } from 'typeorm';
 import { Titulo } from './titulo.entity';
@@ -12,10 +12,14 @@ import { Seccion } from './seccion.entity';
 import { Disposicion } from './disposicion.entity';
 import { In } from 'typeorm';
 import { EditarArticuloDto, EditarDisposicionDto } from './normativa.dto';
+import { NoticiaService } from '../noticia/noticia.service';
+import { CambiosLey, mismoTexto } from '../noticia/cambios-ley.util';
 
 @Controller('normativa')
 @UseGuards(JwtAuthGuard)
 export class NormativaController {
+  private readonly logger = new Logger(NormativaController.name);
+
   constructor(
     @InjectRepository(Titulo)
     private readonly tituloRepo: Repository<Titulo>,
@@ -28,6 +32,7 @@ export class NormativaController {
     @InjectRepository(Disposicion) 
     private readonly disposicionRepo: Repository<Disposicion>,
     private readonly normativaService: NormativaService,
+    private readonly noticiaService: NoticiaService,
     
   ) {}
 
@@ -340,8 +345,39 @@ async editarArticulo(
   @Param('id') id: string,
   @Body() dto: EditarArticuloDto,
 ) {
+  const antes = await this.articuloRepo.findOne({ where: { id } });
+  if (!antes) throw new NotFoundException('Artículo no encontrado');
   await this.articuloRepo.update(id, dto);
-  return this.articuloRepo.findOne({ where: { id } });
+  const articulo = (await this.articuloRepo.findOne({ where: { id } }))!;
+
+  // ⭐ Si cambia de verdad, noticia en borrador para revisar (o se añade a la que esté pendiente)
+  const dejaDeEstarVigente = antes.vigente && !articulo.vigente;
+  if (dejaDeEstarVigente || !mismoTexto(antes.contenido, articulo.contenido) || !mismoTexto(antes.titulo, articulo.titulo)) {
+    const [fila] = await this.articuloRepo.query(
+      `SELECT COALESCE(t1."versionLeyId", t2."versionLeyId", t3."versionLeyId") AS version
+         FROM articulos a
+         LEFT JOIN titulos t1 ON t1.id = a."tituloRefId"
+         LEFT JOIN capitulos c2 ON c2.id = a."capituloId" LEFT JOIN titulos t2 ON t2.id = c2."tituloRefId"
+         LEFT JOIN secciones s ON s.id = a."seccionId" LEFT JOIN capitulos c3 ON c3.id = s."capituloId" LEFT JOIN titulos t3 ON t3.id = c3."tituloRefId"
+        WHERE a.id = $1`,
+      [id],
+    );
+    await this.avisarDeCambio(fila?.version, {
+      articulos: [{ id, numero: articulo.numero, estado: dejaDeEstarVigente ? 'no vigente' : undefined }],
+      disposiciones: [],
+    });
+  }
+  return articulo;
+}
+
+/** La noticia es un efecto secundario: si falla, la edición ya guardada no se pierde. */
+private async avisarDeCambio(versionLeyId: string | undefined, cambios: CambiosLey): Promise<void> {
+  if (!versionLeyId) return;
+  try {
+    await this.noticiaService.registrarCambiosDeLey(versionLeyId, cambios);
+  } catch (e: any) {
+    this.logger.error(`No se pudo crear la noticia del cambio de ley (versión ${versionLeyId}): ${e?.message}`);
+  }
 }
 
   @Patch('disposicion/:id')
@@ -351,7 +387,16 @@ async editarArticulo(
     @Param('id') id: string,
     @Body() dto: EditarDisposicionDto,
   ) {
+    const antes = await this.disposicionRepo.findOne({ where: { id }, relations: ['versionLey'] });
+    if (!antes) throw new NotFoundException('Disposición no encontrada');
     await this.disposicionRepo.update(id, dto);
-    return this.disposicionRepo.findOne({ where: { id } });
+    const disposicion = (await this.disposicionRepo.findOne({ where: { id } }))!;
+    if (!mismoTexto(antes.contenido, disposicion.contenido)) {
+      await this.avisarDeCambio(antes.versionLey?.id, {
+        articulos: [],
+        disposiciones: [{ categoria: disposicion.categoria, etiqueta: disposicion.etiqueta }],
+      });
+    }
+    return disposicion;
   }
 }

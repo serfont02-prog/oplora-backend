@@ -12,6 +12,7 @@ import { PreguntaBanco } from '../tema/pregunta-banco.entity';
 import { NormativaController } from './normativa.controller';
 import { NormativaService } from './normativa.service';
 import { NotificacionModule } from '../notificacion/notificacion.module';
+import { NoticiaModule } from '../noticia/noticia.module';
 import { Seccion } from './seccion.entity';
 import { Disposicion } from './disposicion.entity';
 
@@ -23,6 +24,7 @@ import { Disposicion } from './disposicion.entity';
       VersionLey, Flashcard, PreguntaBanco, Seccion, Disposicion
     ]),
     NotificacionModule,
+    NoticiaModule,
   ],
   controllers: [NormativaController],
   providers: [NormativaService],
