@@ -1,0 +1,1277 @@
+{
+  "fecha": "2026-12-31T13:46:37.969Z",
+  "api": "https://oplora-backend-production.up.railway.app",
+  "convocatoria": {
+    "id": "3adc35ae-b589-422a-bad9-d0e338d436ce",
+    "anyo": 2026
+  },
+  "carpeta": "C:\\Users\\serfo\\Desktop\\AGE\\AGE C1\\Temas unificados (app)",
+  "opciones": {
+    "reemplazar": true,
+    "orden": 0
+  },
+  "acciones": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "tipo": "reemplazar",
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "existentes": [
+        {
+          "id": "bf3ce5b2-a83e-4576-bddc-973e0bd79207",
+          "titulo": "Tema 1"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "tipo": "reemplazar",
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "existentes": [
+        {
+          "id": "2f792816-182d-4072-8eed-5cc17d6dfaf9",
+          "titulo": "Tema 2"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "tipo": "reemplazar",
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "existentes": [
+        {
+          "id": "955fcd03-8617-409e-a174-04c3c2031ce9",
+          "titulo": "Tema 3"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "tipo": "reemplazar",
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "existentes": [
+        {
+          "id": "352d584b-e70f-4a37-805c-5db66a9b50cd",
+          "titulo": "Tema 4"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "tipo": "reemplazar",
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "existentes": [
+        {
+          "id": "0153b93d-eaa0-4164-9b93-6aa776606e75",
+          "titulo": "Tema 5"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "tipo": "reemplazar",
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "existentes": [
+        {
+          "id": "6e43f4d2-cc37-42e2-9de3-0b70a25c8fb3",
+          "titulo": "Tema 6"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "tipo": "reemplazar",
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "existentes": [
+        {
+          "id": "e883e674-0351-4f0c-b3aa-277836805404",
+          "titulo": "Tema 7"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "tipo": "reemplazar",
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "existentes": [
+        {
+          "id": "f2e8ce3e-061d-4d6a-bcb5-c271c201639e",
+          "titulo": "Tema 8"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "tipo": "reemplazar",
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "existentes": [
+        {
+          "id": "bc2e6f0a-acc5-4add-a483-f135a5230dff",
+          "titulo": "Tema 9"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "tipo": "reemplazar",
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "existentes": [
+        {
+          "id": "6b764eba-512b-4ae6-afe7-7a248091ee17",
+          "titulo": "Tema 10"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "tipo": "reemplazar",
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "existentes": [
+        {
+          "id": "b6507627-26e4-4062-8ec3-e0129bc0e91f",
+          "titulo": "Tema 11"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "tipo": "reemplazar",
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "existentes": [
+        {
+          "id": "f6c0a32c-f49e-4167-b86e-7b2c5ebe1dc6",
+          "titulo": "Tema 12"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "tipo": "reemplazar",
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "existentes": [
+        {
+          "id": "04028210-e352-4546-b80b-6bf78b2d1541",
+          "titulo": "Tema 13"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "tipo": "reemplazar",
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "existentes": [
+        {
+          "id": "40be6919-8666-412a-89e4-2c1ba3235771",
+          "titulo": "Tema 14"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "tipo": "reemplazar",
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "existentes": [
+        {
+          "id": "5b0943f1-e620-466d-9654-36fee7b0bfb1",
+          "titulo": "Tema 15"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "tipo": "reemplazar",
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "existentes": [
+        {
+          "id": "2e07d279-72d6-4649-8f33-c4dcd7bc2955",
+          "titulo": "Tema 16"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "tipo": "reemplazar",
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "existentes": [
+        {
+          "id": "4e64bf54-a62b-48e6-9ce0-f14f8b4a08cd",
+          "titulo": "Tema 17"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "tipo": "reemplazar",
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "existentes": [
+        {
+          "id": "f0835e4b-a781-4255-a4b1-2a6a4cacb85a",
+          "titulo": "Tema 18"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "tipo": "reemplazar",
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "existentes": [
+        {
+          "id": "6879b472-78ee-42ea-824a-3012f7f818df",
+          "titulo": "Tema 19"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "tipo": "reemplazar",
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "existentes": [
+        {
+          "id": "01891274-9843-40b6-a7a5-59069f28598b",
+          "titulo": "Tema 20"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "tipo": "reemplazar",
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "existentes": [
+        {
+          "id": "3fbdf012-f918-4bf3-8783-8120d6c8ee37",
+          "titulo": "Tema 21"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "tipo": "reemplazar",
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "existentes": [
+        {
+          "id": "26bc7078-0284-4594-b6f4-98c5012df6a0",
+          "titulo": "Tema 22"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "tipo": "reemplazar",
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "existentes": [
+        {
+          "id": "12304913-b206-4fa2-b598-06f67c46ce59",
+          "titulo": "Tema 23"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "tipo": "reemplazar",
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "existentes": [
+        {
+          "id": "33c373b1-8331-429a-88e9-16a4b85a1e92",
+          "titulo": "Tema 24"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "tipo": "reemplazar",
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "existentes": [
+        {
+          "id": "498a4398-f219-4290-b625-d7a026ea7e92",
+          "titulo": "Tema 25"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "tipo": "reemplazar",
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "existentes": [
+        {
+          "id": "9ba57574-d0bf-4832-abc3-8688852bef24",
+          "titulo": "Tema 26"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "tipo": "reemplazar",
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "existentes": [
+        {
+          "id": "a431aecf-b762-4289-81f9-5bd615568091",
+          "titulo": "Tema 27"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "tipo": "reemplazar",
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "existentes": [
+        {
+          "id": "69000cc9-fba2-48d8-bf9d-8a2fb6223006",
+          "titulo": "Tema 28"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "tipo": "reemplazar",
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "existentes": [
+        {
+          "id": "36267a79-07d1-4aa9-87cb-e10179424a90",
+          "titulo": "Tema 29"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "tipo": "reemplazar",
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "existentes": [
+        {
+          "id": "f11a4787-b14c-4a07-b51f-cb1f2dcb8276",
+          "titulo": "Tema 30"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "tipo": "reemplazar",
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "existentes": [
+        {
+          "id": "0d182e40-6e9d-4c2c-8442-216448bf8967",
+          "titulo": "Tema 31"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "tipo": "reemplazar",
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "existentes": [
+        {
+          "id": "a262811e-c56d-4d5c-9eac-0ed483765042",
+          "titulo": "Tema 32"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "tipo": "reemplazar",
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "existentes": [
+        {
+          "id": "1d309ec9-7c3a-41a1-ad83-5b33c8b8ba2f",
+          "titulo": "Tema 33"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "tipo": "reemplazar",
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "existentes": [
+        {
+          "id": "83bc6be7-b460-4110-ad97-25cc28e39a82",
+          "titulo": "Tema 34"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "tipo": "reemplazar",
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "existentes": [
+        {
+          "id": "057b9951-03f7-4479-a3de-9deb23ac38d7",
+          "titulo": "Tema 35"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "tipo": "reemplazar",
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "existentes": [
+        {
+          "id": "c981879a-b1e8-478b-8735-5cbd866e46c3",
+          "titulo": "Tema 36"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "tipo": "reemplazar",
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "existentes": [
+        {
+          "id": "2634f115-f163-446b-a372-74c17ef9cbee",
+          "titulo": "Tema 37"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "tipo": "reemplazar",
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "existentes": [
+        {
+          "id": "ece959fd-92e4-4ae6-8e68-841eb0b09673",
+          "titulo": "Tema 38"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "tipo": "reemplazar",
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "existentes": [
+        {
+          "id": "efc35f5c-a17d-49e8-9e28-a6561e92e409",
+          "titulo": "Tema 39"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "tipo": "reemplazar",
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "existentes": [
+        {
+          "id": "eabac90d-704b-4944-9831-849928a055c6",
+          "titulo": "Tema 40"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "tipo": "reemplazar",
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "existentes": [
+        {
+          "id": "5c6d82a1-0663-40e7-ba4f-2b62589b6a39",
+          "titulo": "Tema 41"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "tipo": "reemplazar",
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "existentes": [
+        {
+          "id": "9d1a34de-716c-4185-bdf8-ce12c3f1129e",
+          "titulo": "Tema 42"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "tipo": "reemplazar",
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "existentes": [
+        {
+          "id": "3b0ab86d-4d8d-4dca-9b52-00cfc53d0b4b",
+          "titulo": "Tema 43"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "tipo": "reemplazar",
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "existentes": [
+        {
+          "id": "89abaeb9-fb76-4432-9e69-e4dd960a8bf4",
+          "titulo": "Tema 44"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "tipo": "reemplazar",
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "existentes": [
+        {
+          "id": "7a4f2124-8e68-40fb-b832-55d3100e9646",
+          "titulo": "Tema 45"
+        }
+      ]
+    }
+  ],
+  "resultados": [
+    {
+      "archivo": "Tema 1.pdf",
+      "titulo": "Tema 1",
+      "numeroTema": 1,
+      "temaId": "8b51aad5-c603-4e39-aba9-43605f9119d8",
+      "tipo": "reemplazar",
+      "creadoId": "2510eda6-8a40-4d23-8386-e85da4cbb2c1",
+      "lectura": "127 bloques · 43 títulos · 34 recuadros · preguntas: 8 oficiales, 5 Oplora",
+      "borrados": [
+        {
+          "id": "bf3ce5b2-a83e-4576-bddc-973e0bd79207",
+          "titulo": "Tema 1"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 2.pdf",
+      "titulo": "Tema 2",
+      "numeroTema": 2,
+      "temaId": "e8872ee7-c677-4b1e-8644-bbab76e81dac",
+      "tipo": "reemplazar",
+      "creadoId": "8504315a-405a-4926-bf76-b1c467fb42bb",
+      "lectura": "61 bloques · 20 títulos · 20 recuadros · preguntas: 5 oficiales, 3 Oplora",
+      "borrados": [
+        {
+          "id": "2f792816-182d-4072-8eed-5cc17d6dfaf9",
+          "titulo": "Tema 2"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 3.pdf",
+      "titulo": "Tema 3",
+      "numeroTema": 3,
+      "temaId": "113b771f-c426-440c-8ad3-8bbe8b1a57cd",
+      "tipo": "reemplazar",
+      "creadoId": "905e485e-9b04-4130-b88d-0f4b6a2aff3e",
+      "lectura": "68 bloques · 18 títulos · 22 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "955fcd03-8617-409e-a174-04c3c2031ce9",
+          "titulo": "Tema 3"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 4.pdf",
+      "titulo": "Tema 4",
+      "numeroTema": 4,
+      "temaId": "0d23fc2d-019b-4a2b-bd06-ac3ed203627a",
+      "tipo": "reemplazar",
+      "creadoId": "22c011e9-e138-4e32-9ca4-25683368f007",
+      "lectura": "74 bloques · 23 títulos · 20 recuadros · preguntas: 5 oficiales, 2 Oplora",
+      "borrados": [
+        {
+          "id": "352d584b-e70f-4a37-805c-5db66a9b50cd",
+          "titulo": "Tema 4"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 5.pdf",
+      "titulo": "Tema 5",
+      "numeroTema": 5,
+      "temaId": "fc93181b-35e3-4cd5-b0b7-05d34f15da78",
+      "tipo": "reemplazar",
+      "creadoId": "acb9763b-c731-483e-94f1-1c8f59fe59cd",
+      "lectura": "94 bloques · 34 títulos · 24 recuadros · preguntas: 10 oficiales, 1 Oplora",
+      "borrados": [
+        {
+          "id": "0153b93d-eaa0-4164-9b93-6aa776606e75",
+          "titulo": "Tema 5"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 6.pdf",
+      "titulo": "Tema 6",
+      "numeroTema": 6,
+      "temaId": "73d9f2ee-394f-4a4b-af37-c4dbf6981d08",
+      "tipo": "reemplazar",
+      "creadoId": "8368ff30-110a-4ea6-8e7a-ae9fdd08e138",
+      "lectura": "33 bloques · 11 títulos · 12 recuadros · preguntas: 4 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "6e43f4d2-cc37-42e2-9de3-0b70a25c8fb3",
+          "titulo": "Tema 6"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 7.pdf",
+      "titulo": "Tema 7",
+      "numeroTema": 7,
+      "temaId": "8e630e11-accf-4f89-87e1-2870bb1d1d8e",
+      "tipo": "reemplazar",
+      "creadoId": "0001ee9c-a646-49ae-b437-a7696f49fd67",
+      "lectura": "91 bloques · 29 títulos · 30 recuadros · preguntas: 7 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "e883e674-0351-4f0c-b3aa-277836805404",
+          "titulo": "Tema 7"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 8.pdf",
+      "titulo": "Tema 8",
+      "numeroTema": 8,
+      "temaId": "36c8c268-c25f-4d08-aa04-4fd4e84b4f57",
+      "tipo": "reemplazar",
+      "creadoId": "5d15dda8-92e0-4630-aa7f-f25f4396bc02",
+      "lectura": "81 bloques · 24 títulos · 25 recuadros · preguntas: 9 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "f2e8ce3e-061d-4d6a-bcb5-c271c201639e",
+          "titulo": "Tema 8"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 9.pdf",
+      "titulo": "Tema 9",
+      "numeroTema": 9,
+      "temaId": "da56a16d-11de-4b04-8253-07977478b2ad",
+      "tipo": "reemplazar",
+      "creadoId": "deab702b-6fe6-4de9-b73e-920e73839d79",
+      "lectura": "56 bloques · 21 títulos · 14 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "bc2e6f0a-acc5-4add-a483-f135a5230dff",
+          "titulo": "Tema 9"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 10.pdf",
+      "titulo": "Tema 10",
+      "numeroTema": 10,
+      "temaId": "65834a77-23d8-4659-9a1f-f7c782a08e2b",
+      "tipo": "reemplazar",
+      "creadoId": "efe6d14f-d607-4dfb-8dcc-2db696419e8b",
+      "lectura": "66 bloques · 19 títulos · 19 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "6b764eba-512b-4ae6-afe7-7a248091ee17",
+          "titulo": "Tema 10"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 11.pdf",
+      "titulo": "Tema 11",
+      "numeroTema": 11,
+      "temaId": "ba8d6b11-178b-4ff7-9cba-b735a1f1a444",
+      "tipo": "reemplazar",
+      "creadoId": "5319aa5d-28c2-4aff-8416-725d5368262d",
+      "lectura": "53 bloques · 13 títulos · 19 recuadros · preguntas: 9 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "b6507627-26e4-4062-8ec3-e0129bc0e91f",
+          "titulo": "Tema 11"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 12.pdf",
+      "titulo": "Tema 12",
+      "numeroTema": 12,
+      "temaId": "2a843c3e-d1d7-4201-8b81-d2a2f4dfb495",
+      "tipo": "reemplazar",
+      "creadoId": "a849cb42-17ec-4f81-99ea-0bccc8fadbdd",
+      "lectura": "61 bloques · 16 títulos · 19 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "f6c0a32c-f49e-4167-b86e-7b2c5ebe1dc6",
+          "titulo": "Tema 12"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 13.pdf",
+      "titulo": "Tema 13",
+      "numeroTema": 13,
+      "temaId": "47620f65-de7a-4cbf-8d60-c1700561531f",
+      "tipo": "reemplazar",
+      "creadoId": "afd300de-61b7-44fe-9312-37ec743cf8b7",
+      "lectura": "63 bloques · 18 títulos · 23 recuadros · preguntas: 7 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "04028210-e352-4546-b80b-6bf78b2d1541",
+          "titulo": "Tema 13"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 14.pdf",
+      "titulo": "Tema 14",
+      "numeroTema": 14,
+      "temaId": "197ed7db-6071-43a5-ac40-a9faafdf5c8b",
+      "tipo": "reemplazar",
+      "creadoId": "07ac15ea-2b3c-4c20-9c83-0794c234fb63",
+      "lectura": "52 bloques · 17 títulos · 15 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "40be6919-8666-412a-89e4-2c1ba3235771",
+          "titulo": "Tema 14"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 15.pdf",
+      "titulo": "Tema 15",
+      "numeroTema": 15,
+      "temaId": "7b083472-2c56-4732-b3f1-b540a8f147ef",
+      "tipo": "reemplazar",
+      "creadoId": "a1eb8581-f9df-493c-a0c4-1983fde6c273",
+      "lectura": "69 bloques · 26 títulos · 20 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "5b0943f1-e620-466d-9654-36fee7b0bfb1",
+          "titulo": "Tema 15"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 16.pdf",
+      "titulo": "Tema 16",
+      "numeroTema": 16,
+      "temaId": "d1e84e42-6c40-4c26-80b5-991e38061043",
+      "tipo": "reemplazar",
+      "creadoId": "35f6739c-f8d4-4619-82d6-d4035d233382",
+      "lectura": "55 bloques · 17 títulos · 18 recuadros · preguntas: 4 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "2e07d279-72d6-4649-8f33-c4dcd7bc2955",
+          "titulo": "Tema 16"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 17.pdf",
+      "titulo": "Tema 17",
+      "numeroTema": 17,
+      "temaId": "1b3aee70-c79f-44e2-867d-20ed8d446a23",
+      "tipo": "reemplazar",
+      "creadoId": "78539b2e-ac58-421c-b35e-e46509284e63",
+      "lectura": "75 bloques · 22 títulos · 29 recuadros · preguntas: 11 oficiales, 2 Oplora",
+      "borrados": [
+        {
+          "id": "4e64bf54-a62b-48e6-9ce0-f14f8b4a08cd",
+          "titulo": "Tema 17"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 18.pdf",
+      "titulo": "Tema 18",
+      "numeroTema": 18,
+      "temaId": "3e6e6284-c559-4053-979c-b2c062fb188a",
+      "tipo": "reemplazar",
+      "creadoId": "eb88864f-b442-4a41-b2c4-5330071a19f7",
+      "lectura": "88 bloques · 23 títulos · 36 recuadros · preguntas: 16 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "f0835e4b-a781-4255-a4b1-2a6a4cacb85a",
+          "titulo": "Tema 18"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 19.pdf",
+      "titulo": "Tema 19",
+      "numeroTema": 19,
+      "temaId": "82062298-e23e-40f8-927d-e993ca74ef80",
+      "tipo": "reemplazar",
+      "creadoId": "dbc53f20-bcaa-4c59-a07b-836aba355ba9",
+      "lectura": "86 bloques · 30 títulos · 28 recuadros · preguntas: 14 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "6879b472-78ee-42ea-824a-3012f7f818df",
+          "titulo": "Tema 19"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 20.pdf",
+      "titulo": "Tema 20",
+      "numeroTema": 20,
+      "temaId": "460221c5-92b8-481e-9525-68c2d0599b42",
+      "tipo": "reemplazar",
+      "creadoId": "d530c155-98be-4336-a4a9-13407484a29a",
+      "lectura": "49 bloques · 13 títulos · 14 recuadros · preguntas: 0 oficiales, 3 Oplora",
+      "borrados": [
+        {
+          "id": "01891274-9843-40b6-a7a5-59069f28598b",
+          "titulo": "Tema 20"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 21.pdf",
+      "titulo": "Tema 21",
+      "numeroTema": 21,
+      "temaId": "5a33b14f-b1aa-4055-b11b-c5364554bf46",
+      "tipo": "reemplazar",
+      "creadoId": "2b348546-051c-4671-af3f-bdea6d79cb0e",
+      "lectura": "63 bloques · 21 títulos · 18 recuadros · preguntas: 4 oficiales, 1 Oplora",
+      "borrados": [
+        {
+          "id": "3fbdf012-f918-4bf3-8783-8120d6c8ee37",
+          "titulo": "Tema 21"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 22.pdf",
+      "titulo": "Tema 22",
+      "numeroTema": 22,
+      "temaId": "57949a5d-3fdd-40c6-9c21-c67601c95ba0",
+      "tipo": "reemplazar",
+      "creadoId": "927930c5-51cb-4d3c-b879-ad85cb9faf5d",
+      "lectura": "101 bloques · 33 títulos · 22 recuadros · preguntas: 6 oficiales, 2 Oplora",
+      "borrados": [
+        {
+          "id": "26bc7078-0284-4594-b6f4-98c5012df6a0",
+          "titulo": "Tema 22"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 23.pdf",
+      "titulo": "Tema 23",
+      "numeroTema": 23,
+      "temaId": "d3211211-cbd2-4b6d-9125-c43947ecf0d8",
+      "tipo": "reemplazar",
+      "creadoId": "73e33355-084c-4332-b575-b05656483f72",
+      "lectura": "54 bloques · 16 títulos · 16 recuadros · preguntas: 3 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "12304913-b206-4fa2-b598-06f67c46ce59",
+          "titulo": "Tema 23"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 24.pdf",
+      "titulo": "Tema 24",
+      "numeroTema": 24,
+      "temaId": "fbadcd6c-a5a0-4e9c-81e7-80e85ce5d026",
+      "tipo": "reemplazar",
+      "creadoId": "b5bf8153-5a2c-4ead-a306-adfc4f776636",
+      "lectura": "69 bloques · 21 títulos · 18 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "33c373b1-8331-429a-88e9-16a4b85a1e92",
+          "titulo": "Tema 24"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 25.pdf",
+      "titulo": "Tema 25",
+      "numeroTema": 25,
+      "temaId": "1ceab10d-c86d-4169-9946-218734a7da30",
+      "tipo": "reemplazar",
+      "creadoId": "6b3af301-f714-4967-9620-d9997ac597d4",
+      "lectura": "42 bloques · 12 títulos · 11 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "498a4398-f219-4290-b625-d7a026ea7e92",
+          "titulo": "Tema 25"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 26.pdf",
+      "titulo": "Tema 26",
+      "numeroTema": 26,
+      "temaId": "563b8172-5792-4540-9995-325aa70ee06d",
+      "tipo": "reemplazar",
+      "creadoId": "6b9a449e-0a1b-40f6-aed2-318cf5418a09",
+      "lectura": "57 bloques · 15 títulos · 25 recuadros · preguntas: 8 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "9ba57574-d0bf-4832-abc3-8688852bef24",
+          "titulo": "Tema 26"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 27.pdf",
+      "titulo": "Tema 27",
+      "numeroTema": 27,
+      "temaId": "5490d66d-5b28-41c9-88a9-43a7ce5a3d21",
+      "tipo": "reemplazar",
+      "creadoId": "6988d409-6110-47c4-8a27-397f695d3055",
+      "lectura": "62 bloques · 16 títulos · 21 recuadros · preguntas: 4 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "a431aecf-b762-4289-81f9-5bd615568091",
+          "titulo": "Tema 27"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 28.pdf",
+      "titulo": "Tema 28",
+      "numeroTema": 28,
+      "temaId": "2ff5daf4-3ec2-4662-8024-6a406cce108d",
+      "tipo": "reemplazar",
+      "creadoId": "9dc9a823-edc4-443a-b74a-e95d391b28ad",
+      "lectura": "51 bloques · 10 títulos · 21 recuadros · preguntas: 7 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "69000cc9-fba2-48d8-bf9d-8a2fb6223006",
+          "titulo": "Tema 28"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 29.pdf",
+      "titulo": "Tema 29",
+      "numeroTema": 29,
+      "temaId": "3114ae93-a1e2-461b-bf71-6217d79f3654",
+      "tipo": "reemplazar",
+      "creadoId": "d35661fe-719c-447f-8f4b-b44e9d678d49",
+      "lectura": "46 bloques · 15 títulos · 16 recuadros · preguntas: 3 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "36267a79-07d1-4aa9-87cb-e10179424a90",
+          "titulo": "Tema 29"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 30.pdf",
+      "titulo": "Tema 30",
+      "numeroTema": 30,
+      "temaId": "35b1c67f-59c2-45e8-8ba2-e2d2da2a954c",
+      "tipo": "reemplazar",
+      "creadoId": "bd95e85a-d9dd-42a2-bbac-90e8df95ac4b",
+      "lectura": "52 bloques · 18 títulos · 19 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "f11a4787-b14c-4a07-b51f-cb1f2dcb8276",
+          "titulo": "Tema 30"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 31.pdf",
+      "titulo": "Tema 31",
+      "numeroTema": 31,
+      "temaId": "5a3f2508-94df-493d-89c0-8bc1e7090430",
+      "tipo": "reemplazar",
+      "creadoId": "6fe4a12d-7d0c-4db9-b2ad-69cb850a67bc",
+      "lectura": "64 bloques · 19 títulos · 21 recuadros · preguntas: 4 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "0d182e40-6e9d-4c2c-8442-216448bf8967",
+          "titulo": "Tema 31"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 32.pdf",
+      "titulo": "Tema 32",
+      "numeroTema": 32,
+      "temaId": "0593227e-bf9a-46ff-83ab-6bec6988afe0",
+      "tipo": "reemplazar",
+      "creadoId": "440c45bf-9f43-47dc-aeb7-27aea10845eb",
+      "lectura": "52 bloques · 16 títulos · 14 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "a262811e-c56d-4d5c-9eac-0ed483765042",
+          "titulo": "Tema 32"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 33.pdf",
+      "titulo": "Tema 33",
+      "numeroTema": 33,
+      "temaId": "d8106169-3c24-4526-afa5-1eee664e7c50",
+      "tipo": "reemplazar",
+      "creadoId": "1421143b-b25f-4ae3-9703-13d574cc0e0a",
+      "lectura": "60 bloques · 18 títulos · 17 recuadros · preguntas: 5 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "1d309ec9-7c3a-41a1-ad83-5b33c8b8ba2f",
+          "titulo": "Tema 33"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 34.pdf",
+      "titulo": "Tema 34",
+      "numeroTema": 34,
+      "temaId": "61bb6cc7-bc90-4475-9bf8-dcec8a25b257",
+      "tipo": "reemplazar",
+      "creadoId": "8dcdc356-b0bc-41d8-87fe-3e0ffcd44928",
+      "lectura": "47 bloques · 13 títulos · 16 recuadros · preguntas: 8 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "83bc6be7-b460-4110-ad97-25cc28e39a82",
+          "titulo": "Tema 34"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 35.pdf",
+      "titulo": "Tema 35",
+      "numeroTema": 35,
+      "temaId": "d3f5e937-ed78-4aa1-9e13-68978e900c6a",
+      "tipo": "reemplazar",
+      "creadoId": "a64d907b-3199-4293-af80-aaee48c88f99",
+      "lectura": "58 bloques · 17 títulos · 21 recuadros · preguntas: 8 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "057b9951-03f7-4479-a3de-9deb23ac38d7",
+          "titulo": "Tema 35"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 36.pdf",
+      "titulo": "Tema 36",
+      "numeroTema": 36,
+      "temaId": "43f67519-ba16-41d9-890b-28f1559d91e0",
+      "tipo": "reemplazar",
+      "creadoId": "9756b995-8ff8-450d-85c1-ffd060e5df98",
+      "lectura": "45 bloques · 15 títulos · 14 recuadros · preguntas: 6 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "c981879a-b1e8-478b-8735-5cbd866e46c3",
+          "titulo": "Tema 36"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 37.pdf",
+      "titulo": "Tema 37",
+      "numeroTema": 37,
+      "temaId": "b8bd4bdf-6529-43f2-894f-436ef393e6b4",
+      "tipo": "reemplazar",
+      "creadoId": "077ba295-fd26-4af8-aad8-c6b00d13a774",
+      "lectura": "61 bloques · 14 títulos · 21 recuadros · preguntas: 7 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "2634f115-f163-446b-a372-74c17ef9cbee",
+          "titulo": "Tema 37"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 38.pdf",
+      "titulo": "Tema 38",
+      "numeroTema": 38,
+      "temaId": "30095699-6276-4ed3-b3f1-4b6177103cfb",
+      "tipo": "reemplazar",
+      "creadoId": "96c95a18-8ca7-4bf4-89bd-5d8937a5b28c",
+      "lectura": "72 bloques · 22 títulos · 31 recuadros · preguntas: 16 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "ece959fd-92e4-4ae6-8e68-841eb0b09673",
+          "titulo": "Tema 38"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 39.pdf",
+      "titulo": "Tema 39",
+      "numeroTema": 39,
+      "temaId": "443a3657-4b1f-44d4-815c-048e256f2284",
+      "tipo": "reemplazar",
+      "creadoId": "67c70aa5-98ad-4dc7-842b-cb44bdc48035",
+      "lectura": "57 bloques · 17 títulos · 24 recuadros · preguntas: 16 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "efc35f5c-a17d-49e8-9e28-a6561e92e409",
+          "titulo": "Tema 39"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 40.pdf",
+      "titulo": "Tema 40",
+      "numeroTema": 40,
+      "temaId": "61c70590-7eb0-41ac-9f35-6aeda4e2ed47",
+      "tipo": "reemplazar",
+      "creadoId": "11817945-2232-4097-8d86-2cd795a81aff",
+      "lectura": "50 bloques · 16 títulos · 19 recuadros · preguntas: 9 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "eabac90d-704b-4944-9831-849928a055c6",
+          "titulo": "Tema 40"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 41.pdf",
+      "titulo": "Tema 41",
+      "numeroTema": 41,
+      "temaId": "7b11cf73-90ef-4e56-b1c2-9a71d58d6279",
+      "tipo": "reemplazar",
+      "creadoId": "c85a2a24-a5bf-4e3d-8436-ac1aaecb1282",
+      "lectura": "54 bloques · 19 títulos · 18 recuadros · preguntas: 12 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "5c6d82a1-0663-40e7-ba4f-2b62589b6a39",
+          "titulo": "Tema 41"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 42.pdf",
+      "titulo": "Tema 42",
+      "numeroTema": 42,
+      "temaId": "d1982f6b-f27e-4fb9-a80e-a65592945e78",
+      "tipo": "reemplazar",
+      "creadoId": "3e836ff1-fbff-43ed-babc-5b26f3426739",
+      "lectura": "59 bloques · 17 títulos · 28 recuadros · preguntas: 14 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "9d1a34de-716c-4185-bdf8-ce12c3f1129e",
+          "titulo": "Tema 42"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 43.pdf",
+      "titulo": "Tema 43",
+      "numeroTema": 43,
+      "temaId": "59f730c1-e098-4c16-8158-191736322736",
+      "tipo": "reemplazar",
+      "creadoId": "dcf773e1-1c0d-4cb4-8220-2cf51573674e",
+      "lectura": "51 bloques · 14 títulos · 24 recuadros · preguntas: 17 oficiales, 0 Oplora",
+      "borrados": [
+        {
+          "id": "3b0ab86d-4d8d-4dca-9b52-00cfc53d0b4b",
+          "titulo": "Tema 43"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 44.pdf",
+      "titulo": "Tema 44",
+      "numeroTema": 44,
+      "temaId": "975c464c-c0bf-429a-8304-8dc793236050",
+      "tipo": "reemplazar",
+      "creadoId": "c10e6c22-1455-4387-8740-a5dbb3c37aeb",
+      "lectura": "100 bloques · 32 títulos · 38 recuadros · preguntas: 13 oficiales, 3 Oplora",
+      "borrados": [
+        {
+          "id": "89abaeb9-fb76-4432-9e69-e4dd960a8bf4",
+          "titulo": "Tema 44"
+        }
+      ]
+    },
+    {
+      "archivo": "Tema 45.pdf",
+      "titulo": "Tema 45",
+      "numeroTema": 45,
+      "temaId": "fdf63038-4a6a-4f83-8395-454bf992d757",
+      "tipo": "reemplazar",
+      "creadoId": "b8cbd48e-a8d7-4cd6-ab6f-98f70a3ed316",
+      "lectura": "86 bloques · 27 títulos · 35 recuadros · preguntas: 8 oficiales, 5 Oplora",
+      "borrados": [
+        {
+          "id": "7a4f2124-8e68-40fb-b832-55d3100e9646",
+          "titulo": "Tema 45"
+        }
+      ]
+    }
+  ]
+}

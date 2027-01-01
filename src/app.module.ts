@@ -3,7 +3,8 @@
   import { ConfigModule, ConfigService } from '@nestjs/config';
   import { TypeOrmModule } from '@nestjs/typeorm';
   import { ScheduleModule } from '@nestjs/schedule';
-  import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+  import { ThrottlerModule } from '@nestjs/throttler';
+import { LimiteGuard, esLogin } from './auth/limite.guard';
   import { OposicionModule } from './oposicion/oposicion.module';
   import { ConvocatoriaModule } from './convocatoria/convocatoria.module';
   import { LeyModule } from './ley/ley.module';
@@ -46,7 +47,15 @@
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 100,
+        limit: 300, // por persona y ruta (ver LimiteGuard)
+      },
+      // ⭐ Tope por conexión al entrar, aunque pruebe con muchas cuentas distintas (ver LimiteGuard)
+      {
+        name: 'entrada',
+        ttl: 60000,
+        limit: 40,
+        getTracker: (req) => `ip:${req.ip}`,
+        skipIf: (ctx) => !esLogin(ctx.switchToHttp().getRequest()),
       },
     ]),
     TypeOrmModule.forRootAsync({
@@ -99,7 +108,7 @@ AvisoErrorModule,
   providers: [
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: LimiteGuard,
     },
   ],
 })

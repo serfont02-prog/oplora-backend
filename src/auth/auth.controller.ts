@@ -8,7 +8,7 @@ import { LoginDto, RegistroDto } from './auth.dto';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('registro')
   registro(@Body() dto: RegistroDto) {
     return this.authService.registro(dto);

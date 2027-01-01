@@ -4,6 +4,7 @@ import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid } from '../common
 import { registrarDiaDeEstudio } from '../common/helpers/consumo.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
 import { exigirCupoDuelos, exigirDueloSinEmpezar, quitarAvisoDuelo } from '../duelo/duelo.helper';
+import { ponerNiveles } from '../duelo/niveles-duelo.helper';
 import { enSerie } from '../common/helpers/en-serie.helper';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, IsNull } from 'typeorm';
@@ -1197,6 +1198,7 @@ export class PsicotecnicoService {
     }
 
     // ⭐ Las respuestas corregidas del rival revelan las soluciones: fuera si aún no has terminado.
+    await ponerNiveles(this.retoPsicotecnicoRepo.manager, retos);
     const empezadosPsico = await this.inicioDuelo.empezados('psico', usuarioId, retos.map((r) => r.id));
     for (const r of retos) {
       const yoTerminado = r.resultados?.some((x: any) => x.usuario?.id === usuarioId && x.completado);

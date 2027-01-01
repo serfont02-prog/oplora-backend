@@ -5,6 +5,7 @@ import { inicioDiaMadrid, inicioDiaMadridDesplazado, diaMadrid, diasEntreMadrid 
 import { plazosDe, siguienteRepaso, PlazosFC } from './calendario-fc.helper';
 import { InicioDueloService, preguntasOcultas } from '../duelo/inicio-duelo.service';
 import { exigirCupoDuelos, exigirDueloSinEmpezar, quitarAvisoDuelo } from '../duelo/duelo.helper';
+import { ponerNiveles } from '../duelo/niveles-duelo.helper';
 import { enSerie } from '../common/helpers/en-serie.helper';
 import { partesMadrid, diaSemanaDe } from '../liga/liga-fechas.util';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -1410,6 +1411,7 @@ async getEstadisticasFCPorPeriodo(usuarioId: string, oposicionId: string) {
 
     // ⭐ No se envía la solución de las tarjetas de un duelo que el usuario aún no ha jugado:
     // la corrección es en servidor y así no se puede mirar en la respuesta de red.
+    await ponerNiveles(this.retoFcRepo.manager, retos);
     const empezadosFC = await this.inicioDuelo.empezados('fc', usuarioId, retos.map((r) => r.id));
     for (const r of retos) {
       const completado = r.resultados?.some((x: any) => x.usuario?.id === usuarioId && x.completado);
